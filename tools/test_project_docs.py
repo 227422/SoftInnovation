@@ -80,6 +80,12 @@ class ProjectDocsTests(unittest.TestCase):
         ):
             self.assertIn(requirement, text)
 
+    def test_retired_engineering_docs_are_not_required_for_future_updates(self):
+        text = DOCUMENT.read_text()
+        self.assertIn('07—10 旧规范已删除', text)
+        self.assertIn('后续统一更新本说明及板块划分简要', text)
+        self.assertNotIn('07、08、09、10 必须', text)
+
     def test_competition_workbook_preserves_the_users_edited_file(self):
         workbook = ROOT / '计算机学院--三类竞赛分类表单.xlsx'
         self.assertEqual(hashlib.sha256(workbook.read_bytes()).hexdigest(),
