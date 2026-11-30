@@ -42,7 +42,8 @@ def test_empty_and_atomic_save_returns_canonical_profile(client, profile_catalog
             "school_id": "test-school", "school_name": "测试大学",
             "college_id": "test-college", "college_name": "测试学院",
             "major_id": "test-major", "major_name": "测试专业",
-            "grade": 2, "version": 1, "education_stage": None, "admission_year": None, "major_group": None,
+            "grade": 2, "version": 1, "education_stage": None, "admission_year": None,
+            "region_id": None, "region_name": None, "major_group": None,
         },
         "version": 1,
     }

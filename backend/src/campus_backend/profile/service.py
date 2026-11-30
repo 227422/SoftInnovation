@@ -3,6 +3,7 @@ import hashlib
 import json
 from dataclasses import asdict
 
+from campus_backend.catalog.regions import load_region_catalog
 from campus_backend.catalog.service import validate_selection
 from campus_backend.core.errors import AppError
 from campus_backend.core.storage import StorageConflict
@@ -41,17 +42,27 @@ def save_profile(store: ProfileStore, user_id: str, payload: ProfileUpdate, key:
             selection = validate_selection(tx.catalog, payload.school_id, payload.college_id, payload.major_id)
             education_stage = payload.education_stage
             admission_year = payload.admission_year
+            region_id = payload.region_id
             preserve_year = "admission_year" not in payload.model_fields_set
-            if payload.expected_version > 0 and (education_stage is None or preserve_year):
+            preserve_region = "region_id" not in payload.model_fields_set
+            if payload.expected_version > 0 and (education_stage is None or preserve_year or preserve_region):
                 current = tx.get_profile(user_id)
                 if current is not None:
                     if education_stage is None:
                         education_stage = current.education_stage
                     if preserve_year:
                         admission_year = current.admission_year
+                    if preserve_region:
+                        region_id = current.region_id
+            region_name = None
+            if region_id is not None:
+                region_name = load_region_catalog().label_of(region_id)
+                if region_name is None:
+                    raise AppError(422, "validation_error", "地域选项不可用，请重新选择",
+                                   [{"field": "body.region_id", "type": "value_error"}])
             profile = ProfileRecord(**asdict(selection), grade=payload.grade,
                                     version=payload.expected_version + 1, education_stage=education_stage,
-                                    admission_year=admission_year)
+                                    admission_year=admission_year, region_id=region_id, region_name=region_name)
             if not tx.save_profile(user_id, profile, payload.expected_version):
                 raise _version_conflict()
             result = {"completed": True, "profile": asdict(profile), "version": profile.version}

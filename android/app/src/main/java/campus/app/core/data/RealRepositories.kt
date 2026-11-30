@@ -7,6 +7,9 @@ import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticePage
 import campus.app.core.model.PreferenceKind
 import campus.app.core.model.Preferences
+import campus.app.core.model.QuestionnaireSave
+import campus.app.core.data.QuestionnaireCatalogLoader
+import campus.app.core.network.QuestionnaireMappers
 import campus.app.core.model.ProfileEdit
 import campus.app.core.model.ProfileResponse
 import campus.app.core.network.ApiClient
@@ -36,6 +39,8 @@ class RealProfileRepository(private val api: ApiClient) : ProfileRepository {
 
     override suspend fun grades() = api.catalogGrades()
 
+    override suspend fun regions() = api.catalogRegions()
+
     override suspend fun load() = api.myProfile()
 
     override suspend fun save(edit: ProfileEdit, idempotencyKey: String): ApiResult<ProfileResponse> =
@@ -56,6 +61,21 @@ class RealProfileRepository(private val api: ApiClient) : ProfileRepository {
     ).map { Mappers.preferences(it) }
 
     override suspend fun preferenceOptions(kind: PreferenceKind) = api.catalogPreferences(kind)
+
+    override suspend fun questionnaireCatalog() =
+        api.questionnaireCatalog().map { QuestionnaireCatalogLoader.parse(it.toString()) }
+
+    override suspend fun questionnaire() = api.questionnaire().map { QuestionnaireMappers.answers(it) }
+
+    override suspend fun saveQuestionnaire(save: QuestionnaireSave, idempotencyKey: String) =
+        api.saveQuestionnaire(
+            questionnaireVersion = save.questionnaireVersion,
+            answers = save.answers,
+            signature = save.signature,
+            signatureSpecified = save.signatureSpecified,
+            expectedVersion = save.expectedVersion,
+            idempotencyKey = idempotencyKey,
+        ).map { QuestionnaireMappers.answers(it) }
 
     override fun newIdempotencyKey(): String = UUID.randomUUID().toString()
 }

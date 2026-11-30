@@ -15,6 +15,7 @@ from .profile.router import router as profile_router
 from .preferences.router import router as preferences_router
 from .notices.router import router as notices_router
 from .follows.router import router as follows_router
+from .questionnaire.router import router as questionnaire_router
 from . import metadata as _metadata
 from .providers import require_storage_ready
 
@@ -50,4 +51,5 @@ def create_app(settings: Settings | None = None, clock=None):
     app.include_router(preferences_router)
     app.include_router(notices_router)
     app.include_router(follows_router)
+    app.include_router(questionnaire_router)
     return app

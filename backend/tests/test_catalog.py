@@ -120,7 +120,7 @@ def test_http_directory_returns_source_empty_messages_and_clear_404(client, db):
     empty = client.get('/v1/catalog/schools/fictional-empty/colleges/fictional-empty-college/majors')
     assert empty.json() == {'items': [], 'message': '该学院暂未配置可选专业'}
     grades = client.get('/v1/catalog/grades').json()['items']
-    assert [g['value'] for g in grades] == list(range(1, 9))
+    assert [g['label'] for g in grades] == ['大一', '大二', '大三', '大四']
 
 
 def test_http_catalog_database_failure_is_503_not_empty(app, client):

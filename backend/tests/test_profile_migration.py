@@ -71,7 +71,8 @@ def test_upgrade_preserves_legacy_profile_session_and_replay(tmp_path, revision,
             restored_profile = upgraded.get("/v1/me/profile")
             assert restored_profile.status_code == 200, restored_profile.text
             expected = {**legacy_result, "profile": {
-                "education_stage": None, **legacy_result["profile"], "admission_year": None, "major_group": None,
+                "education_stage": None, **legacy_result["profile"], "admission_year": None,
+                "region_id": None, "region_name": None, "major_group": None,
             }}
             assert restored_profile.json() == expected
 

@@ -7,6 +7,10 @@ import campus.app.core.data.MockProfileRepository
 import campus.app.core.data.MockScenario
 import campus.app.core.data.NoticeRepository
 import campus.app.core.data.ProfileRepository
+import campus.app.core.data.QuestionnaireCatalogLoader
+import campus.app.core.data.RegionCatalogLoader
+import campus.app.core.model.ProvinceOption
+import campus.app.core.model.QuestionnaireCatalog
 import campus.app.core.data.RealNoticeRepository
 import campus.app.core.data.RealProfileRepository
 import campus.app.core.network.ApiClient
@@ -37,7 +41,23 @@ class AppContainer(
     val env: AppEnv = Env.current,
 ) {
 
+    private val appContext: Context = context.applicationContext
+
     val store: KeyValueStore = PrefsKeyValueStore(context)
+
+    /** 随包附带的问卷题库；离线也能完整作答。 */
+    /** 演示包没有后端，题库随包附带；正式包走后端，这里保持为空。 */
+    private val localCatalog: QuestionnaireCatalog? = if (env.isMock) {
+        runCatching { QuestionnaireCatalogLoader.load(appContext) }.getOrNull()
+    } else {
+        null
+    }
+
+    private val localRegions: List<ProvinceOption> = if (env.isMock) {
+        runCatching { RegionCatalogLoader.load(appContext) }.getOrDefault(emptyList())
+    } else {
+        emptyList()
+    }
 
     /** 环境标识（含规范化后端地址），用于隔离缓存与凭据。 */
     val envNamespace: String = Env.storageNamespaceOf(env)
@@ -85,7 +105,7 @@ class AppContainer(
         if (env.isMock) {
             val scenario = MockScenario.load(context.applicationContext)
             session = FakeSessionRepository()
-            profile = MockProfileRepository(scenario)
+            profile = MockProfileRepository(scenario, localCatalog, localRegions)
             // 通知用内置的真实抓取快照；身份目录仍取样例里的中南大学数据。
             notice = OfflineNoticeRepository(context.applicationContext)
         } else {

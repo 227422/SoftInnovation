@@ -8,5 +8,6 @@ from .sources.persistence import models as sources_models
 from .collection.persistence import models as collection_models
 from .notices.persistence import models as notices_models
 from .follows.persistence import models as follows_models
+from .questionnaire.persistence import models as questionnaire_models
 
 metadata = Base.metadata

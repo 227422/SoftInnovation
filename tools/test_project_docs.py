@@ -46,7 +46,7 @@ class ProjectDocsTests(unittest.TestCase):
         documented = re.findall(r'^\| (GET|POST|PATCH|PUT|DELETE) \| `([^`]+)`', DOCUMENT.read_text(), re.M)
         self.assertEqual(len(documented), len(set(documented)), 'duplicate route in document')
         self.assertEqual(set(documented), actual)
-        self.assertEqual(len(actual), 20)
+        self.assertEqual(len(actual), 24)
 
     def test_current_document_local_links_resolve(self):
         for path in (DOCUMENT, ROOT / '项目板块划分简要.md'):

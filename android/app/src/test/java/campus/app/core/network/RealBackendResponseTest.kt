@@ -56,11 +56,11 @@ class RealBackendResponseTest {
     }
 
     @Test
-    fun `真实年级目录 value 是 1 到 8 的整数`() {
+    fun `真实年级目录是本科四个年级`() {
         val grades = Mappers.grades(real("grades.json"))
-        assertEquals(8, grades.size)
-        assertEquals(listOf(1, 2, 3, 4, 5, 6, 7, 8), grades.map { it.value })
-        grades.forEach { assertTrue(it.label.isNotBlank()) }
+        assertEquals(4, grades.size)
+        assertEquals(listOf(1, 2, 3, 4), grades.map { it.value })
+        assertEquals(listOf("大一", "大二", "大三", "大四"), grades.map { it.label })
     }
 
     @Test

@@ -17,7 +17,7 @@ EMPTY = {"course_ids": [], "skill_ids": [], "goal_ids": [], "interest_ids": []}
 INITIAL = {**EMPTY, "version": 0}
 FIRST = {**EMPTY, "expected_version": 0}
 SELECTED = {**FIRST, "skill_ids": ["skill_writing", "skill_python"],
-            "goal_ids": ["goal_research"], "interest_ids": ["interest_volunteering"]}
+            "goal_ids": ["goal_notice_research"], "interest_ids": ["interest_volunteering"]}
 
 
 def save(client, auth, payload=FIRST, key="preferences-first"):
@@ -51,7 +51,7 @@ def test_empty_preferences_can_be_saved_or_skipped_independently_of_profile(clie
     assert edited.status_code == 200, edited.text
     assert edited.json() == {
         "course_ids": [], "skill_ids": ["skill_writing", "skill_python"],
-        "goal_ids": ["goal_research"], "interest_ids": ["interest_volunteering"], "version": 2,
+        "goal_ids": ["goal_notice_research"], "interest_ids": ["interest_volunteering"], "version": 2,
     }
     assert client.get("/v1/me/profile").json() == profile.json()
 
@@ -61,8 +61,10 @@ def test_empty_preferences_can_be_saved_or_skipped_independently_of_profile(clie
     ("skill", [("skill_python", "Python编程"), ("skill_data_analysis", "数据分析"),
                ("skill_writing", "文字写作"), ("skill_design", "平面设计"),
                ("skill_presentation", "演讲表达")]),
-    ("goal", [("goal_research", "了解科研机会"), ("goal_competition", "参与学科竞赛"),
-              ("goal_further_study", "了解升学交流"), ("goal_employment", "了解实习就业")]),
+    ("goal", [("goal_comp_resume", "保研与简历"), ("goal_comp_major", "练专业能力"),
+              ("goal_comp_cross", "跨学科尝试"), ("goal_notice_research", "科研机会"),
+              ("goal_notice_further", "升学交流"), ("goal_notice_career", "实习就业"),
+              ("goal_notice_aid", "奖助评优"), ("goal_notice_daily", "日常通知")]),
     ("interest", [("interest_science_technology", "科学与技术"), ("interest_humanities_social", "人文与社会"),
                   ("interest_arts_sports", "文艺与体育"), ("interest_volunteering", "志愿与社会实践")]),
 ])
@@ -70,7 +72,7 @@ def test_catalog_exposes_only_published_self_reported_options(client, kind, entr
     response = client.get(CATALOG, params={"kind": kind})
     assert response.status_code == 200, response.text
     payload = response.json()
-    assert payload["items"] == [{"id": item_id, "name": name} for item_id, name in entries]
+    assert [(item["id"], item["name"]) for item in payload["items"]] == entries
     if kind == "course":
         assert payload["message"] == "课程目录尚待核验，可跳过"
     else:
@@ -90,7 +92,7 @@ def test_catalog_requires_a_supported_kind(client, params):
     ({"interest_ids": [""]}, "interest_ids.0", "string_too_short"),
     ({"interest_ids": ["x" * 129]}, "interest_ids.0", "string_too_long"),
     ({"interest_ids": [123]}, "interest_ids.0", "string_type"),
-    ({"goal_ids": "goal_research"}, "goal_ids", "list_type"),
+    ({"goal_ids": "goal_notice_research"}, "goal_ids", "list_type"),
     ({"skill_ids": [f"skill_{i}" for i in range(101)]}, "skill_ids", "too_long"),
     ({"expected_version": False}, "expected_version", "int_type"),
     ({"expected_version": "0"}, "expected_version", "int_type"),
@@ -244,7 +246,7 @@ def test_sqlite_replay_insert_failure_rolls_back_preferences_but_leaves_profile_
         first = save(client, auth, SELECTED)
         assert first.status_code == 200, first.text
         prior = first.json()
-    body = {**FIRST, "expected_version": prior["version"], "goal_ids": ["goal_employment"]}
+    body = {**FIRST, "expected_version": prior["version"], "goal_ids": ["goal_notice_career"]}
     with app.state.engine.begin() as connection:
         connection.exec_driver_sql(
             "CREATE TRIGGER reject_preferences_replay BEFORE INSERT ON preferences_idempotency "

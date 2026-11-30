@@ -20,13 +20,12 @@ import campus.app.core.network.Env
 import campus.app.core.session.SessionState
 import campus.app.feature.auth.AuthScreen
 import campus.app.feature.detail.DetailScreen
-import campus.app.feature.goals.GoalsScreen
-import campus.app.feature.goals.NoticePrefsScreen
-import campus.app.feature.goals.splitIds
 import campus.app.feature.main.MainScreen
 import campus.app.feature.main.MainTab
 import campus.app.feature.more.MoreCategoriesScreen
 import campus.app.feature.profile.ProfileSetupScreen
+import campus.app.feature.questionnaire.IntroScreen
+import campus.app.feature.questionnaire.QuestionnaireScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -104,17 +103,18 @@ private fun AppNavigation() {
         is Screen.ProfileSetup -> ProfileSetupScreen(
             continueLabel = if (screen.onboarding) "下一步" else "保存",
             onContinue = {
-                navigateTo(if (screen.onboarding) Screen.Competition else Screen.Main)
+                navigateTo(if (screen.onboarding) Screen.Intro() else Screen.Main)
             },
         )
 
-        is Screen.Competition -> GoalsScreen(
-            onNext = { ids -> navigateTo(Screen.NoticePrefs(ids.joinToString(","))) },
+        is Screen.Intro -> IntroScreen(
+            onStart = { navigateTo(Screen.Questionnaire(onboarding = screen.onboarding)) },
         )
 
-        is Screen.NoticePrefs -> NoticePrefsScreen(
-            competitionIds = splitIds(screen.competitionCsv),
+        is Screen.Questionnaire -> QuestionnaireScreen(
+            onboarding = screen.onboarding,
             onDone = { navigateTo(Screen.Main) },
+            onBack = { navigateTo(Screen.Main) },
         )
 
         is Screen.Main -> MainScreen(
@@ -123,7 +123,7 @@ private fun AppNavigation() {
             onOpenNotice = { noticeId -> navigateTo(Screen.Detail(noticeId)) },
             onOpenMore = { navigateTo(Screen.MoreCategories) },
             onEditProfile = { navigateTo(Screen.ProfileSetup(onboarding = false)) },
-            onOpenGoals = { navigateTo(Screen.Competition) },
+            onOpenGoals = { navigateTo(Screen.Questionnaire(onboarding = false)) },
             onLoggedOut = { navigateTo(Screen.Auth) },
         )
 
@@ -145,8 +145,8 @@ private val ScreenSaver = Saver<Screen, String>(
         when (screen) {
             is Screen.Auth -> "auth"
             is Screen.ProfileSetup -> "profile:${screen.onboarding}"
-            is Screen.Competition -> "competition"
-            is Screen.NoticePrefs -> "notices:${screen.competitionCsv}"
+            is Screen.Intro -> "intro"
+            is Screen.Questionnaire -> "questionnaire:${screen.onboarding}"
             is Screen.Main -> "main"
             is Screen.MoreCategories -> "more"
             is Screen.Detail -> "detail:${screen.noticeId}"
@@ -157,9 +157,9 @@ private val ScreenSaver = Saver<Screen, String>(
             raw == "auth" -> Screen.Auth
             raw == "profile" -> Screen.ProfileSetup()
             raw.startsWith("profile:") -> Screen.ProfileSetup(raw.removePrefix("profile:").toBoolean())
-            raw == "competition" -> Screen.Competition
-            raw == "goals" -> Screen.Competition
-            raw.startsWith("notices:") -> Screen.NoticePrefs(raw.removePrefix("notices:"))
+            raw == "intro" -> Screen.Intro()
+            raw.startsWith("questionnaire:") -> Screen.Questionnaire(raw.removePrefix("questionnaire:").toBoolean())
+            raw == "competition" || raw == "goals" -> Screen.Questionnaire()
             raw == "main" || raw == "home" -> Screen.Main
             raw == "more" -> Screen.MoreCategories
             raw.startsWith("detail:") -> Screen.Detail(raw.removePrefix("detail:"))

@@ -10,6 +10,10 @@ import campus.app.core.model.PreferenceKind
 import campus.app.core.model.Preferences
 import campus.app.core.model.ProfileEdit
 import campus.app.core.model.ProfileResponse
+import campus.app.core.model.ProvinceOption
+import campus.app.core.model.QuestionnaireAnswers
+import campus.app.core.model.QuestionnaireCatalog
+import campus.app.core.model.QuestionnaireSave
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 
@@ -50,11 +54,27 @@ interface ProfileRepository {
     suspend fun colleges(schoolId: String): ApiResult<CatalogPage>
     suspend fun majors(schoolId: String, collegeId: String): ApiResult<CatalogPage>
     suspend fun grades(): ApiResult<List<GradeOption>>
+
+    /** 地域字典（省 → 市）：选填，只用于社区展示，不参与通知筛选。 */
+    suspend fun regions(): ApiResult<List<ProvinceOption>>
     suspend fun load(): ApiResult<ProfileResponse>
     suspend fun save(edit: ProfileEdit, idempotencyKey: String): ApiResult<ProfileResponse>
     suspend fun loadPreferences(): ApiResult<Preferences>
     suspend fun savePreferences(preferences: Preferences, idempotencyKey: String): ApiResult<Preferences>
     suspend fun preferenceOptions(kind: PreferenceKind): ApiResult<CatalogPage>
+
+    /** 题库：正式包从后端取，演示包读随包副本。 */
+    suspend fun questionnaireCatalog(): ApiResult<QuestionnaireCatalog>
+
+    /** 个人问卷：没答过时返回七道空题与 version=0。 */
+    suspend fun questionnaire(): ApiResult<QuestionnaireAnswers>
+
+    /** 按题保存；未提交的题保留原答案。 */
+    suspend fun saveQuestionnaire(
+        save: QuestionnaireSave,
+        idempotencyKey: String,
+    ): ApiResult<QuestionnaireAnswers>
+
     fun newIdempotencyKey(): String
 
     /**

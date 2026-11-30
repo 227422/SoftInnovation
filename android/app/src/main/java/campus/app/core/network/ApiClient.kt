@@ -118,6 +118,10 @@ class ApiClient(
             }
             // education_stage 只能省略或传 "undergraduate"；显式 null 会被 422 拒绝。
             edit.educationStage?.let { put("education_stage", it) }
+            // 地域选填：省略保留原值，显式 null 清空。
+            if (edit.regionSpecified) {
+                if (edit.regionId == null) put("region_id", JsonNull) else put("region_id", edit.regionId)
+            }
         }
         return call("PATCH", "/v1/me/profile", body = body, csrf = true, idempotencyKey = idempotencyKey)
     }
@@ -143,6 +147,40 @@ class ApiClient(
             put("expected_version", expectedVersion)
         }
         return call("PATCH", "/v1/me/preferences", body = body, csrf = true, idempotencyKey = idempotencyKey)
+    }
+
+    // ---------------------------------------------------------------- 问卷
+
+    /** 题库：题干、选项、互斥与介绍页文字，前端不再自带副本。 */
+    suspend fun questionnaireCatalog(): ApiResult<JsonObject> =
+        call("GET", "/v1/catalog/questionnaire")
+
+    /** 读取个人问卷答案；没答过时服务端返回 version=0 与七道空题。 */
+    suspend fun questionnaire(): ApiResult<JsonObject> = call("GET", "/v2/me/questionnaire")
+
+    /**
+     * 按题保存：只提交改动过的题，未提交的保留服务端原值。
+     * 签名省略表示不动，传 null 表示清空。
+     */
+    suspend fun saveQuestionnaire(
+        questionnaireVersion: Int,
+        answers: Map<String, List<String>>,
+        signature: String?,
+        signatureSpecified: Boolean,
+        expectedVersion: Long,
+        idempotencyKey: String = newIdempotencyKey(),
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            put("questionnaire_version", questionnaireVersion)
+            put("answers", buildJsonObject {
+                answers.forEach { (questionId, optionIds) -> put(questionId, stringArray(optionIds)) }
+            })
+            if (signatureSpecified) {
+                if (signature == null) put("signature", JsonNull) else put("signature", signature)
+            }
+            put("expected_version", expectedVersion)
+        }
+        return call("PATCH", "/v2/me/questionnaire", body = body, csrf = true, idempotencyKey = idempotencyKey)
     }
 
     // ---------------------------------------------------------------- v2 通知与关注（planned）
@@ -210,6 +248,11 @@ class ApiClient(
         refresh().map { Mappers.session(it) }
 
     suspend fun catalogSchools(prefix: String? = null) = schools(prefix).map { Mappers.catalogPage(it) }
+
+    /** 地域字典：选填，只用于社区展示。 */
+    suspend fun regions(): ApiResult<JsonObject> = call("GET", "/v1/catalog/regions")
+
+    suspend fun catalogRegions() = regions().map { Mappers.provinces(it) }
 
     suspend fun catalogColleges(schoolId: String) = colleges(schoolId).map { Mappers.catalogPage(it) }
 

@@ -584,6 +584,9 @@ data class ProfileEdit(
     val grade: Int,
     val admissionYear: Int? = null,
     val admissionYearSpecified: Boolean = false,
+    /** 地域三态：省略（保留服务端原值）、显式 null（清空）、字符串（设置）。 */
+    val regionId: String? = null,
+    val regionSpecified: Boolean = false,
     /** 只允许 "undergraduate" 或省略（null 表示不提交该字段；显式 null 会被后端拒绝）。 */
     val educationStage: String? = null,
     val expectedVersion: Long = 0L,
@@ -601,6 +604,9 @@ data class Profile(
     val admissionYear: Int? = null,
     /** "undergraduate" 或 null。 */
     val educationStage: String? = null,
+    /** 选填地域，只用于社区展示，不参与通知推送。 */
+    val regionId: String? = null,
+    val regionName: String? = null,
     /** 学校当届招生/分流大类，由后端映射；可能为 null，前端不得自行推断。 */
     val majorGroupId: String? = null,
     val majorGroupName: String? = null,
@@ -608,6 +614,20 @@ data class Profile(
 ) {
     val isUndergraduate: Boolean get() = educationStage == "undergraduate"
 }
+
+/** 地域：二级字典，存的是市级编号，显示名由服务端拼好（如「湖南长沙」）。 */
+data class CityOption(
+    val id: String,
+    val name: String,
+    val short: String,
+)
+
+data class ProvinceOption(
+    val id: String,
+    val name: String,
+    val short: String,
+    val cities: List<CityOption> = emptyList(),
+)
 
 /** 偏好：四组自述标签 + 独立版本。 */
 data class Preferences(

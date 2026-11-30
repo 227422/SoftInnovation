@@ -31,7 +31,8 @@ def test_upgrade_adds_empty_preferences_without_rewriting_profile_session_or_rep
             assert "student_preferences" not in inspect(connection).get_table_names()
             assert "preferences_idempotency" not in inspect(connection).get_table_names()
             _, original = insert_legacy_profile(connection, auth["user"]["id"], "prefs-migration", body)
-        expected_profile = {**original, "profile": {**original["profile"], "admission_year": None, "major_group": None}}
+        expected_profile = {**original, "profile": {**original["profile"], "admission_year": None,
+                                                    "region_id": None, "region_name": None, "major_group": None}}
 
         initialize_database(settings, seed=False)
         with engine.connect() as connection:

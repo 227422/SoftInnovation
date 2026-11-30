@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "本科生个人画像、通知订阅与社区标签",
+  "source_note": "题干、选项、互斥项和标签倾向取自已定稿的个人画像。Q2 的「升学通知」对应主分类「升学留学」。竞赛方向使用后续确认的三类竞赛表；本文件的英文标识和答案传递格式用于模块交接。",
+  "intro": {
+    "instructions": "告诉我们你的现状与兴趣，\n帮我们为你挑出合适的通知和话题。",
+    "required_identity": ["school_id","college_id","major_id","grade"],
+    "identity_hint": "首版面向中南大学计算机学院。",
+    "preamble_title": "写在前面",
+    "preamble": "由创作者自行输入"
+  },
+  "catalogs": {
+    "notice_categories": {
+      "competition": "竞赛",
+      "research": "科研",
+      "further_study": "升学留学",
+      "employment": "实习就业",
+      "aid": "奖助",
+      "daily": "日常"
+    },
+    "competition_preferences": {
+      "benefit": "投入产出",
+      "professional": "本专业能力",
+      "broad": "跨学科融合"
+    },
+    "topic_tags": {
+      "competition": "竞赛",
+      "research": "科研",
+      "postgrad_recommendation": "保研",
+      "postgrad_exam": "考研",
+      "study_abroad": "留学",
+      "employment": "实习就业",
+      "course": "课程学习",
+      "club": "社团活动",
+      "volunteer": "志愿时长",
+      "social_practice": "社会实践",
+      "aid": "奖助评优",
+      "campus_life": "校园生活"
+    },
+    "preferred_post_types": {
+      "help": "求助",
+      "answer": "解惑"
+    }
+  },
+  "post_type_usage": {
+    "help": "发帖人提出问题，希望获得回答或帮助。",
+    "answer": "发帖人主动解释问题、澄清概念或介绍做法。",
+    "selection": "普通讨论可以不选内容类型，同一帖最多选一种。话题和内容类型都由作者选择，评论跟随原帖。"
+  },
+  "input": {
+    "answers": "q1 至 q7 用问题 ID 作为键，值为选项 ID 数组；单选也用数组。q8 单列为 signature。",
+    "initial_skip": "首次省略的题没有答案。首次跳过 Q2 不建立订阅。",
+    "edit_skip": "编辑时省略字段表示保留已保存的值；提交空数组清除该题，恢复为未作答。signature 提交 null 清除签名。",
+    "invalid": "提交未知题目、错误选项、重复值、超出单选限制或互斥项与其他项并存时，拒绝整次写入。"
+  },
+  "rules": {
+    "effects": "每项 effects 只列本项会增加的值。空对象表示不增加倾向。多题或多选得到的同名值只保留一次。",
+    "topic_override": "在当前已保存的全部答案上计算。Q3 提供初步倾向；若 Q5、Q6 或 Q7 有有效作答，以它在对应组中选出的标签替换该组的初步倾向。没有作答的题不覆盖。",
+    "topic_override_groups": {
+      "q5": ["research"],
+      "q6": ["postgrad_recommendation","postgrad_exam","study_abroad","employment"],
+      "q7": ["course","club","volunteer","social_practice","aid","campus_life"]
+    },
+    "answer_preference": "Q1 前两项只增加对解惑帖的偏好。没有任何选项会把用户认定为愿意回答求助；无标签偏好者仍可浏览一般社区内容。",
+    "notice_subscription": "只有 Q2 改变订阅。Q2 第七项为明确关闭全部个性化订阅。App 内的订阅不自动开启系统消息。",
+    "competition_preferences": "Q4 只在 Q2 已订阅竞赛时参与通知匹配。Q4 未作答或仅选第 4 项，两种答案保存为不同值，均不限制竞赛方向。第 1、2 项按竞赛表逐项匹配，第 3 项覆盖表内全部方向，多选取并集。所有结果仍须满足学生资格、时效和名单认定条件。",
+    "signature": "签名只在个人主页展示，不改变任何订阅或推荐。"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "对于接下来的大学生活，你目前更接近哪种状态？",
+      "mode": "single",
+      "required": false,
+      "options": [
+        {"id": "q1_1","label": "刚接触","text": "还不太了解有哪些选择，希望先有人介绍一下","effects": {"preferred_post_types": ["answer"]}},
+        {"id": "q1_2","label": "在了解","text": "听说过一些方向，但不知道怎么开始","effects": {"preferred_post_types": ["answer"]}},
+        {"id": "q1_3","label": "有方向","text": "正在寻找具体机会和方法","effects": {}},
+        {"id": "q1_4","label": "在行动","text": "已经开始，想继续交流和探索","effects": {}}
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "你希望我们为你推送哪些类别的通知？",
+      "mode": "multiple",
+      "required": false,
+      "exclusive": ["q2_7"],
+      "options": [
+        {"id": "q2_1","label": "竞赛","text": "比赛报名、赛事安排等","effects": {"notice_categories": ["competition"]}},
+        {"id": "q2_2","label": "科研","text": "科研项目、实验室招募等","effects": {"notice_categories": ["research"]}},
+        {"id": "q2_3","label": "升学","text": "保研、考研、留学及相关交流机会","effects": {"notice_categories": ["further_study"]}},
+        {"id": "q2_4","label": "实习就业","text": "实习、招聘、就业活动等","effects": {"notice_categories": ["employment"]}},
+        {"id": "q2_5","label": "奖助","text": "奖助申请、评优评奖、公示等","effects": {"notice_categories": ["aid"]}},
+        {"id": "q2_6","label": "日常","text": "教务、校园活动和生活服务等","effects": {"notice_categories": ["daily"]}},
+        {"id": "q2_7","label": "暂不需要","text": "暂不接收个性化通知推荐","effects": {}}
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "你希望在大学里获得什么？",
+      "mode": "multiple",
+      "required": false,
+      "exclusive": ["q3_6"],
+      "options": [
+        {"id": "q3_1","label": "读研","text": "争取合适的升学机会","effects": {}},
+        {"id": "q3_2","label": "科研","text": "接触科研，在感兴趣的领域深入探索","effects": {"topic_tags": ["research"]}},
+        {"id": "q3_3","label": "就业","text": "学好专业知识，积累就业所需的能力和经历","effects": {"topic_tags": ["course","employment"]}},
+        {"id": "q3_4","label": "社团","text": "结识朋友，参与社团和集体活动","effects": {"topic_tags": ["club"]}},
+        {"id": "q3_5","label": "兴趣","text": "发展兴趣，尝试不同的事情，寻找自己的方向","effects": {}},
+        {"id": "q3_6","label": "没想好","text": "暂时没有明确目标，想先了解有哪些选择","effects": {}}
+      ]
+    },
+    {
+      "id": "q4",
+      "text": "你对大学里的竞赛是否感兴趣？",
+      "mode": "multiple",
+      "required": false,
+      "exclusive": ["q4_4"],
+      "options": [
+        {"id": "q4_1","label": "投入产出","text": "感兴趣，希望成果对升学、评奖或求职有帮助，倾向参加投入一定成本就能获得较高收获的比赛","effects": {"competition_preferences": ["benefit"],"topic_tags": ["competition"]}},
+        {"id": "q4_2","label": "本专业","text": "感兴趣，希望借竞赛锻炼本专业能力","effects": {"competition_preferences": ["professional"],"topic_tags": ["competition"]}},
+        {"id": "q4_3","label": "跨学科","text": "感兴趣，希望试试跨学科的融合比赛，拓宽知识面","effects": {"competition_preferences": ["broad"],"topic_tags": ["competition"]}},
+        {"id": "q4_4","label": "不感兴趣","text": "目前不想参加竞赛","effects": {}}
+      ]
+    },
+    {
+      "id": "q5",
+      "text": "你是否想关注科研相关内容？",
+      "mode": "single",
+      "required": false,
+      "options": [
+        {"id": "q5_1","label": "感兴趣","text": "希望看到相关信息和交流","effects": {"topic_tags": ["research"]}},
+        {"id": "q5_2","label": "先看看","text": "还不太了解，想先看看","effects": {"topic_tags": ["research"]}},
+        {"id": "q5_3","label": "不感兴趣","text": "暂不关注","effects": {}}
+      ]
+    },
+    {
+      "id": "q6",
+      "text": "你目前想关注哪些升学或就业方向？",
+      "mode": "multiple",
+      "required": false,
+      "exclusive": ["q6_5"],
+      "options": [
+        {"id": "q6_1","label": "保研","text": "推荐免试攻读研究生","effects": {"topic_tags": ["postgrad_recommendation"]}},
+        {"id": "q6_2","label": "考研","text": "参加全国硕士研究生统一招生考试","effects": {"topic_tags": ["postgrad_exam"]}},
+        {"id": "q6_3","label": "留学","text": "出国或出境读研","effects": {"topic_tags": ["study_abroad"]}},
+        {"id": "q6_4","label": "实习就业","text": "实习、招聘和求职","effects": {"topic_tags": ["employment"]}},
+        {"id": "q6_5","label": "没想好","text": "想先了解不同选择","effects": {}}
+      ]
+    },
+    {
+      "id": "q7",
+      "text": "除了竞赛、科研和升学就业，你还想关注哪些校园话题？",
+      "mode": "multiple",
+      "required": false,
+      "options": [
+        {"id": "q7_1","label": "课程","text": "选课、课程体验、专业知识、学习方法和考试准备","effects": {"topic_tags": ["course"]}},
+        {"id": "q7_2","label": "社团","text": "社团介绍、招新、活动交流和参与体验","effects": {"topic_tags": ["club"]}},
+        {"id": "q7_3","label": "志愿","text": "志愿活动、报名参与、服务经历、时长记录与认定","effects": {"topic_tags": ["volunteer"]}},
+        {"id": "q7_4","label": "实践","text": "社会调研、寒暑假实践、实践组队和经历分享","effects": {"topic_tags": ["social_practice"]}},
+        {"id": "q7_5","label": "奖助","text": "奖学金、助学金、评优评奖和申请经验","effects": {"topic_tags": ["aid"]}},
+        {"id": "q7_6","label": "生活","text": "食堂、宿舍、校园设施、文体爱好、交友和生活交流","effects": {"topic_tags": ["campus_life"]}}
+      ]
+    },
+    {
+      "id": "q8",
+      "text": "写一个个性签名吧！",
+      "mode": "text",
+      "required": false,
+      "field": "signature",
+      "hint": "可以写你的爱好、最近想尝试的事，或者一句喜欢的话。",
+      "example": "正在学编程，想找人一起做个小项目。"
+    }
+  ]
+}

@@ -36,6 +36,11 @@ def get_follow_store(db: Session = Depends(get_db)):
     return SQLAlchemyFollowStore(db)
 
 
+def get_questionnaire_store(db: Session = Depends(get_db)):
+    from .questionnaire.persistence.repository import SQLAlchemyQuestionnaireStore
+    return SQLAlchemyQuestionnaireStore(db)
+
+
 def require_storage_ready(db: Session = Depends(get_db)):
     check_ready(db)
 

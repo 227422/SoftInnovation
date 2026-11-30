@@ -9,7 +9,11 @@ import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticeItem
 import campus.app.core.model.NoticePage
 import campus.app.core.model.PreferenceKind
+import campus.app.core.model.ProvinceOption
 import campus.app.core.model.Preferences
+import campus.app.core.model.QuestionnaireAnswers
+import campus.app.core.model.QuestionnaireCatalog
+import campus.app.core.model.QuestionnaireSave
 import campus.app.core.model.Profile
 import campus.app.core.model.ProfileEdit
 import campus.app.core.model.ProfileResponse
@@ -42,6 +46,10 @@ class MockScenario private constructor(
         Mappers.profileResponse(root.obj("profile") ?: emptyObject())
 
     var preferences: Preferences = Mappers.preferences(root.obj("preferences") ?: emptyObject())
+        private set
+
+    /** 样例模式下的问卷答案：只存在内存里，重启即回到空白。 */
+    var questionnaire: QuestionnaireAnswers = QuestionnaireAnswers()
         private set
 
     private var profileValue: ProfileResponse = profileResponse
@@ -119,6 +127,7 @@ class MockScenario private constructor(
     fun startAsNewUser() {
         profileValue = ProfileResponse(completed = false, profile = null, version = 0)
         preferences = Preferences()
+        questionnaire = QuestionnaireAnswers()
     }
 
     fun saveProfile(edit: ProfileEdit): ApiResult<ProfileResponse> {
@@ -156,6 +165,23 @@ class MockScenario private constructor(
             (result as? ApiResult.Success)?.value?.items?.firstOrNull { it.id == majorId }?.name
         }
         return Names(schoolName, collegeName, majorName)
+    }
+
+    fun loadQuestionnaire(): ApiResult<QuestionnaireAnswers> = ApiResult.Success(questionnaire)
+
+    fun saveQuestionnaire(save: QuestionnaireSave): ApiResult<QuestionnaireAnswers> {
+        if (save.expectedVersion != questionnaire.version) {
+            return ApiResult.Failure(ApiError.VersionConflict)
+        }
+        val merged = questionnaire.answers.toMutableMap()
+        save.answers.forEach { (questionId, optionIds) -> merged[questionId] = optionIds }
+        questionnaire = QuestionnaireAnswers(
+            questionnaireVersion = save.questionnaireVersion,
+            answers = merged,
+            signature = if (save.signatureSpecified) save.signature else questionnaire.signature,
+            version = questionnaire.version + 1,
+        )
+        return ApiResult.Success(questionnaire)
     }
 
     fun loadPreferences(): ApiResult<Preferences> = ApiResult.Success(preferences)
@@ -238,7 +264,11 @@ class MockScenario private constructor(
 }
 
 /** 样例模式的资料/偏好实现。不联网，版本照契约递增。 */
-class MockProfileRepository(private val scenario: MockScenario) : ProfileRepository {
+class MockProfileRepository(
+    private val scenario: MockScenario,
+    private val catalog: QuestionnaireCatalog? = null,
+    private val regions: List<ProvinceOption> = emptyList(),
+) : ProfileRepository {
 
     override suspend fun schools(prefix: String?) = scenario.schools(prefix)
 
@@ -248,6 +278,13 @@ class MockProfileRepository(private val scenario: MockScenario) : ProfileReposit
         scenario.majors(schoolId, collegeId)
 
     override suspend fun grades() = scenario.grades()
+
+    override suspend fun regions(): ApiResult<List<ProvinceOption>> =
+        if (regions.isEmpty()) {
+            ApiResult.Failure(ApiError.ServiceUnavailable("地域列表未随包附带"))
+        } else {
+            ApiResult.Success(regions)
+        }
 
     override suspend fun load() = scenario.loadProfile()
 
@@ -260,6 +297,15 @@ class MockProfileRepository(private val scenario: MockScenario) : ProfileReposit
         scenario.savePreferences(preferences)
 
     override suspend fun preferenceOptions(kind: PreferenceKind) = scenario.preferenceOptions(kind)
+
+    override suspend fun questionnaireCatalog(): ApiResult<QuestionnaireCatalog> =
+        catalog?.let { ApiResult.Success(it) }
+            ?: ApiResult.Failure(ApiError.ServiceUnavailable("题库未随包附带"))
+
+    override suspend fun questionnaire() = scenario.loadQuestionnaire()
+
+    override suspend fun saveQuestionnaire(save: QuestionnaireSave, idempotencyKey: String) =
+        scenario.saveQuestionnaire(save)
 
     override fun newIdempotencyKey(): String = UUID.randomUUID().toString()
 

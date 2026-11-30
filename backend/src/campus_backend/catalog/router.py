@@ -2,8 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from campus_backend.auth.dependencies import Principal, require_user
 from campus_backend.providers import get_catalog_store
 from .ports import CatalogStore
+from .regions import RegionCatalog, list_regions, load_region_catalog
 from .preferences import (
     PreferenceKind, PreferenceOptions, PreferencesCatalog, list_preferences_options, load_preferences_catalog,
 )
@@ -34,9 +36,29 @@ def majors(school_id: str, college_id: str, store: CatalogStore = Depends(get_ca
 
 @router.get('/grades', response_model=GradeItems)
 def grades():
-    return {'items': [{'value': grade, 'label': f'{grade}年级'} for grade in range(1, 9)]}
+    """本科四个年级。历史上写入过 5–8 的资料仍可读，这里只提供四个常见选项。"""
+    return {'items': [{'value': value, 'label': label}
+                      for value, label in ((1, '大一'), (2, '大二'), (3, '大三'), (4, '大四'))]}
 
 
 @router.get('/preferences', response_model=PreferenceOptions)
 def preferences(kind: PreferenceKind, catalog: Annotated[PreferencesCatalog, Depends(load_preferences_catalog)]):
     return list_preferences_options(catalog, kind)
+
+
+@router.get('/questionnaire')
+def read_questionnaire_catalog(
+    principal: Annotated[Principal, Depends(require_user)],
+):
+    """问卷题库：题目、选项、互斥与介绍页文字，App 按此渲染。"""
+    from campus_backend.questionnaire.catalog import load_questionnaire_catalog
+    return load_questionnaire_catalog().payload
+
+
+@router.get('/regions')
+def read_regions(
+    principal: Annotated[Principal, Depends(require_user)],
+    catalog: Annotated[RegionCatalog, Depends(load_region_catalog)],
+):
+    """地域字典：选填，只用于社区展示。"""
+    return list_regions(catalog)

@@ -21,6 +21,8 @@ class ProfileUpdate(BaseModel):
     expected_version: ExpectedVersion
     education_stage: EducationStage | None = Field(default_factory=lambda: None)
     admission_year: AdmissionYear | None = None
+    # 选填，只用于社区展示；省略保留原值，显式 null 清除。
+    region_id: Identifier | None = None
 
     @field_validator("education_stage", mode="before", json_schema_input_type=EducationStage)
     @classmethod
@@ -49,6 +51,8 @@ class ProfileView(BaseModel):
     version: Version
     education_stage: EducationStage | None = None
     admission_year: AdmissionYear | None = None
+    region_id: str | None = None
+    region_name: str | None = None
     major_group: MajorGroupView | None = None
 
 

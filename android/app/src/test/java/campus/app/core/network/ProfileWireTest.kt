@@ -165,12 +165,12 @@ class ProfileWireTest {
     fun `年级目录 value 为整数`() = runTest {
         server.enqueue(
             MockResponse().setResponseCode(200)
-                .setBody("""{"items":[{"value":1,"label":"1年级"},{"value":2,"label":"2年级"}]}"""),
+                .setBody("""{"items":[{"value":1,"label":"大一"},{"value":2,"label":"大二"}]}"""),
         )
         val grades = (api.catalogGrades() as ApiResult.Success).value
         assertEquals(2, grades.size)
         assertEquals(1, grades[0].value)
-        assertEquals("2年级", grades[1].label)
+        assertEquals("大二", grades[1].label)
     }
 
     @Test

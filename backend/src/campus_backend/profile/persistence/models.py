@@ -21,6 +21,8 @@ class StudentProfile(Base):
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     education_stage: Mapped[str | None] = mapped_column(String(13), nullable=True)
     admission_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    region_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    region_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class ProfileIdempotency(Base):

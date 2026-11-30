@@ -24,12 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import campus.app.core.LocalAppContainer
-import campus.app.core.model.PreferenceKind
 import campus.app.core.model.ProfileResponse
 import campus.app.core.network.ApiResult
 import campus.app.core.ui.describe
-import campus.app.feature.goals.COMPETITION_PREFIX
-import campus.app.feature.goals.NOTICE_PREFIX
 import campus.app.feature.common.AppCard
 import kotlinx.coroutines.launch
 
@@ -48,7 +45,8 @@ fun MineScreen(
     var profileResponse by remember { mutableStateOf<ProfileResponse?>(null) }
     var profileError by remember { mutableStateOf<String?>(null) }
     var profileLoading by remember { mutableStateOf(true) }
-    var goalLabel by remember { mutableStateOf<String?>(null) }
+    var portraitLine by remember { mutableStateOf<String?>(null) }
+    var signatureLine by remember { mutableStateOf<String?>(null) }
     var loggingOut by remember { mutableStateOf(false) }
 
     LaunchedEffect(container) {
@@ -62,22 +60,24 @@ fun MineScreen(
         }
         profileLoading = false
 
-        // 画像：比赛方向 + 希望收到的通知类数，合成一行短描述。
-        val preferences = (container.profile.loadPreferences() as? ApiResult.Success)?.value
-        val goalIds = preferences?.goalIds.orEmpty()
-        val options = (container.profile.preferenceOptions(PreferenceKind.GOAL) as? ApiResult.Success)?.value
-        val compNames = options?.items.orEmpty()
-            .filter { it.id in goalIds && it.id.startsWith(COMPETITION_PREFIX) }
-            .map { it.name }
-        val noticeCount = goalIds.count { it.startsWith(NOTICE_PREFIX) }
-        val noticeText = "接收 $noticeCount 种通知"
-        goalLabel = when {
-            goalIds.isEmpty() -> null
-            compNames.isEmpty() && noticeCount == 0 -> null
-            compNames.isEmpty() -> noticeText
-            noticeCount == 0 -> compNames.joinToString("、")
-            compNames.size == 1 -> "${compNames.first()} · $noticeText"
-            else -> "${compNames.first()} 等 ${compNames.size} 项 · $noticeText"
+        // 画像：问卷答了几题、订阅了几类通知，签名单独一行。
+        when (val result = container.profile.questionnaire()) {
+            is ApiResult.Success -> {
+                val answers = result.value.answers
+                val answered = answers.count { it.value.isNotEmpty() }
+                val categories = answers["q2"].orEmpty().size
+                portraitLine = if (answered == 0) {
+                    null
+                } else {
+                    "已填 $answered / 7 题 · 订阅 $categories 类通知"
+                }
+                signatureLine = result.value.signature?.takeIf { it.isNotBlank() }
+            }
+
+            is ApiResult.Failure -> {
+                portraitLine = null
+                signatureLine = null
+            }
         }
     }
 
@@ -165,7 +165,7 @@ fun MineScreen(
             innerPadding = 16.dp,
         ) {
             Text(
-                text = "我的目标",
+                text = "我的画像",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -175,7 +175,7 @@ fun MineScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = goalLabel ?: "未设置",
+                    text = portraitLine ?: "还没填写",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -184,6 +184,14 @@ fun MineScreen(
                     text = "修改",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            signatureLine?.let { line ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

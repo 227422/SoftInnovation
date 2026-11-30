@@ -16,6 +16,8 @@ import campus.app.core.model.BodyStatus
 import campus.app.core.model.CatalogNode
 import campus.app.core.model.CatalogPage
 import campus.app.core.model.Category
+import campus.app.core.model.CityOption
+import campus.app.core.model.ProvinceOption
 import campus.app.core.model.DateGroup
 import campus.app.core.model.DateLabel
 import campus.app.core.model.DocumentStatusCode
@@ -102,10 +104,28 @@ object Mappers {
         grade = o.int("grade"),
         admissionYear = o.int("admission_year"),
         educationStage = o.str("education_stage"),
+        regionId = o.str("region_id"),
+        regionName = o.str("region_name"),
         majorGroupId = o.obj("major_group")?.str("id"),
         majorGroupName = o.obj("major_group")?.str("name"),
         version = o.long("version") ?: 0L,
     )
+
+    /** 地域字典：省 → 市，二级结构。 */
+    fun provinces(o: JsonObject): List<ProvinceOption> = o.objList("items").map { province ->
+        ProvinceOption(
+            id = province.str("id").orEmpty(),
+            name = province.str("name").orEmpty(),
+            short = province.str("short") ?: province.str("name").orEmpty(),
+            cities = province.objList("cities").map { city ->
+                CityOption(
+                    id = city.str("id").orEmpty(),
+                    name = city.str("name").orEmpty(),
+                    short = city.str("short") ?: city.str("name").orEmpty(),
+                )
+            },
+        )
+    }
 
     /** PreferencesView：四组 ID 数组 + 独立 64 位版本。 */
     fun preferences(o: JsonObject): Preferences = Preferences(

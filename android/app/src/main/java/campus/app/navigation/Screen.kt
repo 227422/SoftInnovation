@@ -10,15 +10,15 @@ sealed interface Screen {
 
     /**
      * 身份资料。[onboarding] 为 true 表示注册后的首次填写，
-     * 保存或跳过后进入画像两步；从「我的」进来修改时也走同一条链路。
+     * 保存或跳过后进入画像问卷；从「我的」进来修改时只改身份。
      */
     data class ProfileSetup(val onboarding: Boolean = false) : Screen
 
-    /** 画像第一步：你的比赛规划，可多选、可跳过。 */
-    data object Competition : Screen
+    /** 问卷前的介绍页：名词解释，按钮「开始刻画」进入问卷。 */
+    data class Intro(val onboarding: Boolean = true) : Screen
 
-    /** 画像第二步：其它希望收到的通知；携带第一步的选择，保存时合并写入。 */
-    data class NoticePrefs(val competitionCsv: String = "") : Screen
+    /** 个人画像问卷：四屏，全部可跳过；保存后进入主页面。 */
+    data class Questionnaire(val onboarding: Boolean = false) : Screen
 
     /** 底部四个 Tab 的容器。 */
     data object Main : Screen

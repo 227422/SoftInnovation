@@ -27,8 +27,6 @@ import androidx.compose.ui.unit.dp
 import campus.app.core.LocalAppContainer
 import campus.app.core.data.PageResult
 import campus.app.core.model.NoticePage
-import campus.app.core.model.PreferenceKind
-import campus.app.feature.goals.COMPETITION_PREFIX
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 import campus.app.core.ui.describe
@@ -56,20 +54,6 @@ fun HomeScreen(
 
     var reloadKey by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<HomeUiState>(HomeUiState.Loading) }
-    var goalLabels by remember { mutableStateOf<List<String>>(emptyList()) }
-
-    // 标题用用户选过的目标：只有一个时直接用它的名字；
-    // 多选时内容本来就是几类合并，用中性说法更准确。
-    LaunchedEffect(container) {
-        val preferences = (container.profile.loadPreferences() as? ApiResult.Success)?.value
-        val goalIds = preferences?.goalIds.orEmpty()
-        if (goalIds.isEmpty()) return@LaunchedEffect
-        val options = (container.profile.preferenceOptions(PreferenceKind.GOAL) as? ApiResult.Success)?.value
-        goalLabels = options?.items.orEmpty()
-            .filter { it.id in goalIds && it.id.startsWith(COMPETITION_PREFIX) }
-            .map { it.name }
-    }
-
     LaunchedEffect(container, reloadKey) {
         if (!feedFeature.available) {
             state = HomeUiState.FeatureUnavailable
@@ -94,11 +78,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = when (goalLabels.size) {
-                    0 -> "为你推荐"
-                    1 -> goalLabels.first()
-                    else -> "你的比赛"
-                },
+                text = "为你推荐",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,

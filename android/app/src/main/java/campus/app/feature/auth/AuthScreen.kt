@@ -87,7 +87,7 @@ fun AuthScreen(
         }
     }
 
-    /** 演示账号：先在服务器上登录，账号还不存在就直接注册一个。 */
+    /** 演示账号：先在服务器上登录，账号还不存在就直接注册一个；随后按新账号处理。 */
     fun enterDemo() {
         if (busyAction != null) return
         requestError = null
@@ -99,7 +99,13 @@ fun AuthScreen(
             }
             busyAction = null
             when (result) {
-                is ApiResult.Success -> onAuthenticated()
+                is ApiResult.Success -> {
+                    // 演示包每次点「演示账号进入」都当新用户：先填身份、再答问卷，
+                    // 完整走一遍新账号的流程，而不是直接落进首页。
+                    container.profile.resetForNewAccount()
+                    onAuthenticated()
+                }
+
                 is ApiResult.Failure -> requestError = result.error.describe()
             }
         }

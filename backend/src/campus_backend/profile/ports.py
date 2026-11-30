@@ -19,6 +19,8 @@ class ProfileRecord:
     version: int
     education_stage: EducationStage | None = None
     admission_year: int | None = None
+    region_id: str | None = None
+    region_name: str | None = None
 
 
 @dataclass(frozen=True)

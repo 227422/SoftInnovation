@@ -1,18 +1,23 @@
 package campus.app.feature.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -32,6 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,11 +45,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import campus.app.core.LocalAppContainer
 import campus.app.core.model.CatalogNode
+import campus.app.core.model.CityOption
 import campus.app.core.model.GradeOption
 import campus.app.core.model.Profile
+import campus.app.core.model.ProvinceOption
 import campus.app.core.model.ProfileEdit
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
@@ -53,7 +62,14 @@ import campus.app.navigation.RequestGate
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-private enum class PickerField { SCHOOL, COLLEGE, MAJOR, GRADES }
+private enum class PickerField { SCHOOL, COLLEGE, MAJOR, GRADES, REGIONS }
+
+/** 首版只开放一个学校、一个学院：界面上直接填好，用户只选专业和年级。 */
+private const val FIXED_SCHOOL_NAME = "中南大学"
+private const val FIXED_COLLEGE_NAME = "计算机学院"
+
+/** 题库里的说明文字取不到时的兜底，与题库 `intro.identity_hint` 保持一致。 */
+private const val IDENTITY_HINT_FALLBACK = "首版面向中南大学计算机学院。"
 
 private data class PickerEntry(val id: String, val label: String)
 
@@ -66,6 +82,7 @@ private fun normalizeField(field: String): String =
 
 private fun fieldLabel(field: String): String = when (normalizeField(field)) {
     "school_id" -> "学校"
+    "region_id" -> "地域"
     "college_id" -> "学院"
     "major_id" -> "专业"
     "grade" -> "年级"
@@ -130,6 +147,13 @@ fun ProfileSetupScreen(
     var majorId by rememberSaveable { mutableStateOf<String?>(null) }
     var majorName by rememberSaveable { mutableStateOf<String?>(null) }
     var gradeValue by rememberSaveable { mutableStateOf<Int?>(null) }
+    // 地域：选填，只用于社区展示，不参与通知筛选。
+    var regionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var regionName by remember { mutableStateOf<String?>(null) }
+    var regions by remember { mutableStateOf<List<ProvinceOption>>(emptyList()) }
+    var regionsLoading by remember { mutableStateOf(false) }
+    var regionsError by remember { mutableStateOf<String?>(null) }
+    var identityHint by remember { mutableStateOf(IDENTITY_HINT_FALLBACK) }
 
     // ---------- 交互状态 ----------
     var picker by remember { mutableStateOf<PickerField?>(null) }
@@ -245,6 +269,8 @@ fun ProfileSetupScreen(
         majorId = profile.majorId
         majorName = profile.majorName ?: profile.majorId
         gradeValue = profile.grade
+        regionId = profile.regionId
+        regionName = profile.regionName ?: profile.regionId
         draftInitialized = true
     }
 
@@ -322,6 +348,36 @@ fun ProfileSetupScreen(
         draftInitialized = true
     }
 
+    fun chooseRegion(province: ProvinceOption?, city: CityOption?) {
+        regionId = city?.id
+        regionName = when {
+            province == null || city == null -> null
+            city.short in province.short -> province.short
+            else -> province.short + city.short
+        }
+        draftInitialized = true
+    }
+
+    suspend fun fetchIdentityHint() {
+        val result = container.profile.questionnaireCatalog()
+        if (result is ApiResult.Success) {
+            result.value.identityHint?.takeIf { it.isNotBlank() }?.let { identityHint = it }
+        }
+    }
+
+    suspend fun fetchRegions() {
+        regionsLoading = true
+        regionsError = null
+        when (val result = container.profile.regions()) {
+            is ApiResult.Success -> regions = result.value
+            is ApiResult.Failure -> {
+                regions = emptyList()
+                regionsError = result.error.describe()
+            }
+        }
+        regionsLoading = false
+    }
+
     fun selectPickerEntry(field: PickerField, entry: PickerEntry) {
         picker = null
         when (field) {
@@ -332,6 +388,8 @@ fun ProfileSetupScreen(
                 val value = entry.id.toIntOrNull()
                 grades.firstOrNull { it.value == value }?.let { chooseGrade(it) }
             }
+
+            PickerField.REGIONS -> Unit
         }
     }
 
@@ -350,6 +408,7 @@ fun ProfileSetupScreen(
             }
 
             PickerField.GRADES -> scope.launch { fetchGrades() }
+            PickerField.REGIONS -> scope.launch { fetchRegions() }
         }
     }
 
@@ -441,6 +500,8 @@ fun ProfileSetupScreen(
             grade = gradeValue ?: 0,
             // 本产品只面向本科生，保存时统一按本科身份提交。
             educationStage = "undergraduate",
+            regionId = regionId,
+            regionSpecified = true,
             expectedVersion = version,
         )
         // 同一次逻辑保存（正文完全一致）的多次重试复用同一个幂等键。
@@ -478,9 +539,31 @@ fun ProfileSetupScreen(
         coroutineScope {
             launch { fetchSchools() }
             launch { fetchGrades() }
+            launch { fetchRegions() }
+            launch { fetchIdentityHint() }
             launch { fetchProfile(allowPrefill = true) }
         }
         initialLoading = false
+    }
+
+    // 学校和学院由产品固定：目录一到就填好，不再让用户挑。
+    LaunchedEffect(schools, schoolId) {
+        if (schoolId == null && schools.isNotEmpty()) {
+            val fixed = schools.firstOrNull { it.name == FIXED_SCHOOL_NAME } ?: schools.first()
+            schoolId = fixed.id
+            schoolName = fixed.name
+            scope.launch { fetchColleges(fixed.id) }
+        }
+    }
+
+    LaunchedEffect(colleges, collegeId, schoolId) {
+        val sid = schoolId
+        if (collegeId == null && sid != null && colleges.isNotEmpty()) {
+            val fixed = colleges.firstOrNull { it.name == FIXED_COLLEGE_NAME } ?: colleges.first()
+            collegeId = fixed.id
+            collegeName = fixed.name
+            scope.launch { fetchMajors(sid, fixed.id) }
+        }
     }
 
     // ------------------------------------------------------------ 界面
@@ -488,7 +571,13 @@ fun ProfileSetupScreen(
     val collegeDisplay = collegeName?.takeIf { it.isNotBlank() } ?: collegeId
     val majorDisplay = majorName?.takeIf { it.isNotBlank() } ?: majorId
     val gradeDisplay = gradeValue?.let { value ->
-        grades.firstOrNull { it.value == value }?.label ?: "第 $value 年级"
+        grades.firstOrNull { it.value == value }?.label ?: when (value) {
+            1 -> "大一"
+            2 -> "大二"
+            3 -> "大三"
+            4 -> "大四"
+            else -> "第 $value 年"
+        }
     }
 
     Scaffold(
@@ -533,6 +622,13 @@ fun ProfileSetupScreen(
                     Spacer(Modifier.height(8.dp))
                 }
 
+                Text(
+                    text = identityHint,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 12.dp),
+                )
+
                 SelectorRow(
                     label = "学校",
                     value = schoolDisplay,
@@ -542,8 +638,7 @@ fun ProfileSetupScreen(
                         schools.isEmpty() -> "暂无可选项"
                         else -> "未选择"
                     },
-                    enabled = !schoolsLoading && schoolsError == null && !saving,
-                    onClick = { picker = PickerField.SCHOOL },
+                    locked = true,
                 )
                 if (schoolsError != null) {
                     TextButton(onClick = { scope.launch { fetchSchools() } }) { Text("重新加载学校") }
@@ -553,14 +648,12 @@ fun ProfileSetupScreen(
                     label = "学院",
                     value = collegeDisplay,
                     placeholder = when {
-                        schoolId == null -> "请先选择学校"
-                        collegesLoading -> "加载中…"
+                        collegeId == null && collegesLoading -> "加载中…"
                         collegesError != null -> "加载失败，请重试"
                         colleges.isEmpty() -> "暂无可选项"
                         else -> "未选择"
                     },
-                    enabled = schoolId != null && !collegesLoading && collegesError == null && !saving,
-                    onClick = { picker = PickerField.COLLEGE },
+                    locked = true,
                 )
                 if (collegesError != null) {
                     TextButton(onClick = {
@@ -573,8 +666,7 @@ fun ProfileSetupScreen(
                     label = "专业",
                     value = majorDisplay,
                     placeholder = when {
-                        collegeId == null -> "请先选择学院"
-                        majorsLoading -> "加载中…"
+                        collegeId == null && majorsLoading -> "加载中…"
                         majorsError != null -> "加载失败，请重试"
                         majors.isEmpty() -> "暂无可选项"
                         else -> "未选择"
@@ -606,6 +698,19 @@ fun ProfileSetupScreen(
                     TextButton(onClick = { scope.launch { fetchGrades() } }) { Text("重新加载年级") }
                 }
 
+                SelectorRow(
+                    label = "地域（选填）",
+                    value = regionName,
+                    placeholder = when {
+                        regionsLoading -> "加载中…"
+                        regionsError != null -> "加载失败，请重试"
+                        regions.isEmpty() -> "暂不可选"
+                        else -> "未选择"
+                    },
+                    enabled = !regionsLoading && regionsError == null && regions.isNotEmpty() && !saving,
+                    onClick = { picker = PickerField.REGIONS },
+                )
+
                 Spacer(Modifier.height(24.dp))
 
                 Button(
@@ -625,10 +730,6 @@ fun ProfileSetupScreen(
                         Text(continueLabel)
                     }
                 }
-                TextButton(onClick = onContinue, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
-                    Text("先跳过，以后再说")
-                }
-
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -636,18 +737,34 @@ fun ProfileSetupScreen(
 
     // ------------------------------------------------------------ 选择弹窗
     val pickerField = picker
-    if (pickerField != null) {
+    if (pickerField == PickerField.REGIONS) {
+        RegionPickerDialog(
+            provinces = regions,
+            currentId = regionId,
+            onPick = { province, city ->
+                chooseRegion(province, city)
+                picker = null
+            },
+            onClear = {
+                chooseRegion(null, null)
+                picker = null
+            },
+            onDismiss = { picker = null },
+        )
+    } else if (pickerField != null) {
         val pickerOptions: List<PickerEntry> = when (pickerField) {
             PickerField.SCHOOL -> schools.map { PickerEntry(it.id, it.name) }
             PickerField.COLLEGE -> colleges.map { PickerEntry(it.id, it.name) }
             PickerField.MAJOR -> majors.map { PickerEntry(it.id, it.name) }
             PickerField.GRADES -> grades.map { PickerEntry(it.value.toString(), it.label) }
+            PickerField.REGIONS -> emptyList()
         }
         val pickerTitle = when (pickerField) {
             PickerField.SCHOOL -> "选择学校"
             PickerField.COLLEGE -> "选择学院"
             PickerField.MAJOR -> "选择专业"
             PickerField.GRADES -> "选择年级"
+            PickerField.REGIONS -> "选择地域"
         }
         AlertDialog(
             onDismissRequest = { picker = null },
@@ -686,28 +803,134 @@ private fun SelectorRow(
     label: String,
     value: String?,
     placeholder: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
+    enabled: Boolean = false,
+    locked: Boolean = false,
+    onClick: () -> Unit = {},
 ) {
     OutlinedCard(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(enabled = enabled, onClick = onClick)
+                .clickable(enabled = enabled && !locked, onClick = onClick)
                 .padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = value ?: placeholder,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (value != null) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = value ?: placeholder,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = when {
+                        value == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                        locked -> MaterialTheme.colorScheme.onSurface
+                        else -> MaterialTheme.colorScheme.primary
+                    },
+                )
+                if (locked) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "已固定",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
+}
+
+/**
+ * 地域选择：左省右市两列联动，选完点「确定」。
+ *
+ * 只用于社区展示，不进任何筛选。
+ */
+@Composable
+private fun RegionPickerDialog(
+    provinces: List<ProvinceOption>,
+    currentId: String?,
+    onPick: (ProvinceOption, CityOption) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var provinceIndex by remember(provinces) {
+        mutableIntStateOf(
+            provinces.indexOfFirst { province -> province.cities.any { it.id == currentId } }
+                .coerceAtLeast(0),
+        )
+    }
+    var cityId by remember { mutableStateOf(currentId) }
+    val province = provinces.getOrNull(provinceIndex)
+
+    @Composable
+    fun ColumnItem(text: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+        Text(
+            text = text,
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("选择地域（选填）") },
+        text = {
+            Column {
+                Text(
+                    text = "只用于社区展示，不影响通知推送。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(modifier = Modifier.height(300.dp)) {
+                    LazyColumn(modifier = Modifier.weight(1f)) {
+                        itemsIndexed(provinces) { index, item ->
+                            ColumnItem(item.short, index == provinceIndex, Modifier) {
+                                val only = item.cities.singleOrNull()
+                                if (only != null) {
+                                    // 直辖市、港澳台只有一个「市」，点一下就是选定，不用再去右边挑。
+                                    onPick(item, only)
+                                } else {
+                                    provinceIndex = index
+                                    cityId = null
+                                }
+                            }
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .fillMaxHeight()
+                            .background(MaterialTheme.colorScheme.outlineVariant),
+                    )
+                    LazyColumn(modifier = Modifier.weight(1f)) {
+                        items(province?.cities.orEmpty(), key = { it.id }) { city ->
+                            ColumnItem(city.short, city.id == cityId, Modifier) {
+                                cityId = city.id
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val selectedProvince = provinces.getOrNull(provinceIndex)
+                    val selectedCity = selectedProvince?.cities?.firstOrNull { it.id == cityId }
+                    if (selectedProvince != null && selectedCity != null) {
+                        onPick(selectedProvince, selectedCity)
+                    }
+                },
+                enabled = cityId != null,
+            ) { Text("确定") }
+        },
+        dismissButton = {
+            TextButton(onClick = onClear) { Text("不填") }
+        },
+    )
 }
