@@ -2,7 +2,7 @@
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from campus_backend.classification.collected_facts import analyze_collected_document
@@ -18,8 +18,13 @@ logger=logging.getLogger(__name__)
 # 公示重新捞一遍；需要更深的存档时用 CAMPUS_HISTORY_PAGES 调大。
 HISTORY_PAGES = int(os.environ.get('CAMPUS_HISTORY_PAGES', '3'))
 # 抽样核查模式：每个栏目只处理列表最前面的若干条，用于快速确认栏目是否可采。
-# 0 表示关闭（正常采集全部处理）。
+# 0 表示不额外裁剪。无论怎么设，单栏单轮都不会超过 MAX_ITEMS_PER_SOURCE：
+# 列表页常有几十条历史条目，全量入队会让队列在每轮巡检时成倍膨胀。
 ITEMS_PER_SOURCE = int(os.environ.get('CAMPUS_ITEMS_PER_SOURCE', '0'))
+MAX_ITEMS_PER_SOURCE = int(os.environ.get('CAMPUS_MAX_ITEMS_PER_SOURCE', '40'))
+# 只收最近多少天内发布的条目。栏目列表页常把几年前的旧公告挂在末尾，
+# 全部收进来只会稀释正文质量；0 表示不过滤（历史回补时需要）。
+PUBLISH_WINDOW_DAYS = int(os.environ.get('CAMPUS_PUBLISH_WINDOW_DAYS', '0'))
 
 
 class CollectorWorker:
@@ -36,7 +41,13 @@ class CollectorWorker:
         else:
             response=self.http.get(url,source['allowed_hosts'])
             parsed=parse_list(decode_html(response),source,response['url'])
-        for item in (parsed['items'][:ITEMS_PER_SOURCE] if ITEMS_PER_SOURCE else parsed['items']):
+        items = parsed['items']
+        if PUBLISH_WINDOW_DAYS:
+            # 没有日期的条目保留：有些栏目列表不显示日期，交给抓取后再判断。
+            cutoff = (self.clock() - timedelta(days=PUBLISH_WINDOW_DAYS)).date().isoformat()
+            items = [i for i in items if not i.get('published_at') or i['published_at'] >= cutoff]
+        limit = min(ITEMS_PER_SOURCE or MAX_ITEMS_PER_SOURCE, MAX_ITEMS_PER_SOURCE)
+        for item in items[:limit]:
             self.jobs.enqueue(job_id('detail',source['source_id'],item['url']),'detail',source['source_id'],item,
                               self.clock(),repeat=job['kind']=='source',parent=job)
         if job['kind']=='source' and not ITEMS_PER_SOURCE:

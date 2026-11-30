@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 from contextlib import ExitStack
 import json
+import os
 import posixpath
 from pathlib import Path
 import subprocess
@@ -24,20 +25,25 @@ MAX_TEXT_CHARS = 2_000_000
 MAX_SHEETS = 100
 MAX_ROWS = 50_000
 MAX_CELLS = 250_000
-PARSE_TIMEOUT = 30
+PARSE_TIMEOUT = 90
+# 压缩包里只取文档类成员；模板图、缩略图、演示稿不进正文。
+ARCHIVE_MEMBER_SUFFIXES = {'.pdf', '.doc', '.docx', '.xls', '.xlsx', '.txt', '.csv'}
+MAX_ARCHIVE_MEMBERS = 12
 
 
 def kind_for(path: Path, media_type: str = '') -> str:
     ext = path.suffix.lower()
     kinds = {'.pdf':'pdf', '.docx':'docx', '.xlsx':'xlsx', '.xls':'xls', '.doc':'doc',
              '.png':'image', '.jpg':'image', '.jpeg':'image', '.tif':'image', '.tiff':'image',
-             '.bmp':'image', '.webp':'image', '.gif':'image', '.txt':'text', '.csv':'text', '.html':'html', '.htm':'html'}
+             '.bmp':'image', '.webp':'image', '.gif':'image', '.txt':'text', '.csv':'text', '.html':'html', '.htm':'html',
+             '.zip':'archive', '.rar':'archive'}
     if ext in kinds:
         return kinds[ext]
     media = media_type.split(';')[0].strip().lower()
     return {'application/pdf':'pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx',
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx',
             'application/vnd.ms-excel':'xls', 'application/msword':'doc',
+            'application/zip':'archive',
             'text/plain':'text', 'text/html':'html'}.get(media, 'image' if media.startswith('image/') and media != 'image/svg+xml' else 'unsupported')
 
 
@@ -182,6 +188,107 @@ def _has_images(resources, seen=None):
     return False
 
 
+def _unpack_zip(path: Path, workspace: Path, errors: list) -> list:
+    """按白名单取出压缩包里的文档，逐个落到 workspace。"""
+    import shutil
+
+    check_archive(path)
+    members = []
+    with zipfile.ZipFile(path) as archive:
+        for info in archive.infolist():
+            if info.is_dir() or '__MACOSX' in info.filename:
+                continue
+            name = posixpath.basename(info.filename.replace('\\', '/'))
+            if not name or name.startswith(('~$', '._', '.')):
+                continue
+            if '..' in Path(info.filename.replace('\\', '/')).parts:
+                continue
+            if Path(name).suffix.lower() not in ARCHIVE_MEMBER_SUFFIXES:
+                continue
+            members.append((info, name))
+        # 大文件优先：名单和细则通常比模板正文更长。
+        members.sort(key=lambda item: -item[0].file_size)
+        if len(members) > MAX_ARCHIVE_MEMBERS:
+            errors.append({'code': 'archive_limit',
+                           'message': f'压缩包内文档 {len(members)} 个，仅提取最大的 {MAX_ARCHIVE_MEMBERS} 个'})
+        out = []
+        for index, (info, name) in enumerate(members[:MAX_ARCHIVE_MEMBERS]):
+            if info.file_size > MAX_ASSET_BYTES:
+                errors.append({'code': 'size_limit', 'message': f'{name} 超过单文件上限', 'file': name})
+                continue
+            target = workspace / f'{index}{Path(name).suffix.lower()}'
+            with archive.open(info) as source, target.open('wb') as sink:
+                shutil.copyfileobj(source, sink)
+            out.append((target, name))
+    return out
+
+
+def _tar_command() -> str | None:
+    """优先用系统自带的 bsdtar；Git 附带的 GNU tar 不认 rar。"""
+    import shutil
+
+    if sys.platform == 'win32':
+        bundled = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32' / 'tar.exe'
+        if bundled.exists():
+            return str(bundled)
+    return shutil.which('tar')
+
+
+def _unpack_tar(path: Path, workspace: Path, errors: list) -> list:
+    """rar 等格式交给系统的 bsdtar（Windows 10+ 与 macOS 自带）。"""
+    tar = _tar_command()
+    if not tar:
+        raise ExtractionError('unsupported_type', '该压缩格式需要系统 tar 才能解压')
+    try:
+        proc = subprocess.run([tar, '-xf', str(path), '-C', str(workspace)],
+                              capture_output=True, timeout=60, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ExtractionError('parse_timeout', '压缩包解压超时') from exc
+    if proc.returncode:
+        detail = (proc.stderr or b'').decode('utf-8', errors='replace')[:80]
+        raise ExtractionError('corrupt_document', f'压缩包解压失败：{detail}'.strip('：'))
+    out = []
+    for dirpath, _dirs, files in os.walk(workspace):
+        for name in files:
+            target = Path(dirpath) / name
+            if Path(name).suffix.lower() not in ARCHIVE_MEMBER_SUFFIXES:
+                continue
+            try:
+                size = target.stat().st_size
+            except OSError:
+                continue
+            if size > MAX_ASSET_BYTES:
+                continue
+            out.append((target, name))
+    if len(out) > MAX_ARCHIVE_MEMBERS:
+        errors.append({'code': 'archive_limit',
+                       'message': f'压缩包内文档 {len(out)} 个，仅提取前 {MAX_ARCHIVE_MEMBERS} 个'})
+        out.sort(key=lambda item: -item[0].stat().st_size)
+        out = out[:MAX_ARCHIVE_MEMBERS]
+    return out
+
+
+def _parse_archive(path: Path, errors: list) -> list:
+    """解出压缩包里的文档逐个读字；只保留文字，不展开图片和版式。"""
+    import tempfile
+
+    segments = []
+    with tempfile.TemporaryDirectory() as workspace:
+        root = Path(workspace)
+        unpacked = _unpack_zip(path, root, errors) if zipfile.is_zipfile(path) else _unpack_tar(path, root, errors)
+        for target, name in unpacked:
+            try:
+                parsed = _parse(target, kind_for(target, ''))
+            except ExtractionError as exc:
+                errors.append({'code': exc.code, 'message': f'{name} 未能读取', 'file': name})
+                continue
+            for segment in parsed['segments']:
+                segments.append({**segment, 'location': f'{name}:{segment.get("location") or ""}'})
+    if not segments:
+        raise ExtractionError('empty_body', '压缩包内没有可读文档')
+    return segments
+
+
 def _parse(path: Path, kind: str) -> dict:
     if kind == 'xls' and zipfile.is_zipfile(path):
         # Some sites label OOXML workbooks as .xls. Confirm workbook entries first.
@@ -306,16 +413,29 @@ def _parse(path: Path, kind: str) -> dict:
             text = data.decode('gb18030')
         segments.append(_segment(text, location='file'))
     elif kind == 'doc':
-        import shutil
-        if sys.platform != 'darwin' or not shutil.which('textutil'):
-            raise ExtractionError('unsupported_type', '旧DOC需要macOS textutil；当前环境不支持')
+        # Word 97-2003 直接读二进制结构，不依赖装了 Office 的机器；macOS 的
+        # textutil 只在遇到非标准封装时兜底。
+        from . import doc97
         try:
-            proc = subprocess.run(['textutil', '-convert', 'txt', '-stdout', str(path)], capture_output=True, timeout=20, check=False)
-        except subprocess.TimeoutExpired as exc:
-            raise ExtractionError('parse_timeout', '旧DOC转换超时') from exc
-        if proc.returncode:
-            raise ExtractionError('corrupt_document', '旧DOC转换失败')
-        segments.append(_segment(proc.stdout.decode('utf-8'), location='file'))
+            paragraphs = doc97.extract(path)
+        except doc97.NotWord97 as exc:
+            import shutil
+            if sys.platform == 'darwin' and shutil.which('textutil'):
+                try:
+                    proc = subprocess.run(['textutil', '-convert', 'txt', '-stdout', str(path)], capture_output=True, timeout=20, check=False)
+                except subprocess.TimeoutExpired as exc2:
+                    raise ExtractionError('parse_timeout', '旧DOC转换超时') from exc2
+                if proc.returncode:
+                    raise ExtractionError('corrupt_document', '旧DOC转换失败') from exc
+                paragraphs = proc.stdout.decode('utf-8', errors='replace').splitlines()
+            else:
+                raise ExtractionError('unsupported_type', f'旧DOC无法解析：{exc}') from exc
+        except Exception as exc:
+            raise ExtractionError('corrupt_document', '旧DOC结构损坏，正文无法读取') from exc
+        for number, text in enumerate(paragraphs, 1):
+            segments.append(_segment(text, location=f'paragraph:{number}', table=('\t' in text)))
+    elif kind == 'archive':
+        segments.extend(_parse_archive(path, errors))
     else:
         raise ExtractionError('unsupported_type', '当前文件类型不支持提取')
     if sum(len(s['text']) for s in segments) > MAX_TEXT_CHARS:

@@ -1,7 +1,15 @@
 from datetime import datetime, timedelta, timezone
+import json
 import httpx
 import pytest
 from test_collector_storage import stores
+
+
+@pytest.fixture(autouse=True)
+def short_source_interval(monkeypatch):
+    """巡检间隔默认 3 小时；用例需要靠时间推进触发重扫，这里缩到 20 分钟。"""
+    import campus_backend.sources.persistence.repository as source_repo
+    monkeypatch.setattr(source_repo, 'DEFAULT_INTERVAL', 1200)
 
 
 def test_worker_recovers_after_thirty_seconds_and_keeps_old_content(tmp_path):
@@ -219,3 +227,41 @@ def test_same_article_published_in_two_columns_is_stored_once(tmp_path):
     assert len(found) == 1
     assert sorted(found[0]['source_ids']) == ['s1', 's2']
     assert '奖学金' in found[0]['document']['payload']['content']
+
+
+def test_amended_notice_keeps_previous_version_readable(tmp_path):
+    """公告改版后重发：当前版本换成新的，旧版本仍能从库里取回。"""
+    from campus_backend.collection.http import PublicHTTPClient
+    from campus_backend.collection.worker import CollectorWorker
+    from campus_backend.core.artifacts import AssetStore
+    jobs, sources, notices = stores(tmp_path)
+    current = [datetime(2026, 10, 31, tzinfo=timezone.utc)]
+    state = {'body': '报名截止2026年11月5日17时。'}
+    source = {'source_id': 's1', 'school_id': 'csu', 'name': '本科生院', 'url': 'https://csu.edu.cn/list.htm',
+              'allowed_hosts': ['csu.edu.cn'], 'status': 'enabled', 'article_url_pattern': r'/info/\d+/\d+\.htm'}
+    sources.sync([source], current[0])
+
+    def handler(req):
+        if req.url.path == '/list.htm':
+            return httpx.Response(200, text='<li><a href="/info/1/2.htm">本科生竞赛报名通知</a>2026-10-30</li>')
+        return httpx.Response(200, text='<h1>本科生竞赛报名通知</h1><div id="vsb_content">' + state['body'] + '</div>')
+
+    worker = CollectorWorker(sources, jobs, notices, AssetStore(tmp_path / 'assets'),
+                             PublicHTTPClient(transport=httpx.MockTransport(handler), min_interval=0),
+                             clock=lambda: current[0])
+    worker.tick(max_jobs=20)
+    found = notices.list()[0]
+    first = found['current_version']
+    assert '11月5日' in found['document']['payload']['content']
+
+    state['body'] = '报名截止延期至2026年11月8日17时。'
+    current[0] += timedelta(minutes=30)
+    worker.tick(max_jobs=20)
+
+    updated = notices.get(found['notice_id'])
+    assert updated['current_version'] != first
+    assert '11月8日' in updated['document']['payload']['content']
+    assert '11月5日' not in updated['document']['payload']['content']
+    previous = notices.raw(found['notice_id'], first)
+    assert previous is not None
+    assert '11月5日' in json.dumps(previous, ensure_ascii=False)

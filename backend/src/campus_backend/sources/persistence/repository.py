@@ -1,8 +1,13 @@
 from datetime import datetime, timezone
+import os
 from sqlalchemy import select
 from campus_backend.core.persistence import storage_errors, write_transaction
 from campus_backend.collection.persistence.repository import enqueue_in, owns_lease, stamp
 from .models import Source
+
+# 两次巡检之间的间隔。校园通知一天发不了几条，扫太勤只会把同一批页面反复重抓；
+# 默认 3 小时，需要更密或更疏时用 CAMPUS_SOURCE_INTERVAL 覆盖（单位：秒）。
+DEFAULT_INTERVAL = int(os.environ.get('CAMPUS_SOURCE_INTERVAL', '10800'))
 
 
 def iso(value):
@@ -48,7 +53,8 @@ class SQLAlchemySourceStore:
             row = db.get(Source, source_id)
             return record(row) if row else None
 
-    def schedule(self, now, interval=1200, source_ids=None, force=False):
+    def schedule(self, now, interval=None, source_ids=None, force=False):
+        interval = DEFAULT_INTERVAL if interval is None else interval
         with self.factory() as db, write_transaction(db):
             stmt = select(Source)
             if source_ids:
