@@ -17,6 +17,9 @@ logger=logging.getLogger(__name__)
 # 每个栏目最多回翻几页历史。通知的时效性都落在前几页，翻到底只会把几年前的
 # 公示重新捞一遍；需要更深的存档时用 CAMPUS_HISTORY_PAGES 调大。
 HISTORY_PAGES = int(os.environ.get('CAMPUS_HISTORY_PAGES', '3'))
+# 抽样核查模式：每个栏目只处理列表最前面的若干条，用于快速确认栏目是否可采。
+# 0 表示关闭（正常采集全部处理）。
+ITEMS_PER_SOURCE = int(os.environ.get('CAMPUS_ITEMS_PER_SOURCE', '0'))
 
 
 class CollectorWorker:
@@ -33,10 +36,10 @@ class CollectorWorker:
         else:
             response=self.http.get(url,source['allowed_hosts'])
             parsed=parse_list(decode_html(response),source,response['url'])
-        for item in parsed['items']:
+        for item in (parsed['items'][:ITEMS_PER_SOURCE] if ITEMS_PER_SOURCE else parsed['items']):
             self.jobs.enqueue(job_id('detail',source['source_id'],item['url']),'detail',source['source_id'],item,
                               self.clock(),repeat=job['kind']=='source',parent=job)
-        if job['kind']=='source':
+        if job['kind']=='source' and not ITEMS_PER_SOURCE:
             for item in self.notices.refresh_candidates(source['source_id']):
                 self.jobs.enqueue(job_id('detail',source['source_id'],item['url']),'detail',source['source_id'],item,
                                   self.clock(),repeat=True,parent=job)
