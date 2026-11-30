@@ -354,7 +354,7 @@
       "url": "https://career.csu.edu.cn/",
       "unit_type": "department",
       "status": "gap",
-      "reason": "本次未取得可启用的学生通知/政策栏目；具体限制见gaps。"
+      "reason": "2026-11-30 复核：首页对非浏览器客户端返回 403（nginx），浏览器可访问；按既定原则不伪造 User-Agent、不绕过访问限制，暂不接入。"
     },
     {
       "unit_id": "csu-zgyy",
@@ -4748,6 +4748,310 @@
       "history_evidence_file": "work/research/collector-audit/pagination-audit.json",
       "tier": "notice",
       "pruned_at": "2026-11-27T07:17:56+00:00"
+    },
+    {
+      "source_id": "csu-smse-f2810203c834",
+      "school_id": "csu",
+      "unit_id": "csu-smse",
+      "name": "冶金与环境学院—通知公告",
+      "url": "https://smse.csu.edu.cn/xsgz/tzgg.htm",
+      "channel_description": "通知公告；仅纳入学生学习、培养、奖助、升学就业、活动实践及生活服务相关事项；混合栏目的教师招聘、行政采购和事后新闻由逐篇规则排除。",
+      "allowed_hosts": [
+        "smse.csu.edu.cn"
+      ],
+      "status": "enabled",
+      "kind": "list",
+      "direct_article": false,
+      "article_selector": "a[href]",
+      "article_url_pattern": "(?:/info/1044/\\d+\\.htm(?:$|\\?))",
+      "body_selector": ".v_news_content, [id^=\"vsb_content\"]",
+      "title_selector": null,
+      "pagination_selector": "a[href]",
+      "pagination_link_texts": [
+        "下页",
+        "下一页"
+      ],
+      "audited_at": "2026-10-31T15:56:28+0800",
+      "sample_urls": [
+        "https://smse.csu.edu.cn/info/1044/6616.htm"
+      ],
+      "sample_titles": [
+        "冶金与环境学院2025年学生工作有关奖项评选推荐名单公示"
+      ],
+      "discovery_url": "https://smse.csu.edu.cn/",
+      "evidence_file": "work/research/collector-audit/pages/f2810203c8349321fc37.json",
+      "content_access": "public_body",
+      "notes": [
+        "仅证明本次公开栏目及样本可读，不等于已遍历全部历史或已确认政策现行有效。"
+      ],
+      "sample_evidence": {
+        "requested_url": "https://smse.csu.edu.cn/info/1044/6616.htm",
+        "final_url": "https://smse.csu.edu.cn/info/1044/6616.htm",
+        "status_code": 200,
+        "error": null,
+        "evidence_file": "work/research/collector-audit/pages/d7229efd3293fa660ec6.json",
+        "body_chars": 302,
+        "excerpt": "根据《中南大学年度综合考核实施办法（试行）》（中大人字〔 2022 〕 48 号）文件精神和学工部《关于做好 2025 年学生工作考核及有关奖项评选的通知》要求，经本人申请、学院评审，现将 2025 年学生工作有关奖项评选推荐名单公示，具体名单如下： 优秀学生工作干部 胡 寒 连浩辰 毕业生就业工作先进个人 王 辉 心理健康教育工作先进个人 胡 寒 优秀班导师 李 云 王梦然 张理源 朱 锋 张霞辉 如对结果有异议，请于 2026 年 1 月 5 日— 1 月 7 日如实反映情况。受理地点：冶金馆 204 ，联系人：雷小轲，电话： 88830869 。 冶金与环境学院 2026 年 1 月 5 日"
+      },
+      "history_mode": "paged",
+      "history_note": "当前公开列表有真实下一页；已登记链接/分页规则，不意味着所有历史页已经读取完成。",
+      "history_evidence_file": "work/research/collector-audit/pagination-audit.json"
+    },
+    {
+      "source_id": "csu-smse-6c85c36e5457",
+      "school_id": "csu",
+      "unit_id": "csu-smse",
+      "name": "冶金与环境学院—培养管理",
+      "url": "https://smse.csu.edu.cn/jyjx/yjsjy/pygl.htm",
+      "channel_description": "培养管理；仅纳入学生学习、培养、奖助、升学就业、活动实践及生活服务相关事项；混合栏目的教师招聘、行政采购和事后新闻由逐篇规则排除。",
+      "allowed_hosts": [
+        "smse.csu.edu.cn"
+      ],
+      "status": "enabled",
+      "kind": "list",
+      "direct_article": false,
+      "article_selector": "a[href]",
+      "article_url_pattern": "(?:/info/1030/\\d+\\.htm(?:$|\\?))",
+      "body_selector": ".v_news_content, [id^=\"vsb_content\"]",
+      "title_selector": null,
+      "pagination_selector": "a[href]",
+      "pagination_link_texts": [
+        "下页",
+        "下一页"
+      ],
+      "audited_at": "2026-10-31T15:56:28+0800",
+      "sample_urls": [
+        "https://smse.csu.edu.cn/info/1030/6976.htm"
+      ],
+      "sample_titles": [
+        "冶金与环境学院研究生毕业论文答辩信息公示"
+      ],
+      "discovery_url": "https://smse.csu.edu.cn/jyjx/yjsjy.htm",
+      "evidence_file": "work/research/collector-audit/pages/6c85c36e5457b9d1b0e3.json",
+      "content_access": "public_embedded_pdf",
+      "notes": [
+        "仅证明本次公开栏目及样本可读，不等于已遍历全部历史或已确认政策现行有效。"
+      ],
+      "sample_evidence": {
+        "requested_url": "https://smse.csu.edu.cn/info/1030/6976.htm",
+        "evidence_file": "work/research/collector-audit/pages/ae3c762d483294919e12.json",
+        "embedded_pdf_urls": [
+          "https://smse.csu.edu.cn/__local/E/09/A5/E606F8942EA1CAEE98F3E500BEC_36DBB58E_12F02.pdf"
+        ],
+        "embedded_image_urls": [
+          "https://smse.csu.edu.cn/__local/3/17/54/50B814C570859DC24F3EDA0C28A_EEAA4ACC_C05A.jpg"
+        ],
+        "reason": "HTML正文由官方showVsbpdfIframe引用公开PDF/图片，不能当作空白正文。",
+        "embedded_asset_evidence": {
+          "url": "https://smse.csu.edu.cn/__local/E/09/A5/E606F8942EA1CAEE98F3E500BEC_36DBB58E_12F02.pdf",
+          "final_url": "https://smse.csu.edu.cn/__local/E/09/A5/E606F8942EA1CAEE98F3E500BEC_36DBB58E_12F02.pdf",
+          "status_code": 200,
+          "content_type": "application/pdf",
+          "size": 77570,
+          "sha256": "50fb62809cf3cd224d8b13cfdaa1e7030783ac77f5b600259aab454f11676c19",
+          "original_file": "work/research/collector-audit/assets/a7669dab91bdebc5e15b.pdf",
+          "page_count": 1,
+          "text_excerpt": "冶金与环境学院研究生毕业论文答辩信息公示\n序号 学号 专业\n答辩人\n姓名\n导师姓名 类别 答辩时间、地点 论文题目 答辩委员会主席及委员\n1 193501055\n新能源\n材料与\n器件\n余桂辉 张佳峰 博士\n2026 年 10 月 8 日\n10:00-11:00\n冶金馆 118-2\n高镍层状正极材料\n体相结构与界面协\n同调控及稳定机制\n研究\n主席:王志兴(中南大学，教授，博导)\n答辩委员:\n曹雁冰(中南大学，教授，博导)\n韩 朝(中南大学，教授，博导)\n陈湘萍(湖南师范大学，教授，博导)\n刘继磊(湖南大学，教授，博导)\n秘书:王小玮(中南大学，副教授，硕导)"
+        },
+        "status_code": 200,
+        "final_url": "https://smse.csu.edu.cn/info/1030/6976.htm",
+        "error": null
+      },
+      "history_mode": "paged",
+      "history_note": "当前公开列表有真实下一页；已登记链接/分页规则，不意味着所有历史页已经读取完成。",
+      "history_evidence_file": "work/research/collector-audit/pagination-audit.json"
+    },
+    {
+      "source_id": "csu-smse-4b4c3fae1819",
+      "school_id": "csu",
+      "unit_id": "csu-smse",
+      "name": "冶金与环境学院—教学动态",
+      "url": "https://smse.csu.edu.cn/jyjx/bksjy/jxdt.htm",
+      "channel_description": "教学动态；仅纳入学生学习、培养、奖助、升学就业、活动实践及生活服务相关事项；混合栏目的教师招聘、行政采购和事后新闻由逐篇规则排除。",
+      "allowed_hosts": [
+        "smse.csu.edu.cn"
+      ],
+      "status": "enabled",
+      "kind": "list",
+      "direct_article": false,
+      "article_selector": "a[href]",
+      "article_url_pattern": "(?:/info/1058/\\d+\\.htm(?:$|\\?))",
+      "body_selector": ".v_news_content, [id^=\"vsb_content\"]",
+      "title_selector": null,
+      "pagination_selector": "a[href]",
+      "pagination_link_texts": [
+        "下页",
+        "下一页"
+      ],
+      "audited_at": "2026-10-31T15:56:28+0800",
+      "sample_urls": [
+        "https://smse.csu.edu.cn/info/1058/6819.htm"
+      ],
+      "sample_titles": [
+        "冶金与环境学院本科生2026年辅修专业和辅修专业学士学位遴选办法与选拔通知"
+      ],
+      "discovery_url": "https://smse.csu.edu.cn/jyjx/bksjy.htm",
+      "evidence_file": "work/research/collector-audit/pages/4b4c3fae1819dae11993.json",
+      "content_access": "public_body",
+      "notes": [
+        "仅证明本次公开栏目及样本可读，不等于已遍历全部历史或已确认政策现行有效。"
+      ],
+      "sample_evidence": {
+        "requested_url": "https://smse.csu.edu.cn/info/1058/6819.htm",
+        "final_url": "https://smse.csu.edu.cn/info/1058/6819.htm",
+        "status_code": 200,
+        "error": null,
+        "evidence_file": "work/research/collector-audit/pages/9578d543c5edac6a07eb.json",
+        "body_chars": 887,
+        "excerpt": "根据国务院学位委员会《学士学位授权与授予管理办法》（学位〔2019〕20号）及《中南大学本科生辅修专业与辅修学士学位教育管理办法》（中大教字〔2025〕124号）等文件精神，及学校《关于开展2026年辅修专业与辅修专业学士学位教育报名工作的通知》要求，冶金与环境学院特制定以下遴选办法，具体如下： 一、报名条件 1. 鼓励思想品德优秀、学有余力的学生辅修冶金与环境学院相关专业，申请者需要在主修专业修读年限内，主修专业成绩良好，无重修课程情况，达到开设专业的修读要求，无违纪情况。 2. 在读学生限报辅修专业或辅修专业学士学位中的一种类型，限报一个辅修专业或辅修专业学士学位。 3. 报名对象：2024、2025 级学生可报名辅修专业，辅修学士学位仅限 2025 级学生申报。 二、招收 专业、 人数及授课方式 招收专业： 冶金工程、新能源材料与器件。 招收人数： 各专业限招辅修专业10人，辅修专业学士学位10人。 授课方式： 根据报名修读人数，由学院决定采取随主修专业班级上课或单独开班的授课方式，单独开班授课时间一般安排在周末等课余时间。 三、报名时间及方式 1. 报名时间：5月18日-6月1"
+      },
+      "history_mode": "paged",
+      "history_note": "当前公开列表有真实下一页；已登记链接/分页规则，不意味着所有历史页已经读取完成。",
+      "history_evidence_file": "work/research/collector-audit/pagination-audit.json"
+    },
+    {
+      "source_id": "csu-smse-6575561123ed",
+      "school_id": "csu",
+      "unit_id": "csu-smse",
+      "name": "冶金与环境学院—学院通知公告",
+      "url": "https://smse.csu.edu.cn/index/tzgg.htm",
+      "channel_description": "学院通知公告；仅纳入学生学习、培养、奖助、升学就业、活动实践及生活服务相关事项；混合栏目的教师招聘、行政采购和事后新闻由逐篇规则排除。",
+      "allowed_hosts": [
+        "smse.csu.edu.cn"
+      ],
+      "status": "enabled",
+      "kind": "list",
+      "direct_article": false,
+      "article_selector": "a[href]",
+      "article_url_pattern": "(?:/info/1011/\\d+\\.htm(?:$|\\?))",
+      "body_selector": ".v_news_content, [id^=\"vsb_content\"]",
+      "title_selector": null,
+      "pagination_selector": "a[href]",
+      "pagination_link_texts": [
+        "下页",
+        "下一页"
+      ],
+      "audited_at": "2026-10-31T15:56:28+0800",
+      "sample_urls": [
+        "https://smse.csu.edu.cn/info/1011/6949.htm"
+      ],
+      "sample_titles": [
+        "冶金与环境学院新能源领域研究生“智慧创新班”考核录取工作通知"
+      ],
+      "discovery_url": "https://smse.csu.edu.cn/",
+      "evidence_file": "work/research/collector-audit/pages/6575561123ed1bd211f0.json",
+      "content_access": "public_body",
+      "notes": [
+        "仅证明本次公开栏目及样本可读，不等于已遍历全部历史或已确认政策现行有效。"
+      ],
+      "sample_evidence": {
+        "requested_url": "https://smse.csu.edu.cn/info/1011/6949.htm",
+        "final_url": "https://smse.csu.edu.cn/info/1011/6949.htm",
+        "status_code": 200,
+        "error": null,
+        "evidence_file": "work/research/collector-audit/pages/af0037da0bd1c4f0f705.json",
+        "body_chars": 984,
+        "excerpt": "根据学校研究生“智慧创新班”推免招生工作有关安排，经学院研究生招生工作领导小组研究决定，制订新能源领域“智慧创新班”推免考核录取工作实施细则如下。 一、工作原则 坚持科学、规范、公平、公开的原则，严格规范管理，严守工作纪律，切实做好新能源领域“智慧创新班”推免招生各项工作。 二、招生专业 新能源领域“智慧创新班”拟招收20名学术型研究生，具体招生人数根据报名等情况适当调整。 招生专业包括： 学术学位：0806冶金工程、0830环境科学与工程、089901新能源与储能工程； 以学校2027年推免生招生专业目录为准。 三、申请条件 （一）遵守中华人民共和国宪法和法律、诚实守信； （二）经教育部批准具有推荐免试攻读硕士学位研究生资格的高水平大学的2027届理工医类优秀本科毕业生，且取得所在学校推荐免试资格。 （三）本科具体专业不限，学习成绩优异，综合素质高，有志于从事科学研究工作，具有较强的研究能力。 （四）具有良好的心理素质，身体健康状况符合国家规定的体检标准。 申请时间：2026年9月17日23:59前，通过“中南大学推免生服务系统”进行网上报名（报名时选择“智慧创新班”）。报名网址：h"
+      },
+      "history_mode": "paged",
+      "history_note": "当前公开列表有真实下一页；已登记链接/分页规则，不意味着所有历史页已经读取完成。",
+      "history_evidence_file": "work/research/collector-audit/pagination-audit.json"
+    },
+    {
+      "source_id": "csu-intl-d3dabd7fcf27",
+      "school_id": "csu",
+      "unit_id": "csu-intl",
+      "name": "国际教育学院—通知公告",
+      "url": "https://intl.csu.edu.cn/zwb/xwtz/tzgg.htm",
+      "channel_description": "通知公告；仅纳入学生学习、培养、奖助、升学就业、活动实践及生活服务相关事项；混合栏目的教师招聘、行政采购和事后新闻由逐篇规则排除。",
+      "allowed_hosts": [
+        "intl.csu.edu.cn"
+      ],
+      "status": "enabled",
+      "kind": "list",
+      "direct_article": false,
+      "article_selector": "a[href]",
+      "article_url_pattern": "(?:/info/1053/\\d+\\.htm(?:$|\\?))",
+      "body_selector": ".v_news_content, [id^=\"vsb_content\"]",
+      "title_selector": null,
+      "pagination_selector": "a[href]",
+      "pagination_link_texts": [
+        "下页",
+        "下一页"
+      ],
+      "audited_at": "2026-10-31T15:56:28+0800",
+      "sample_urls": [
+        "https://intl.csu.edu.cn/info/1053/3986.htm"
+      ],
+      "sample_titles": [
+        "24 2026.09 2027年春季学期中南大学国际中文教师奖学金申请办法"
+      ],
+      "discovery_url": "https://intl.csu.edu.cn/zwb/lhlx.htm",
+      "evidence_file": "work/research/collector-audit/pages/d3dabd7fcf2750b63ec4.json",
+      "content_access": "public_body",
+      "notes": [
+        "仅证明本次公开栏目及样本可读，不等于已遍历全部历史或已确认政策现行有效。"
+      ],
+      "sample_evidence": {
+        "requested_url": "https://intl.csu.edu.cn/info/1053/3986.htm",
+        "evidence_file": "work/research/collector-audit/pages/2d47bf7c5969f1038610.json",
+        "body_chars": 2367,
+        "excerpt": "为满足国际社会对日益增长的中文教育类人才的需求，促进世界各国中文教育的发展，助力国际中文教育人才的成长，教育部中外语言交流合作中心（以下简称“语合中心”）设立国际中文教师奖学金。根据《国际中文教师奖学金申请办法（2026年）》，中南大学欢迎各国孔子学院、独立设置的孔子课堂，部分中文考试考点，外国相关教育机构、高校中文师范专业/中文院系、国外有关中文教学行业组织、中国驻外使（领）馆等（以下简称“推荐机构”）推荐优秀学生和在职中文教师来校学习。 一、资助对象 1. 非中国籍人士； 2. 对华友好，无违法犯罪记录，遵守中国政府的法律、法规和学校的规章制度； 3. 身心健康，品学兼优； 4. 有志于从事中文教育、教学及相关工作； 5. 年龄为16-35周岁（统一以2026年9月1日计）。在职中文教师放宽至45周岁。 二、奖学金申请条件 一学期研修生（汉语研修方向）：2027年3月入学，资助期限为5个月。HSK（三级）180 分，具有HSKK成绩。原则上不录取3年内享受过同类奖学金的申请者。 三、奖学金资助内容 含学费、住宿费、生活费和综合医疗保险费，提供校内住宿双人间；生活费按月发放，标准为2",
+        "status_code": 200,
+        "final_url": "https://intl.csu.edu.cn/info/1053/3986.htm",
+        "error": null
+      },
+      "history_mode": "paged",
+      "history_note": "当前公开列表有真实下一页；已登记链接/分页规则，不意味着所有历史页已经读取完成。",
+      "history_evidence_file": "work/research/collector-audit/pagination-audit.json"
+    },
+    {
+      "source_id": "csu-intl-f3f411ca60c7",
+      "school_id": "csu",
+      "unit_id": "csu-intl",
+      "name": "国际教育学院—本科生项目",
+      "url": "https://intl.csu.edu.cn/zwb/lhlx/xlcc/bksxm.htm",
+      "channel_description": "本科生项目；仅纳入学生学习、培养、奖助、升学就业、活动实践及生活服务相关事项；混合栏目的教师招聘、行政采购和事后新闻由逐篇规则排除。",
+      "allowed_hosts": [
+        "intl.csu.edu.cn"
+      ],
+      "status": "enabled",
+      "kind": "list",
+      "direct_article": false,
+      "article_selector": "a[href]",
+      "article_url_pattern": "(?:/info/1075/\\d+\\.htm(?:$|\\?))",
+      "body_selector": ".v_news_content, [id^=\"vsb_content\"]",
+      "title_selector": null,
+      "pagination_selector": "a[href]",
+      "pagination_link_texts": [
+        "下页",
+        "下一页"
+      ],
+      "audited_at": "2026-10-31T15:56:28+0800",
+      "sample_urls": [
+        "https://intl.csu.edu.cn/info/1075/3804.htm"
+      ],
+      "sample_titles": [
+        "2026年中南大学国际学生本科生（中文授课）招生简章 2025-11-17"
+      ],
+      "discovery_url": "https://intl.csu.edu.cn/zwb/lhlx.htm",
+      "evidence_file": "work/research/collector-audit/pages/f3f411ca60c7d9cba378.json",
+      "content_access": "public_body",
+      "notes": [
+        "仅证明本次公开栏目及样本可读，不等于已遍历全部历史或已确认政策现行有效。"
+      ],
+      "sample_evidence": {
+        "requested_url": "https://intl.csu.edu.cn/info/1075/3804.htm",
+        "evidence_file": "work/research/collector-audit/pages/8f415649233311efe10b.json",
+        "body_chars": 2964,
+        "excerpt": "一、招生类别 全日制本科生：学制四至五年；修满规定学分、考核合格且通过毕业论文答辩者，颁发中南大学本科毕业证书，经学位审查通过者，授予中南大学学士学位。 二、专业目录 详情见 2026年国际本科生中文授课专业目录.xlsx 三、申请条件 1.已获高中毕业证书或具有同等学历，身体健康，愿意遵守中国相关法律法规和学校规章制度并持有外国有效护照的非中国籍公民。 2.年龄18-25周岁（ 2008 年5月30日以前出生）；年龄不满18岁的申请者应不低于16岁， 并且有明确的长期在华的监护人 。 3. 申请 理工科者专业须达 新HSK四级260分及以上 ， 其他文科专业和医学专业者 须达 新HSK五级200分及以上 ； 学历阶段中有相应地为汉语授课的，提供证明后可免上述语言能力证明。 4. 已参加由中国教育部国家留学基金管理委员会组织的“来华留学本科入学学业水平测试”（China Scholastic Competency Assessment, 以下简称“CSCA测试”），并获得规定科目测试成绩。测试科目详见 2026年国际本科生中文授课专业目录.xlsx 。 CSCA测试具体介绍及报名方式请",
+        "status_code": 200,
+        "final_url": "https://intl.csu.edu.cn/info/1075/3804.htm",
+        "error": null
+      },
+      "history_mode": "single_page",
+      "history_note": "本次列表明确总页数1，或VSB当前1且上下页均为disabled；仅证明当前发布列表单页，更新后须重新检查。",
+      "history_evidence_file": "work/research/collector-audit/pagination-audit.json"
     }
   ],
   "gaps": [
@@ -5803,13 +6107,6 @@
       "reason": "2026-11-30 核查时该单位登记的全部栏目均停更或不可采，需重新核验现行通知入口。"
     },
     {
-      "unit_id": "csu-intl",
-      "name": "国际教育学院",
-      "url": "https://intl.csu.edu.cn/",
-      "status": "no_active_column",
-      "reason": "2026-11-30 核查时该单位登记的全部栏目均停更或不可采，需重新核验现行通知入口。"
-    },
-    {
       "unit_id": "csu-cmee",
       "name": "机电工程学院",
       "url": "https://cmee.csu.edu.cn/",
@@ -5817,18 +6114,18 @@
       "reason": "2026-11-30 核查时该单位登记的全部栏目均停更或不可采，需重新核验现行通知入口。"
     },
     {
-      "unit_id": "csu-smse",
-      "name": "冶金与环境学院",
-      "url": "https://smse.csu.edu.cn/",
-      "status": "no_active_column",
-      "reason": "2026-11-30 核查时该单位登记的全部栏目均停更或不可采，需重新核验现行通知入口。"
+      "unit_id": "csu-career",
+      "name": "就业指导中心",
+      "url": "https://career.csu.edu.cn/",
+      "status": "restricted",
+      "reason": "2026-11-30 复核：python 客户端请求首页返回 403，浏览器访问正常，疑为 UA 过滤；不伪造标识故不接入。"
     },
     {
       "unit_id": "csu-energy",
       "name": "能源科学与工程学院",
       "url": "https://energy.csu.edu.cn/",
       "status": "no_active_column",
-      "reason": "2026-11-30 核查时该单位登记的全部栏目均停更或不可采，需重新核验现行通知入口。"
+      "reason": "2026-11-30 整页复核：登记栏目最新内容停在 2025-04 至 2026-04，均停更，需重新核验现行通知入口。"
     }
   ],
   "aliases": [
@@ -6081,22 +6378,10 @@
       "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2025-09-12，已停更。"
     },
     {
-      "source_id": "csu-energy-e67cd2d934e5",
-      "name": "能源科学与工程学院—团学工作",
-      "url": "https://energy.csu.edu.cn/xsgz/txgz.htm",
-      "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2024-04-30，已停更。"
-    },
-    {
       "source_id": "csu-stte-d8192cf66206",
       "name": "交通运输工程学院—就业指导",
       "url": "https://stte.csu.edu.cn/xsgz/jyzd1link/jyxx.htm",
       "reason": "2026-11-30 全栏目核查后移除：列表无日期且没有一条完整正文，判定不可采。"
-    },
-    {
-      "source_id": "csu-smse-f2810203c834",
-      "name": "冶金与环境学院—通知公告",
-      "url": "https://smse.csu.edu.cn/xsgz/tzgg.htm",
-      "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2026-04-27，已停更。"
     },
     {
       "source_id": "csu-jcyxy-d2b380508f60",
@@ -6147,12 +6432,6 @@
       "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2025-11-26，已停更。"
     },
     {
-      "source_id": "csu-energy-74035bd3e5e0",
-      "name": "能源科学与工程学院—创新创业",
-      "url": "https://energy.csu.edu.cn/rcpy/bksjy/cxcy.htm",
-      "reason": "2026-11-30 全栏目核查后移除：列表无日期且没有一条完整正文，判定不可采。"
-    },
-    {
       "source_id": "csu-civil-eecb941d8cad",
       "name": "土木工程学院—创新交流",
       "url": "https://civil.csu.edu.cn/xsgz/cxpei_y/cxjl.htm",
@@ -6175,18 +6454,6 @@
       "name": "湘雅护理学院—创新创业",
       "url": "https://xynursing.csu.edu.cn/zwlm/bksjy/cxcy.htm",
       "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2026-04-01，已停更。"
-    },
-    {
-      "source_id": "csu-smse-6575561123ed",
-      "name": "冶金与环境学院—学院通知公告",
-      "url": "https://smse.csu.edu.cn/index/tzgg.htm",
-      "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2025-10-20，已停更。"
-    },
-    {
-      "source_id": "csu-intl-d3dabd7fcf27",
-      "name": "国际教育学院—通知公告",
-      "url": "https://intl.csu.edu.cn/zwb/xwtz/tzgg.htm",
-      "reason": "2026-11-30 全栏目核查后移除：列表无日期且没有一条完整正文，判定不可采。"
     },
     {
       "source_id": "csu-intl-293b73153bb8",
@@ -6217,6 +6484,30 @@
       "name": "创新创业学院—大创项目申报",
       "url": "https://cxcygl.csu.edu.cn/dcplan/front/dcplan/list",
       "reason": "2026-11-30 全栏目核查后移除：最新一条停在 2024-12-16，已停更。"
+    },
+    {
+      "source_id": "csu-energy-e67cd2d934e5",
+      "name": "能源科学与工程学院—团学工作",
+      "url": "https://energy.csu.edu.cn/xsgz/txgz.htm",
+      "reason": "2026-11-30 整页复核：列表最新一条分别为 2025-04 至 2026-04，确认停更。"
+    },
+    {
+      "source_id": "csu-energy-86db2bb6d073",
+      "name": "能源科学与工程学院—就业服务",
+      "url": "https://energy.csu.edu.cn/xsgz/jyfw.htm",
+      "reason": "2026-11-30 整页复核：列表最新一条分别为 2025-04 至 2026-04，确认停更。"
+    },
+    {
+      "source_id": "csu-energy-9a38f2b6552a",
+      "name": "能源科学与工程学院—培养方案",
+      "url": "https://energy.csu.edu.cn/rcpy/bksjy/pyfa.htm",
+      "reason": "2026-11-30 整页复核：列表最新一条分别为 2025-04 至 2026-04，确认停更。"
+    },
+    {
+      "source_id": "csu-energy-74035bd3e5e0",
+      "name": "能源科学与工程学院—创新创业",
+      "url": "https://energy.csu.edu.cn/rcpy/bksjy/cxcy.htm",
+      "reason": "2026-11-30 整页复核：列表最新一条分别为 2025-04 至 2026-04，确认停更。"
     }
   ],
   "audit_scope": "学校官方36教育单位目录＋校级学生相关部门公开导航与信息公开目录；所有启用来源有实时列表/正文或明确title_only证据；未尝试学校认证或验证码。",

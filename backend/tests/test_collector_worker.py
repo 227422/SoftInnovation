@@ -190,3 +190,32 @@ def test_empty_ocr_keeps_partial_without_automatic_loop_and_can_reprocess(tmp_pa
     worker.tick(schedule=False, max_jobs=10)
     assert count[0] == 3
     assert notices.get('n')['current_version'] == 'v2'
+
+
+def test_same_article_published_in_two_columns_is_stored_once(tmp_path):
+    """同一篇公告同时挂在两个栏目下时，库里只留一条通知，两条来源关联。"""
+    from campus_backend.collection.http import PublicHTTPClient
+    from campus_backend.collection.worker import CollectorWorker
+    from campus_backend.core.artifacts import AssetStore
+    jobs, sources, notices = stores(tmp_path)
+    now = datetime(2026, 10, 31, tzinfo=timezone.utc)
+    base = {'school_id': 'csu', 'status': 'enabled', 'allowed_hosts': ['csu.edu.cn'],
+            'article_url_pattern': r'/info/\d+/\d+\.htm'}
+    sources.sync([base | {'source_id': 's1', 'name': '学院—通知公告', 'url': 'https://csu.edu.cn/a.htm'},
+                  base | {'source_id': 's2', 'name': '学院—学生工作', 'url': 'https://csu.edu.cn/b.htm'}], now)
+    list_page = '<li><a href="/info/1/9.htm">2026年奖学金评定工作的通知</a>2026-10-30</li>'
+    article = '<h1>2026年奖学金评定工作的通知</h1><div id="vsb_content">本科生奖学金评定工作自2026年10月30日开始。</div>'
+
+    def handler(req):
+        if req.url.path in ('/a.htm', '/b.htm'):
+            return httpx.Response(200, text=list_page)
+        return httpx.Response(200, text=article)
+
+    worker = CollectorWorker(sources, jobs, notices, AssetStore(tmp_path / 'assets'),
+                             PublicHTTPClient(transport=httpx.MockTransport(handler), min_interval=0),
+                             clock=lambda: now)
+    worker.tick(max_jobs=20)
+    found = notices.list()
+    assert len(found) == 1
+    assert sorted(found[0]['source_ids']) == ['s1', 's2']
+    assert '奖学金' in found[0]['document']['payload']['content']
