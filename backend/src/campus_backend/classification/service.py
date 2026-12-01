@@ -5,8 +5,12 @@ from datetime import datetime
 from campus_notice.engine import analyze_batch
 from campus_backend.core.artifacts import make_artifact, validate_artifact
 from .admission import assess_admission, assess_evidence
+from .audience_scope import evaluate_audience
+from .competitions import recognize
 from .lifecycle import BEIJING, as_moment, evaluate_visibility, extract_temporal_facts
+from .opening import evaluate_opening
 from .student_scope import apply_student_scope
+from .verdict import build_verdict
 
 PRODUCER = {'name': 'campus-classification', 'version': '1.0'}
 
@@ -61,10 +65,14 @@ def analyze_document(document: dict, *, now=None, enhancer=None) -> dict:
     common = evaluate_visibility(notice, dict(result, _temporal_facts=facts), now=moment)
     evidence_check = assess_evidence(document['payload'])
     admission = assess_admission(notice, evidence=evidence_check, scope=student_scope)
+    opening = evaluate_opening(notice, facts=facts, action_deadline=result['deadline'], now=moment)
+    audience_scope = evaluate_audience(notice)
+    contest_hint = recognize(notice.get('title', ''), notice.get('content', ''))
     payload = {'classification': deepcopy(result['classification']),
                'student_scope': deepcopy(student_scope),
                'evidence_check': deepcopy(evidence_check),
                'admission': deepcopy(admission),
+               'opening': opening, 'audience_scope': audience_scope, 'contest_hint': contest_hint,
                'audience': {key: deepcopy(result['relevance'][key]) for key in ('constraints', 'evidence', 'warnings')},
                'deadline': deepcopy(result['deadline']),
                'registration_deadline': facts['registration_deadline'], 'event_end': facts['event_end'],
@@ -86,6 +94,7 @@ def analyze_document(document: dict, *, now=None, enhancer=None) -> dict:
     # never mutate official facts, complete a missing body or control visibility.
     from .enhancement import apply_enhancement
     payload['enhancement'] = apply_enhancement(document, payload, enhancer=enhancer)
+    payload['verdict'] = build_verdict(document, payload)
     return make_artifact('analysis', document['notice_id'], document['content_version'], payload,
                          status='complete', input_refs=[_reference(document)], producer=PRODUCER, now=moment)
 
