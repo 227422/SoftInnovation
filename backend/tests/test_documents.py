@@ -84,11 +84,19 @@ def test_paths_and_hash_are_verified_before_opening(tmp_path):
     unsafe = {'asset_id': 'bad', 'path': '../secret.txt', 'status': 'downloaded'}
     mismatch = asset(tmp_path, 'notice.txt', b'valid')
     mismatch['sha256'] = '0' * 64
+    assets, expected = [unsafe, mismatch], ['unsafe_path', 'checksum_mismatch']
     linked = tmp_path / 'link.txt'
-    linked.symlink_to(outside)
-    result = extract_document(raw(assets=[unsafe, mismatch, {'asset_id':'link', 'path':'link.txt', 'status':'downloaded'}]), tmp_path)
+    try:
+        linked.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        # Windows 默认不给普通用户创建符号链接的权限；越界路径与哈希校验仍然可验。
+        pass
+    else:
+        assets.append({'asset_id': 'link', 'path': 'link.txt', 'status': 'downloaded'})
+        expected.append('unsafe_path')
+    result = extract_document(raw(assets=assets), tmp_path)
     assert 'DO NOT READ' not in result['payload']['content']
-    assert [e['code'] for e in result['errors']] == ['unsafe_path', 'checksum_mismatch', 'unsafe_path']
+    assert [e['code'] for e in result['errors']] == expected
 
 
 def test_docx_xlsx_text_and_locations(tmp_path):
@@ -190,21 +198,30 @@ def test_pdf_native_text_and_scanned_page_preserve_page_numbers(tmp_path):
 
 
 def test_pdf_text_survives_missing_ocr_on_other_page(tmp_path):
+    """一页有文字层、另一页是纯扫描图，识别服务不可用时只丢那一页。
+
+    空白页不算缺口（渲染出来没有可识别内容），要验证的是真有内容却识别不了的页。
+    """
     from io import BytesIO
+    from PIL import Image
     from pypdf import PdfReader, PdfWriter
     from campus_backend.documents.ocr import UnavailableOCR
+    image = Image.new('RGB', (800, 500), 'white')
+    scanned = BytesIO()
+    image.save(scanned, format='PDF')
     writer = PdfWriter()
     writer.append(PdfReader(BytesIO(text_pdf())))
-    writer.add_blank_page(width=500, height=700)
+    writer.append(PdfReader(BytesIO(scanned.getvalue())))
     output = BytesIO()
     writer.write(output)
-    result = extract_document(raw(assets=[asset(tmp_path, 'mixed.pdf', output.getvalue())]), tmp_path, ocr=UnavailableOCR())
+    result = extract_document(raw(assets=[asset(tmp_path, 'mixed.pdf', output.getvalue(), 'application/pdf')]), tmp_path, ocr=UnavailableOCR())
     assert result['status'] == 'partial'
     assert 'Competition deadline' in result['payload']['content']
     assert result['errors'][0]['code'] == 'ocr_unavailable'
     assert result['errors'][0]['page'] == 2
 
 
+@pytest.mark.skipif(sys.platform == 'win32', reason='假渲染器走 shebang 与 fontconfig，只在 POSIX 语义下成立')
 @pytest.mark.parametrize('mode, expected', [
     ('bundled', 'etc/fonts/fonts.conf'), ('explicit', 'custom.conf'), ('absent', None),
 ])
