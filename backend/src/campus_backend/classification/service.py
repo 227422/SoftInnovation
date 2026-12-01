@@ -4,6 +4,7 @@ from datetime import datetime
 
 from campus_notice.engine import analyze_batch
 from campus_backend.core.artifacts import make_artifact, validate_artifact
+from .admission import assess_admission, assess_evidence
 from .lifecycle import BEIJING, as_moment, evaluate_visibility, extract_temporal_facts
 from .student_scope import apply_student_scope
 
@@ -58,8 +59,12 @@ def analyze_document(document: dict, *, now=None, enhancer=None) -> dict:
     student_scope = apply_student_scope(notice, result)
     facts = extract_temporal_facts(notice, now=moment)
     common = evaluate_visibility(notice, dict(result, _temporal_facts=facts), now=moment)
+    evidence_check = assess_evidence(document['payload'])
+    admission = assess_admission(notice, evidence=evidence_check, scope=student_scope)
     payload = {'classification': deepcopy(result['classification']),
                'student_scope': deepcopy(student_scope),
+               'evidence_check': deepcopy(evidence_check),
+               'admission': deepcopy(admission),
                'audience': {key: deepcopy(result['relevance'][key]) for key in ('constraints', 'evidence', 'warnings')},
                'deadline': deepcopy(result['deadline']),
                'registration_deadline': facts['registration_deadline'], 'event_end': facts['event_end'],
@@ -99,4 +104,8 @@ def personalize(document: dict, profile: dict | None, *, now=None, analysis=None
     # a shared analysis is a provenance/version check, not authority to replace
     # current official facts or inject private fields.
     result.update(evaluate_visibility(notice, result, now=moment))
+    result['admission'] = assess_admission(document['payload'], scope=result.get('student_scope'))
+    if result['admission']['status'] != 'eligible':
+        # 待核与排除都不产生主动推送；是否在列表中出现仍由模块五按展示规则决定。
+        result['routing'] = dict(result.get('routing') or {}, notify_eligible=False)
     return result

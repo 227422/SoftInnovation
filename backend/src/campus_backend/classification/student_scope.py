@@ -14,6 +14,11 @@ _STAFF_TRAVEL = re.compile(r'(?:教职工|职工|教师)[^。；\n]{0,12}(?:出�
 _CLASSROOM_ENTRY = re.compile(r'课堂教学准入')
 _TEACHER_APPLICATION = re.compile(r'教师\s*申请(?:授课|新上[^。；\n]{0,10}课程)|已获得[^。；\n]{0,15}教师资格证的教师')
 _SYLLABUS_TEMPLATE = re.compile(r'教学大纲(?:格式|模板)')
+# 下列事项主体是教职工本人或单位内部流转，学生既不能参加也无从办理。
+_TECHNICAL_TITLE = re.compile(r'(?:专业技术职务|职称)(?:评审|评定|评聘|申报)')
+_STAFF_CHECKUP = re.compile(r'(?:教职工|在职职工|离退休职工)[^。；\n]{0,10}(?:集中)?体检')
+_STAFF_HIRING = re.compile(r'(?:公派|外派|海外)[^。；\n]{0,12}教师(?:岗位)?(?:招聘|遴选|选派)')
+_PROCUREMENT = re.compile(r'(?:招标|采购|询价|竞争性磋商|中标|成交)(?:公告|公示|结果|项目|公告栏)?')
 
 
 def assess_student_scope(notice):
@@ -29,6 +34,10 @@ def assess_student_scope(notice):
     travel = _STAFF_TRAVEL.search(title)
     entry, teacher = _CLASSROOM_ENTRY.search(title), _TEACHER_APPLICATION.search(content)
     template = _SYLLABUS_TEMPLATE.search(title)
+    technical = _TECHNICAL_TITLE.search(title)
+    checkup = _STAFF_CHECKUP.search(title)
+    hiring = _STAFF_HIRING.search(title)
+    procurement = _PROCUREMENT.search(title)
     if travel:
         reason = '明确为职工出国/出访手续或工作交接材料'
         evidence = [{'source': 'title', 'quote': travel.group(0)}]
@@ -40,6 +49,18 @@ def assess_student_scope(notice):
         reason = '教学大纲编制审核模板，属于教学管理工作材料'
         evidence = [{'source': 'title', 'quote': template.group(0)}] + [
             {'source': 'content', 'quote': word} for word in ('大纲制订', '大纲审核', '大纲批准')]
+    elif technical:
+        reason = '专业技术职务（职称）评审办法，办理主体为申报职称的教职工'
+        evidence = [{'source': 'title', 'quote': technical.group(0)}]
+    elif checkup:
+        reason = '教职工集中体检安排，学生不参加'
+        evidence = [{'source': 'title', 'quote': checkup.group(0)}]
+    elif hiring:
+        reason = '公派汉语教师选派与招聘，属于教职工岗位事项'
+        evidence = [{'source': 'title', 'quote': hiring.group(0)}]
+    elif procurement:
+        reason = '采购或招标公告，属于单位内部事务'
+        evidence = [{'source': 'title', 'quote': procurement.group(0)}]
     else:
         return result
     return {'rules_version': VERSION, 'status': 'excluded', 'reason': reason, 'evidence': evidence}
