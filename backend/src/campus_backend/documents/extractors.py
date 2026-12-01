@@ -316,7 +316,14 @@ def _parse(path: Path, kind: str) -> dict:
                 text = (page.extract_text() or '').strip()
                 if text:
                     segments.append(_segment(text, page=number, location=f'page:{number}'))
-                if not text or _has_images(page.get('/Resources')):
+                # 只有「没有文字层」或「文字很少但带图」的页面才交给 OCR。此前凡是
+                # 夹了张二维码或校徽的正文页都会整页重识别，识别不出再记一笔缺失，
+                # 于是内容完好的通知也被标成「部分」。
+                if not text:
+                    if _has_images(page.get('/Resources')):
+                        scan_pages.append(number)
+                    # 无文字也无图片的是空白页，跳过，不算内容缺失。
+                elif len(text) < 200 and _has_images(page.get('/Resources')):
                     scan_pages.append(number)
             except Exception:
                 errors.append({'code':'page_failed', 'message':'PDF单页损坏，其他页面仍保留', 'page':number})
@@ -367,6 +374,10 @@ def _parse(path: Path, kind: str) -> dict:
                 iterator = sheet.iter_rows(values_only=True) if kind == 'xlsx' else (sheet.row_values(i) for i in range(sheet.nrows))
                 for i, values in enumerate(iterator, 1):
                     values = list(values)
+                    # 有些站点导出的表格把整列格式刷到底，dimension 会报到百万行。
+                    # 空行不收进正文，也不占行数上限，否则真实数据几百行的表会被误判超限。
+                    if not any(value is not None and str(value).strip() for value in values):
+                        continue
                     merged = layout.get(i, {})
                     if merged:
                         values.extend([None] * max(0, max(merged) - len(values)))
@@ -376,7 +387,11 @@ def _parse(path: Path, kind: str) -> dict:
                         else:
                             values[column - 1] = anchors.get((anchor_row, anchor_col))
                     rows += 1
-                    cells += len(values)
+                    # 行宽按「有值的列」算：导出表常把格式刷到最右列（上万列），
+                    # 按原始宽度累计会把几百行的表算成上百万单元格。
+                    while values and (values[-1] is None or not str(values[-1]).strip()):
+                        values.pop()
+                    cells += sum(1 for value in values if value is not None and str(value).strip())
                     if rows > MAX_ROWS or cells > MAX_CELLS:
                         raise ExtractionError('table_limit', '表格行数或单元格数超过上限')
                     text = '\t'.join('' if value is None else str(value) for value in values)
