@@ -1,16 +1,27 @@
 """离线汇总：对已入库原文跑前两步准入，输出分布与缺口明细。
 
 只读数据库，不重新采集、不重写分析产物，用于规则调整后快速看影响面。
+
+用法：
+    python tools/admission_report.py [--database .runtime/dev/campus.db] [--limit 8] [--json]
 """
 import argparse
 import json
 import os
 import sqlite3
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'src'))
+
+from campus_backend.classification.admission import (  # noqa: E402
+    assess_admission, assess_evidence, summarize,
+)
 
 
 def _database_path(value):
-    value = value or os.environ.get('CAMPUS_DATABASE_URL') or 'sqlite:///backend/.runtime/dev/campus.db'
+    value = value or os.environ.get('CAMPUS_DATABASE_URL') or str(
+        Path(__file__).resolve().parent.parent / '.runtime/dev/campus.db')
     if value.startswith('sqlite:///'):
         value = value[len('sqlite:///'):]
     return value
@@ -35,7 +46,6 @@ def main(argv=None):
     parser.add_argument('--limit', type=int, default=8, help='每类最多列出的样例数')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
-    from .admission import assess_admission, assess_evidence, summarize
     rows = _rows(_database_path(args.database))
     results, samples = [], {'excluded': [], 'review': []}
     for row in rows:
