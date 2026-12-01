@@ -364,6 +364,12 @@ def _parse(path: Path, kind: str) -> dict:
                 name = sheet.title if kind == 'xlsx' else sheet.name
                 if kind == 'xlsx':
                     ranges = all_merges.get(name, [])
+                    # 导出表常把格式刷到整列，dimension 会报到几万行、上万列（实测 65414×16381）。
+                    # 按声明范围迭代等于扫十亿个空格子，真实只有百来行的表也要跑近一分钟，
+                    # 并发巡检时直接拖垮解析超时。重置后按实际存在的行节点遍历，结果不变。
+                    reset = getattr(sheet, 'reset_dimensions', None)
+                    if reset is not None:
+                        reset()
                 else:
                     from openpyxl.utils.cell import get_column_letter
                     ranges = [f'{get_column_letter(c1 + 1)}{r1 + 1}:{get_column_letter(c2)}{r2}'

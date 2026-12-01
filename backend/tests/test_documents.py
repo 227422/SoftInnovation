@@ -631,6 +631,26 @@ def test_xlsx_keeps_empty_columns_and_expands_only_explicit_merge(tmp_path):
     assert 'table_merges' not in rows[3]
 
 
+def test_xlsx_declared_range_far_beyond_data_is_not_walked(tmp_path):
+    """导出表常把格式刷到整列，dimension 会报到几万行、上万列。
+
+    按声明范围遍历等于扫上亿个空格子，真实只有几行的表也要跑近一分钟，
+    并发巡检时会直接撞上解析超时。只应按实际存在的行迭代。
+    """
+    from openpyxl import Workbook
+    from openpyxl.styles import PatternFill
+    from campus_backend.documents.extractors import _parse
+    book = Workbook(); sheet = book.active
+    sheet.append(['序号', '姓名', '班级'])
+    sheet.append([1, '李飞良', '控制2102班'])
+    sheet.append([2, '吴玉明', '控制2201班'])
+    sheet['XFD60000'].fill = PatternFill(fill_type='solid')
+    path = tmp_path / 'roster.xlsx'; book.save(path)
+    segments = _parse(path, 'xlsx')['segments']
+    assert [row['text'] for row in segments] == [
+        '序号\t姓名\t班级', '1\t李飞良\t控制2102班', '2\t吴玉明\t控制2201班']
+
+
 def test_docx_table_does_not_shift_values_past_empty_leading_cells(tmp_path):
     from docx import Document
     from campus_backend.documents.extractors import _parse

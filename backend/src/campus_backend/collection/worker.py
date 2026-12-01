@@ -25,6 +25,10 @@ MAX_ITEMS_PER_SOURCE = int(os.environ.get('CAMPUS_MAX_ITEMS_PER_SOURCE', '40'))
 # 只收最近多少天内发布的条目。栏目列表页常把几年前的旧公告挂在末尾，
 # 全部收进来只会稀释正文质量；0 表示不过滤（历史回补时需要）。
 PUBLISH_WINDOW_DAYS = int(os.environ.get('CAMPUS_PUBLISH_WINDOW_DAYS', '0'))
+# 附件识别失败后的重试上限。源站把附件链接写错、返回 404、或用站外短链时，
+# 重试多少次都不会成功，无上限重试只会让同一个僵尸任务在每轮巡检里反复失败。
+# 递增退避下 5 次约覆盖一小时，足够跨过真正的识别服务抖动。
+MAX_DOCUMENT_ATTEMPTS = int(os.environ.get('CAMPUS_MAX_DOCUMENT_ATTEMPTS', '5'))
 
 
 class CollectorWorker:
@@ -110,7 +114,8 @@ class CollectorWorker:
         # Keep the partial artifact; changed originals or explicit reprocessing
         # can retry it without repeatedly spending OCR on unchanged QR images.
         transient={'ocr_unavailable','ocr_timeout','ocr_failed','document_timeout','asset_unavailable','extraction_failed'}
-        if any(error.get('code') in transient for error in document.get('errors',[])):
+        if any(error.get('code') in transient for error in document.get('errors',[])) \
+                and job['attempts'] < MAX_DOCUMENT_ATTEMPTS:
             self.jobs.retry(job,self.clock(),delay=min(1200,60*max(1,job['attempts'])),error='document_retry:部分识别暂未完成')
             return False
         return True

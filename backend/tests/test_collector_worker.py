@@ -265,3 +265,51 @@ def test_amended_notice_keeps_previous_version_readable(tmp_path):
     previous = notices.raw(found['notice_id'], first)
     assert previous is not None
     assert '11月5日' in json.dumps(previous, ensure_ascii=False)
+
+
+def test_document_retry_stops_after_max_attempts(monkeypatch):
+    """附件链接在源站内部就是错的（404、站外短链），重试多少次都不会成功。
+
+    无上限重试只会让同一个僵尸任务在每轮巡检里反复失败；到达上限后应落终态，
+    保留已抓到的正文，不再占用队列。
+    """
+    from campus_backend.collection import worker as worker_mod
+    from campus_backend.collection.worker import CollectorWorker, MAX_DOCUMENT_ATTEMPTS
+
+    class Notices:
+        def get(self, notice_id):
+            return {'latest_version': 'v1', 'current_version': 'v1'}
+
+        def raw(self, notice_id, version):
+            return {'payload': {}}
+
+        def publish(self, document, analysis, now, job=None):
+            return True
+
+    class Jobs:
+        def __init__(self):
+            self.retried = 0
+
+        def retry(self, *args, **kwargs):
+            self.retried += 1
+
+    monkeypatch.setattr(worker_mod, 'extract_document',
+                        lambda *args, **kwargs: {'status': 'partial', 'errors': [{'code': 'asset_unavailable'}]})
+    monkeypatch.setattr(worker_mod, 'analyze_collected_document', lambda *args, **kwargs: {})
+
+    class Assets:
+        root = None
+
+    now = datetime(2026, 10, 31, tzinfo=timezone.utc)
+    worker = CollectorWorker.__new__(CollectorWorker)
+    worker.notices, worker.jobs = Notices(), Jobs()
+    worker.assets, worker.ocr = Assets(), None
+    worker.clock = lambda: now
+
+    job = {'payload': {'notice_id': 'n1', 'content_version': 'v1'}, 'attempts': 0}
+    assert worker._document(None, job) is False
+    assert worker.jobs.retried == 1
+
+    job['attempts'] = MAX_DOCUMENT_ATTEMPTS
+    assert worker._document(None, job) is True
+    assert worker.jobs.retried == 1
