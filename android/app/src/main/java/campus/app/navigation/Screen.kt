@@ -23,7 +23,7 @@ sealed interface Screen {
     /** 底部四个 Tab 的容器。 */
     data object Main : Screen
 
-    /** 「更多」：奖助、日常两类的通知直接展示在同一页。 */
+    /** 「更多」：按四个学生通知主类浏览。 */
     data object MoreCategories : Screen
 
     data class Detail(val noticeId: String) : Screen

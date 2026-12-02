@@ -147,7 +147,7 @@ def test_confirmed_row_reports_q4_directions():
 
 # 判定契约：八个字段同源同版本，可重判。
 def document():
-    return {'notice_id': 'n1', 'content_version': 'v1'}
+    return {'notice_id': 'n1', 'content_version': 'v1', 'payload': notice('关于选课的通知')}
 
 
 def payload(**overrides):
@@ -164,7 +164,7 @@ def payload(**overrides):
 def test_verdict_carries_the_eight_fields():
     verdict = build_verdict(document(), payload())
     assert verdict['admission'] == 'eligible'
-    assert verdict['category'] is None
+    assert verdict['category'] == 'daily'
     assert verdict['contest_id'] is None
     assert verdict['contest_policy'] == 'not_applicable'
     assert verdict['competition_matches'] == []
@@ -174,8 +174,8 @@ def test_verdict_carries_the_eight_fields():
     assert len(verdict['digest']) == 16
 
 
-def test_verdict_without_category_never_hands_out_a_contest_id():
-    """六类未定时，行号只能停在识别结果里，不能进判定。"""
+def test_non_competition_never_hands_out_a_contest_id():
+    """日常通知即使附带赛事线索，也不能取得赛事编号。"""
     verdict = build_verdict(document(), payload(), contest={'contest_id': 'C01', 'policy': 'confirmed',
                                                            'matches': ['professional'], 'table_version': '1.0'})
     assert verdict['contest_id'] is None
@@ -185,6 +185,7 @@ def test_verdict_without_category_never_hands_out_a_contest_id():
 def test_excluded_notice_gets_no_audience_and_no_contest():
     verdict = build_verdict(document(), payload(admission={'status': 'excluded', 'reason': '仅限教职工',
                                                            'evidence': [], 'rules_version': '1.0'}))
+    assert verdict['category'] is None
     assert verdict['audience'] is None
     assert verdict['contest_policy'] == 'not_applicable'
 
@@ -200,10 +201,15 @@ def test_verdict_version_bumps_only_when_content_changes():
 def test_verdict_reports_component_versions():
     verdict = build_verdict(document(), payload())
     assert verdict['components']['admission'] == '1.0'
-    assert verdict['components']['category'] is None
+    assert verdict['components']['category']
 
 
 @pytest.mark.parametrize('state', ['open', 'closed', 'unknown'])
 def test_open_state_is_passed_through(state):
     verdict = build_verdict(document(), payload(opening={'state': state, 'closes_at': None, 'rules_version': '1.0'}))
     assert verdict['open_state'] == state
+
+
+def test_verdict_rejects_unsupported_manual_category():
+    with pytest.raises(ValueError, match='category'):
+        build_verdict(document(), payload(), category='unsupported')

@@ -78,7 +78,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "为你推荐",
+                text = "最新通知",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -86,7 +86,7 @@ fun HomeScreen(
                 modifier = Modifier.widthIn(max = 132.dp),
             )
             Spacer(Modifier.width(10.dp))
-            HeaderAction("奖助与日常通知", onOpenMore)
+            HeaderAction("分类浏览", onOpenMore)
             Spacer(Modifier.weight(1f))
             HeaderAction("刷新") { reloadKey += 1 }
         }

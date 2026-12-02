@@ -65,12 +65,9 @@ class MockScenario private constructor(
     private val preferenceRoot: JsonObject =
         catalogNode.obj("preference_options") ?: emptyObject()
 
-    private val feeds: Map<String, JsonObject> =
-        (root.obj("feed") ?: emptyObject()).let { feed ->
-            Category.tabs.associate { category ->
-                category.wire to (feed.obj(category.wire) ?: emptyObject())
-            }
-        }
+    private val feedItems = (root.obj("feed") ?: emptyObject()).values
+        .filterIsInstance<JsonObject>()
+        .flatMap { Mappers.noticePage(it).items }
 
     private val detailsRoot: Map<String, JsonObject> =
         (root.obj("details") ?: emptyObject()).let { details ->
@@ -197,9 +194,8 @@ class MockScenario private constructor(
     // ------------------------------------------------------------ 通知
 
     fun feed(category: Category): ApiResult<NoticePage> {
-        val raw = feeds[category.wire] ?: return ApiResult.Success(NoticePage())
-        val page = Mappers.noticePage(raw)
-        return ApiResult.Success(page.copy(items = page.items.map { withFollow(it) }))
+        val items = feedItems.filter { it.category == category }.map { withFollow(it) }
+        return ApiResult.Success(NoticePage(items = items, total = items.size))
     }
 
     fun detail(noticeId: String): ApiResult<NoticeDetail> {

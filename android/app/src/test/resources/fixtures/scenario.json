@@ -378,7 +378,8 @@
        ]
       }
      ],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "competition"
     },
     {
      "notice_id": "sample-002",
@@ -504,7 +505,8 @@
        "evidence_ids": []
       }
      ],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "daily"
     },
     {
      "notice_id": "sample-003",
@@ -615,7 +617,8 @@
        "evidence_ids": []
       }
      ],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "competition"
     },
     {
      "notice_id": "sample-004",
@@ -726,7 +729,8 @@
        "evidence_ids": []
       }
      ],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "daily"
     },
     {
      "notice_id": "sample-005",
@@ -802,7 +806,8 @@
        "evidence_ids": []
       }
      ],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "daily"
     }
    ],
    "total": 5,
@@ -959,7 +964,8 @@
         "ev-006-public"
        ]
       }
-     ]
+     ],
+     "student_category": "daily"
     }
    ],
    "total": 1,
@@ -1045,7 +1051,8 @@
        "evidence_ids": []
       }
      ],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "daily"
     },
     {
      "notice_id": "sample-008",
@@ -1136,7 +1143,8 @@
       "日期缺少年份，无法确定是哪一年"
      ],
      "audience_labels": [],
-     "status_labels": []
+     "status_labels": [],
+     "student_category": "daily"
     }
    ],
    "total": 2,
@@ -1302,7 +1310,8 @@
       ]
      }
     ],
-    "status_labels": []
+    "status_labels": [],
+    "student_category": "competition"
    },
    {
     "notice_id": "sample-006",
@@ -1441,7 +1450,8 @@
        "ev-006-public"
       ]
      }
-    ]
+    ],
+    "student_category": "daily"
    }
   ],
   "total": 2,
@@ -1682,7 +1692,8 @@
     }
    ],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "competition"
   },
   "sample-002": {
    "notice_id": "sample-002",
@@ -1875,7 +1886,8 @@
     }
    ],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "daily"
   },
   "sample-003": {
    "notice_id": "sample-003",
@@ -2036,7 +2048,8 @@
     }
    ],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "competition"
   },
   "sample-004": {
    "notice_id": "sample-004",
@@ -2185,7 +2198,8 @@
    ],
    "policy_references": [],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "daily"
   },
   "sample-005": {
    "notice_id": "sample-005",
@@ -2283,7 +2297,8 @@
    "evidence_refs": [],
    "policy_references": [],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "daily"
   },
   "sample-006": {
    "notice_id": "sample-006",
@@ -2484,7 +2499,8 @@
    ],
    "policy_references": [],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "daily"
   },
   "sample-007": {
    "notice_id": "sample-007",
@@ -2574,7 +2590,8 @@
    "evidence_refs": [],
    "policy_references": [],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "daily"
   },
   "sample-008": {
    "notice_id": "sample-008",
@@ -2681,7 +2698,8 @@
    "evidence_refs": [],
    "policy_references": [],
    "profile_version": 3,
-   "evaluated_at": "2026-11-09T21:00:00+08:00"
+   "evaluated_at": "2026-11-09T21:00:00+08:00",
+   "student_category": "daily"
   }
  }
 }

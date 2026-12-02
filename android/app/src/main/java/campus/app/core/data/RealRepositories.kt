@@ -80,16 +80,8 @@ class RealProfileRepository(private val api: ApiClient) : ProfileRepository {
     override fun newIdempotencyKey(): String = UUID.randomUUID().toString()
 }
 
-/**
- * 真实通知/关注实现（Env = LOCAL / REAL）。
- *
- * 通知列表、详情、关注读写在共同契约中仍为 planned。
- * 因此这里不会"失败后自动回退样例数据"，而是返回 [ApiError.ContractPending]，
- * 由界面明确说明该功能等待后端上线。
- * 后端把对应操作改为 implemented 并交付真实响应后，改 [ContractStatus] 的开关即可接通。
- */
-/** 一次取够再在本机筛选，避免分类筛选后翻页对不上。 */
-private const val PAGE_FETCH_LIMIT = 100
+/** 阅读接口按学生主类筛选后分页，缓存分别按查询保存。 */
+private const val NOTICE_CACHE_VERSION = "student-categories-v1"
 
 class RealNoticeRepository(
     private val api: ApiClient,
@@ -117,33 +109,26 @@ class RealNoticeRepository(
         if (!ContractStatus.NOTICE_FEED_IMPLEMENTED) {
             return PageResult.Failed(ApiError.ContractPending("S3", "通知列表"))
         }
-        // 后端按「跟你有没有关系」整体排序，不认分类；
-        // 所以一次取够，分类筛选放在本机做，翻页也按筛选后的结果算。
-        return when (val result = api.notices(null, offset = 0, limit = PAGE_FETCH_LIMIT)) {
+        return when (val result = api.notices(category?.wire, offset, limit)) {
             is ApiResult.Success -> {
                 val raw = result.value
-                val page = Mappers.appPage(raw)
-                store.putString(cacheKey(), raw.toString())
-                store.putString(syncKey(), now())
-                PageResult.Fresh(slice(page, category, offset, limit))
+                if (offset == 0) {
+                    store.putString(cacheKey(category), raw.toString())
+                    store.putString(syncKey(category), now())
+                }
+                PageResult.Fresh(followStore.mergePage(Mappers.appPage(raw)))
             }
 
             is ApiResult.Failure -> {
                 if (offset == 0 && isRetryableFailure(result.error)) {
-                    cachedPage()?.let { page ->
-                        PageResult.Cached(slice(page, category, offset, limit), store.getString(syncKey()))
+                    cachedFeed(category)?.let { page ->
+                        PageResult.Cached(page.copy(items = page.items.take(limit), limit = limit), store.getString(syncKey(category)))
                     } ?: PageResult.Failed(result.error)
                 } else {
                     PageResult.Failed(result.error)
                 }
             }
         }
-    }
-
-    /** 按分类筛选后再切分页；分类为空表示不筛。 */
-    private fun slice(page: NoticePage, category: Category?, offset: Int, limit: Int): NoticePage {
-        val items = if (category == null) page.items else page.items.filter { it.category == category }
-        return page.copy(items = items.drop(offset).take(limit), total = items.size, offset = offset, limit = limit)
     }
 
     override suspend fun follows(offset: Int, limit: Int): PageResult {
@@ -217,13 +202,7 @@ class RealNoticeRepository(
     }
 
     override fun cachedFeed(category: Category?): NoticePage? {
-        val page = cachedPage() ?: return null
-        val items = if (category == null) page.items else page.items.filter { it.category == category }
-        return page.copy(items = items, total = items.size)
-    }
-
-    private fun cachedPage(): NoticePage? {
-        val raw = store.getString(cacheKey()) ?: return null
+        val raw = store.getString(cacheKey(category)) ?: return null
         val obj = JsonKit.parseObject(raw) ?: return null
         return followStore.mergePage(Mappers.appPage(obj))
     }
@@ -250,17 +229,17 @@ class RealNoticeRepository(
         return followStore.mergePage(Mappers.appPage(obj))
     }
 
-    private fun cacheKey(): String =
-        CacheKey.list(envNamespace, userId(), "all", ContractStatus.VERSION)
+    private fun cacheKey(category: Category?): String =
+        CacheKey.list(envNamespace, userId(), category?.wire ?: "all", NOTICE_CACHE_VERSION)
 
-    private fun syncKey(): String = CacheKey.syncList(envNamespace, userId(), "all")
+    private fun syncKey(category: Category?): String = "sync|${cacheKey(category)}"
 
-    private fun followsCacheKey(): String = CacheKey.follows(envNamespace, userId())
+    private fun followsCacheKey(): String = CacheKey.follows(envNamespace, userId()) + "|$NOTICE_CACHE_VERSION"
 
     private fun followsSyncKey(): String = "sync|${followsCacheKey()}"
 
     private fun detailKey(noticeId: String): String =
-        CacheKey.detail(envNamespace, userId(), noticeId, null, null)
+        CacheKey.detail(envNamespace, userId(), noticeId, null, NOTICE_CACHE_VERSION)
 
     private fun detailSyncKey(noticeId: String): String =
         CacheKey.syncDetail(envNamespace, userId(), noticeId)
