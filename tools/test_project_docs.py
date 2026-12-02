@@ -48,6 +48,17 @@ class ProjectDocsTests(unittest.TestCase):
         self.assertEqual(set(documented), actual)
         self.assertEqual(len(actual), 24)
 
+    def test_schedule_scope_is_consistent_across_documents(self):
+        overview = DOCUMENT.read_text()
+        brief = (ROOT / '项目板块划分简要.md').read_text()
+        guide = (ROOT / '工程各模块交付要求.md').read_text()
+        for text in (overview, brief):
+            self.assertIn('通知、社区、我的、个性化日程表', text)
+        for text in (overview, brief, guide):
+            self.assertIn('个性化日程表（预留）', text)
+            self.assertIn('与个人画像有关，目前与通知、社区没有依赖', text)
+        self.assertNotIn('## 8 ', guide)
+
     def test_current_document_local_links_resolve(self):
         for path in (DOCUMENT, ROOT / '项目板块划分简要.md'):
             for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
