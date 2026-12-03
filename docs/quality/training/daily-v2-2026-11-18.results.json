@@ -1,0 +1,5546 @@
+{
+  "status": "completed",
+  "selected_candidate_id": "warm-last2/bert-last2-epoch5",
+  "selection_sha256": "f55533c5a637a5a0d48d3d7055bdc731dcd6ff82e71370983c52065da458df03",
+  "evaluated_at": "2026-11-17T18:22:04.861333+00:00",
+  "models": {
+    "warm-last2/bert-last2-epoch5": {
+      "overall": {
+        "total": 240,
+        "correct": 224,
+        "accuracy": 0.9333333333333333,
+        "exceeds_95": false
+      },
+      "included": {
+        "total": 192,
+        "correct": 180,
+        "accuracy": 0.9375,
+        "exceeds_95": false
+      },
+      "macro_f1": 0.9366500388034001,
+      "f1_by_category": {
+        "research_innovation": 0.9795918367346939,
+        "financial_aid": 0.9583333333333334,
+        "daily": 0.9197860962566845,
+        "excluded": 0.8888888888888888
+      },
+      "by_school": {
+        "东南大学": {
+          "total": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "exceeds_95": true
+        },
+        "华南理工大学": {
+          "total": 20,
+          "correct": 19,
+          "accuracy": 0.95,
+          "exceeds_95": false
+        },
+        "南开大学": {
+          "total": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "exceeds_95": true
+        },
+        "同济大学": {
+          "total": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "exceeds_95": true
+        },
+        "大连理工大学": {
+          "total": 20,
+          "correct": 16,
+          "accuracy": 0.8,
+          "exceeds_95": false
+        },
+        "安徽师范大学": {
+          "total": 20,
+          "correct": 19,
+          "accuracy": 0.95,
+          "exceeds_95": false
+        },
+        "广东工业大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "广西大学": {
+          "total": 20,
+          "correct": 19,
+          "accuracy": 0.95,
+          "exceeds_95": false
+        },
+        "江南大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "江苏大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "湖南大学": {
+          "total": 20,
+          "correct": 19,
+          "accuracy": 0.95,
+          "exceeds_95": false
+        },
+        "电子科技大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        }
+      },
+      "by_category": {
+        "research_innovation": {
+          "total": 48,
+          "correct": 48,
+          "accuracy": 1.0,
+          "exceeds_95": true
+        },
+        "financial_aid": {
+          "total": 48,
+          "correct": 46,
+          "accuracy": 0.9583333333333334,
+          "exceeds_95": true
+        },
+        "daily": {
+          "total": 96,
+          "correct": 86,
+          "accuracy": 0.8958333333333334,
+          "exceeds_95": false
+        },
+        "excluded": {
+          "total": 48,
+          "correct": 44,
+          "accuracy": 0.9166666666666666,
+          "exceeds_95": false
+        }
+      },
+      "confusion_matrix": {
+        "research_innovation": {
+          "research_innovation": 48,
+          "financial_aid": 0,
+          "daily": 0,
+          "excluded": 0,
+          "error": 0
+        },
+        "financial_aid": {
+          "research_innovation": 0,
+          "financial_aid": 46,
+          "daily": 1,
+          "excluded": 1,
+          "error": 0
+        },
+        "daily": {
+          "research_innovation": 2,
+          "financial_aid": 2,
+          "daily": 86,
+          "excluded": 6,
+          "error": 0
+        },
+        "excluded": {
+          "research_innovation": 0,
+          "financial_aid": 0,
+          "daily": 4,
+          "excluded": 44,
+          "error": 0
+        }
+      },
+      "cases": [
+        {
+          "case_id": "v2-e-001",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-002",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-003",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-004",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-005",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-006",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-007",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-008",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-009",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-010",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-011",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-012",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-013",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-014",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-015",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-016",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-017",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-018",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-019",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-021",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-031",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-032",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-035",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-036",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-037",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-038",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-040",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-041",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-042",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-043",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-044",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-045",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-047",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-048",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-049",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-050",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-051",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-052",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-054",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-055",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-201",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-203",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-204",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-205",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-206",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-207",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-208",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-209",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-210",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-211",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-212",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-213",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-214",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-215",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-216",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-217",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-218",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-219",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-220",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-221",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-231",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-232",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-233",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-234",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-235",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-236",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-238",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-240",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-241",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-243",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-244",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-245",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-246",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-250",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-251",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-253",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-254",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-255",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-256",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-258",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-001",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-002",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-003",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-004",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-005",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-006",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-007",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-008",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-009",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-010",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-011",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-012",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-013",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-014",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-015",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-016",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-017",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-018",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-019",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-020",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-031",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-032",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-033",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-034",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-035",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-036",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-037",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-038",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-039",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-040",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-041",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-042",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-043",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-044",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-045",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-046",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-047",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-048",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-049",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-050",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-051",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-052",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-053",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-054",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-055",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-056",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-057",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-058",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-059",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-060",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-061",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-062",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-063",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-064",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-065",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-066",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-067",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-068",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-069",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-070",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-091",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-092",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-093",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-094",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-095",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-096",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-097",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-098",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-099",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-100",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-101",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-102",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-103",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-104",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-105",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-106",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-107",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-108",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-109",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-110",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-001",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-002",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-003",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-004",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-005",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-006",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-007",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-008",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-009",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-010",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-011",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-012",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-013",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-014",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-015",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-016",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-017",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-018",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-019",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-020",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-021",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-022",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-023",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-024",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-025",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-026",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "financial_aid",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-027",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-028",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-029",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-030",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-031",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-032",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-033",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-034",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-035",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-036",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-037",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-038",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-039",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-040",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-041",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-042",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-043",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-044",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-045",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-046",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-047",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-048",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-049",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-050",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-051",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-052",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-053",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-054",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-055",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-056",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-057",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-058",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-059",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-060",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-061",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-062",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-063",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-064",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-065",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-066",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-067",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-068",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-069",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-070",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-071",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-072",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-073",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-074",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-075",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-076",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-082",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-083",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-089",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "financial_aid",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-090",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        }
+      ],
+      "formal_s2_acceptance": false,
+      "daily": {
+        "total": 96,
+        "correct": 86,
+        "accuracy": 0.8958333333333334,
+        "exceeds_95": false
+      },
+      "classification_target_met": false,
+      "daily_target_met": false,
+      "breadth_requirement_met": true,
+      "scope": "new_school_stratified_category_test_not_random_population_or_tags",
+      "prediction_failure": null
+    },
+    "fixed-v1/bert-last2-epoch5": {
+      "overall": {
+        "total": 240,
+        "correct": 199,
+        "accuracy": 0.8291666666666667,
+        "exceeds_95": false
+      },
+      "included": {
+        "total": 192,
+        "correct": 157,
+        "accuracy": 0.8177083333333334,
+        "exceeds_95": false
+      },
+      "macro_f1": 0.8408520939546288,
+      "f1_by_category": {
+        "research_innovation": 0.897196261682243,
+        "financial_aid": 0.9591836734693877,
+        "daily": 0.7701863354037267,
+        "excluded": 0.7368421052631579
+      },
+      "by_school": {
+        "东南大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "华南理工大学": {
+          "total": 20,
+          "correct": 17,
+          "accuracy": 0.85,
+          "exceeds_95": false
+        },
+        "南开大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "同济大学": {
+          "total": 20,
+          "correct": 16,
+          "accuracy": 0.8,
+          "exceeds_95": false
+        },
+        "大连理工大学": {
+          "total": 20,
+          "correct": 16,
+          "accuracy": 0.8,
+          "exceeds_95": false
+        },
+        "安徽师范大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "广东工业大学": {
+          "total": 20,
+          "correct": 16,
+          "accuracy": 0.8,
+          "exceeds_95": false
+        },
+        "广西大学": {
+          "total": 20,
+          "correct": 18,
+          "accuracy": 0.9,
+          "exceeds_95": false
+        },
+        "江南大学": {
+          "total": 20,
+          "correct": 15,
+          "accuracy": 0.75,
+          "exceeds_95": false
+        },
+        "江苏大学": {
+          "total": 20,
+          "correct": 15,
+          "accuracy": 0.75,
+          "exceeds_95": false
+        },
+        "湖南大学": {
+          "total": 20,
+          "correct": 17,
+          "accuracy": 0.85,
+          "exceeds_95": false
+        },
+        "电子科技大学": {
+          "total": 20,
+          "correct": 15,
+          "accuracy": 0.75,
+          "exceeds_95": false
+        }
+      },
+      "by_category": {
+        "research_innovation": {
+          "total": 48,
+          "correct": 48,
+          "accuracy": 1.0,
+          "exceeds_95": true
+        },
+        "financial_aid": {
+          "total": 48,
+          "correct": 47,
+          "accuracy": 0.9791666666666666,
+          "exceeds_95": true
+        },
+        "daily": {
+          "total": 96,
+          "correct": 62,
+          "accuracy": 0.6458333333333334,
+          "exceeds_95": false
+        },
+        "excluded": {
+          "total": 48,
+          "correct": 42,
+          "accuracy": 0.875,
+          "exceeds_95": false
+        }
+      },
+      "confusion_matrix": {
+        "research_innovation": {
+          "research_innovation": 48,
+          "financial_aid": 0,
+          "daily": 0,
+          "excluded": 0,
+          "error": 0
+        },
+        "financial_aid": {
+          "research_innovation": 0,
+          "financial_aid": 47,
+          "daily": 0,
+          "excluded": 1,
+          "error": 0
+        },
+        "daily": {
+          "research_innovation": 8,
+          "financial_aid": 3,
+          "daily": 62,
+          "excluded": 23,
+          "error": 0
+        },
+        "excluded": {
+          "research_innovation": 3,
+          "financial_aid": 0,
+          "daily": 3,
+          "excluded": 42,
+          "error": 0
+        }
+      },
+      "cases": [
+        {
+          "case_id": "v2-e-001",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-002",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-003",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-004",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-005",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-006",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-007",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-008",
+          "university": "同济大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-009",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-010",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-011",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-012",
+          "university": "同济大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-013",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-014",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-015",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-016",
+          "university": "同济大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-017",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-018",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-019",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-021",
+          "university": "同济大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-031",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-032",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-035",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-036",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-037",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-038",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-040",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-041",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-042",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-043",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-044",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-045",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-047",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-048",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-049",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-050",
+          "university": "东南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-051",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-052",
+          "university": "东南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-054",
+          "university": "东南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-055",
+          "university": "东南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-201",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-203",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-204",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-205",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-206",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-207",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-208",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-209",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-210",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-211",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-212",
+          "university": "江南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-213",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-214",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-215",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-216",
+          "university": "江南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-217",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-218",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-219",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-220",
+          "university": "江南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-221",
+          "university": "江南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-231",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-232",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-233",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-234",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-235",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-236",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-238",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-e-240",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-241",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-243",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-244",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-245",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-246",
+          "university": "江苏大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-250",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-251",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-253",
+          "university": "江苏大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-254",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-255",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-256",
+          "university": "江苏大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-e-258",
+          "university": "江苏大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-001",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-002",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-003",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-004",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-005",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-006",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-007",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-008",
+          "university": "大连理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-009",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-010",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-011",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-012",
+          "university": "大连理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-013",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-014",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-015",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-016",
+          "university": "大连理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-017",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-018",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-019",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-020",
+          "university": "大连理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-031",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-032",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-033",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-034",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-035",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-036",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-037",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-038",
+          "university": "南开大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-039",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-040",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-041",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-042",
+          "university": "南开大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-043",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-044",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-045",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-046",
+          "university": "南开大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-047",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-048",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-049",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-050",
+          "university": "南开大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-051",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-052",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-053",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "financial_aid",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-054",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-055",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-056",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-057",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-058",
+          "university": "电子科技大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-059",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-060",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-061",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-062",
+          "university": "电子科技大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-063",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-064",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-065",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "daily",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-066",
+          "university": "电子科技大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-067",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-068",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-069",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-070",
+          "university": "电子科技大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-091",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-092",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-093",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-094",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-095",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-096",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-n-097",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-098",
+          "university": "安徽师范大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-099",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-100",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-101",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-102",
+          "university": "安徽师范大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-103",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-104",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-105",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-106",
+          "university": "安徽师范大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-107",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-108",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-109",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-n-110",
+          "university": "安徽师范大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-001",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-002",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-003",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-004",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-005",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-006",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-007",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-008",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-009",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-010",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-011",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-012",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-013",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-014",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-015",
+          "university": "湖南大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-016",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-017",
+          "university": "湖南大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-018",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-019",
+          "university": "湖南大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-020",
+          "university": "湖南大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-021",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-022",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-023",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-024",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-025",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-026",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "financial_aid",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-027",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-028",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-029",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-030",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-031",
+          "university": "华南理工大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-032",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-033",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-034",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-035",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-036",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-037",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-038",
+          "university": "华南理工大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-039",
+          "university": "华南理工大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-040",
+          "university": "华南理工大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-041",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-042",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-043",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-044",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "research_innovation",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-045",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-046",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-047",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-048",
+          "university": "广东工业大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-049",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-050",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-051",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-052",
+          "university": "广东工业大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-053",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-054",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-055",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-056",
+          "university": "广东工业大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-057",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-058",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-059",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-060",
+          "university": "广东工业大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-061",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-062",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-063",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-064",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-065",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-066",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-067",
+          "university": "广西大学",
+          "reference_category": "excluded",
+          "prediction": "excluded",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-068",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-069",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-070",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-071",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-072",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-073",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-074",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-075",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-076",
+          "university": "广西大学",
+          "reference_category": "financial_aid",
+          "prediction": "financial_aid",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-082",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "daily",
+          "matches_reference": true
+        },
+        {
+          "case_id": "v2-s-083",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "excluded",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-089",
+          "university": "广西大学",
+          "reference_category": "daily",
+          "prediction": "financial_aid",
+          "matches_reference": false
+        },
+        {
+          "case_id": "v2-s-090",
+          "university": "广西大学",
+          "reference_category": "research_innovation",
+          "prediction": "research_innovation",
+          "matches_reference": true
+        }
+      ],
+      "formal_s2_acceptance": false,
+      "daily": {
+        "total": 96,
+        "correct": 62,
+        "accuracy": 0.6458333333333334,
+        "exceeds_95": false
+      },
+      "classification_target_met": false,
+      "daily_target_met": false,
+      "breadth_requirement_met": true,
+      "scope": "new_school_stratified_category_test_not_random_population_or_tags",
+      "prediction_failure": null
+    }
+  },
+  "formal_s2_acceptance": false,
+  "reference_kind": "independent_ai_reading_official_full_text_not_expert_gold",
+  "selection_basis": "validation_only",
+  "rule_baseline": {
+    "overall": {
+      "total": 240,
+      "correct": 133,
+      "accuracy": 0.5541666666666667,
+      "exceeds_95": false
+    },
+    "included": {
+      "total": 192,
+      "correct": 125,
+      "accuracy": 0.6510416666666666,
+      "exceeds_95": false
+    },
+    "macro_f1": 0.6522379785247432,
+    "f1_by_category": {
+      "research_innovation": 0.8125,
+      "financial_aid": 0.8571428571428571,
+      "daily": 0.6535947712418301,
+      "excluded": 0.2857142857142857
+    },
+    "by_school": {
+      "东南大学": {
+        "total": 20,
+        "correct": 12,
+        "accuracy": 0.6,
+        "exceeds_95": false
+      },
+      "华南理工大学": {
+        "total": 20,
+        "correct": 10,
+        "accuracy": 0.5,
+        "exceeds_95": false
+      },
+      "南开大学": {
+        "total": 20,
+        "correct": 12,
+        "accuracy": 0.6,
+        "exceeds_95": false
+      },
+      "同济大学": {
+        "total": 20,
+        "correct": 7,
+        "accuracy": 0.35,
+        "exceeds_95": false
+      },
+      "大连理工大学": {
+        "total": 20,
+        "correct": 13,
+        "accuracy": 0.65,
+        "exceeds_95": false
+      },
+      "安徽师范大学": {
+        "total": 20,
+        "correct": 10,
+        "accuracy": 0.5,
+        "exceeds_95": false
+      },
+      "广东工业大学": {
+        "total": 20,
+        "correct": 11,
+        "accuracy": 0.55,
+        "exceeds_95": false
+      },
+      "广西大学": {
+        "total": 20,
+        "correct": 14,
+        "accuracy": 0.7,
+        "exceeds_95": false
+      },
+      "江南大学": {
+        "total": 20,
+        "correct": 11,
+        "accuracy": 0.55,
+        "exceeds_95": false
+      },
+      "江苏大学": {
+        "total": 20,
+        "correct": 12,
+        "accuracy": 0.6,
+        "exceeds_95": false
+      },
+      "湖南大学": {
+        "total": 20,
+        "correct": 10,
+        "accuracy": 0.5,
+        "exceeds_95": false
+      },
+      "电子科技大学": {
+        "total": 20,
+        "correct": 11,
+        "accuracy": 0.55,
+        "exceeds_95": false
+      }
+    },
+    "by_category": {
+      "research_innovation": {
+        "total": 48,
+        "correct": 39,
+        "accuracy": 0.8125,
+        "exceeds_95": false
+      },
+      "financial_aid": {
+        "total": 48,
+        "correct": 36,
+        "accuracy": 0.75,
+        "exceeds_95": false
+      },
+      "daily": {
+        "total": 96,
+        "correct": 50,
+        "accuracy": 0.5208333333333334,
+        "exceeds_95": false
+      },
+      "excluded": {
+        "total": 48,
+        "correct": 8,
+        "accuracy": 0.16666666666666666,
+        "exceeds_95": false
+      }
+    },
+    "confusion_matrix": {
+      "research_innovation": {
+        "research_innovation": 39,
+        "financial_aid": 0,
+        "daily": 0,
+        "excluded": 0,
+        "error": 9
+      },
+      "financial_aid": {
+        "research_innovation": 0,
+        "financial_aid": 36,
+        "daily": 0,
+        "excluded": 0,
+        "error": 12
+      },
+      "daily": {
+        "research_innovation": 4,
+        "financial_aid": 0,
+        "daily": 50,
+        "excluded": 0,
+        "error": 42
+      },
+      "excluded": {
+        "research_innovation": 5,
+        "financial_aid": 0,
+        "daily": 7,
+        "excluded": 8,
+        "error": 28
+      }
+    },
+    "cases": [
+      {
+        "case_id": "v2-e-001",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-002",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-003",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-004",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-005",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-006",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-007",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-008",
+        "university": "同济大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-009",
+        "university": "同济大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-010",
+        "university": "同济大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-011",
+        "university": "同济大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-012",
+        "university": "同济大学",
+        "reference_category": "excluded",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-013",
+        "university": "同济大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-014",
+        "university": "同济大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-015",
+        "university": "同济大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-016",
+        "university": "同济大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-017",
+        "university": "同济大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-018",
+        "university": "同济大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-019",
+        "university": "同济大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-021",
+        "university": "同济大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-031",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-032",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-035",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-036",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-037",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-038",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-040",
+        "university": "东南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-041",
+        "university": "东南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-042",
+        "university": "东南大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-043",
+        "university": "东南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-044",
+        "university": "东南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-045",
+        "university": "东南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-047",
+        "university": "东南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-048",
+        "university": "东南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-049",
+        "university": "东南大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-050",
+        "university": "东南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-051",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-052",
+        "university": "东南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-054",
+        "university": "东南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-055",
+        "university": "东南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-201",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-203",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-204",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-205",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-206",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-207",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-208",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-209",
+        "university": "江南大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-210",
+        "university": "江南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-211",
+        "university": "江南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-212",
+        "university": "江南大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-213",
+        "university": "江南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-214",
+        "university": "江南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-215",
+        "university": "江南大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-216",
+        "university": "江南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-217",
+        "university": "江南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-218",
+        "university": "江南大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-219",
+        "university": "江南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-220",
+        "university": "江南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-221",
+        "university": "江南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-231",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-232",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-233",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-234",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-235",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-236",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-238",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-240",
+        "university": "江苏大学",
+        "reference_category": "excluded",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-241",
+        "university": "江苏大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-243",
+        "university": "江苏大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-244",
+        "university": "江苏大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-245",
+        "university": "江苏大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-246",
+        "university": "江苏大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-250",
+        "university": "江苏大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-251",
+        "university": "江苏大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-253",
+        "university": "江苏大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-e-254",
+        "university": "江苏大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-255",
+        "university": "江苏大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-256",
+        "university": "江苏大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-e-258",
+        "university": "江苏大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-001",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-002",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-003",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-004",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-005",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-006",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-007",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-008",
+        "university": "大连理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-009",
+        "university": "大连理工大学",
+        "reference_category": "excluded",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-010",
+        "university": "大连理工大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-011",
+        "university": "大连理工大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-012",
+        "university": "大连理工大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-013",
+        "university": "大连理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-014",
+        "university": "大连理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-015",
+        "university": "大连理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-016",
+        "university": "大连理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-017",
+        "university": "大连理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-018",
+        "university": "大连理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-019",
+        "university": "大连理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-020",
+        "university": "大连理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-031",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-032",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-033",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-034",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-035",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-036",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-037",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-038",
+        "university": "南开大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-039",
+        "university": "南开大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-040",
+        "university": "南开大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-041",
+        "university": "南开大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-042",
+        "university": "南开大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-043",
+        "university": "南开大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-044",
+        "university": "南开大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-045",
+        "university": "南开大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-046",
+        "university": "南开大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-047",
+        "university": "南开大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-048",
+        "university": "南开大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-049",
+        "university": "南开大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-050",
+        "university": "南开大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-051",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-052",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-053",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-054",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-055",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-056",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-057",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-058",
+        "university": "电子科技大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-059",
+        "university": "电子科技大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-060",
+        "university": "电子科技大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-061",
+        "university": "电子科技大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-062",
+        "university": "电子科技大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-063",
+        "university": "电子科技大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-064",
+        "university": "电子科技大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-065",
+        "university": "电子科技大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-066",
+        "university": "电子科技大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-067",
+        "university": "电子科技大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-068",
+        "university": "电子科技大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-069",
+        "university": "电子科技大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-070",
+        "university": "电子科技大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-091",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-092",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-093",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-094",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-095",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-096",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-097",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-098",
+        "university": "安徽师范大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-099",
+        "university": "安徽师范大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-100",
+        "university": "安徽师范大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-101",
+        "university": "安徽师范大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-102",
+        "university": "安徽师范大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-103",
+        "university": "安徽师范大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-104",
+        "university": "安徽师范大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-105",
+        "university": "安徽师范大学",
+        "reference_category": "excluded",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-106",
+        "university": "安徽师范大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-107",
+        "university": "安徽师范大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-n-108",
+        "university": "安徽师范大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-109",
+        "university": "安徽师范大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-n-110",
+        "university": "安徽师范大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-001",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-002",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-003",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-004",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-005",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-006",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-007",
+        "university": "湖南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-008",
+        "university": "湖南大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-009",
+        "university": "湖南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-010",
+        "university": "湖南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-011",
+        "university": "湖南大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-012",
+        "university": "湖南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-013",
+        "university": "湖南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-014",
+        "university": "湖南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-015",
+        "university": "湖南大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-016",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-017",
+        "university": "湖南大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-018",
+        "university": "湖南大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-019",
+        "university": "湖南大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-020",
+        "university": "湖南大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-021",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-022",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-023",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-024",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-025",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-026",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-027",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-028",
+        "university": "华南理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-029",
+        "university": "华南理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-030",
+        "university": "华南理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-031",
+        "university": "华南理工大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-032",
+        "university": "华南理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-033",
+        "university": "华南理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-034",
+        "university": "华南理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-035",
+        "university": "华南理工大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-036",
+        "university": "华南理工大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-037",
+        "university": "华南理工大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-038",
+        "university": "华南理工大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-039",
+        "university": "华南理工大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-040",
+        "university": "华南理工大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-041",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-042",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-043",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-044",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-045",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-046",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-047",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-048",
+        "university": "广东工业大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-049",
+        "university": "广东工业大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-050",
+        "university": "广东工业大学",
+        "reference_category": "excluded",
+        "prediction": "research_innovation",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-051",
+        "university": "广东工业大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-052",
+        "university": "广东工业大学",
+        "reference_category": "excluded",
+        "prediction": "daily",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-053",
+        "university": "广东工业大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-054",
+        "university": "广东工业大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-055",
+        "university": "广东工业大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-056",
+        "university": "广东工业大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-057",
+        "university": "广东工业大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-058",
+        "university": "广东工业大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-059",
+        "university": "广东工业大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-060",
+        "university": "广东工业大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-061",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-062",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-063",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-064",
+        "university": "广西大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-065",
+        "university": "广西大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-066",
+        "university": "广西大学",
+        "reference_category": "excluded",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-067",
+        "university": "广西大学",
+        "reference_category": "excluded",
+        "prediction": "excluded",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-068",
+        "university": "广西大学",
+        "reference_category": "research_innovation",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-069",
+        "university": "广西大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-070",
+        "university": "广西大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-071",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-072",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-073",
+        "university": "广西大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-074",
+        "university": "广西大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-075",
+        "university": "广西大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-076",
+        "university": "广西大学",
+        "reference_category": "financial_aid",
+        "prediction": "financial_aid",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-082",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "daily",
+        "matches_reference": true
+      },
+      {
+        "case_id": "v2-s-083",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-089",
+        "university": "广西大学",
+        "reference_category": "daily",
+        "prediction": "unknown",
+        "matches_reference": false
+      },
+      {
+        "case_id": "v2-s-090",
+        "university": "广西大学",
+        "reference_category": "research_innovation",
+        "prediction": "research_innovation",
+        "matches_reference": true
+      }
+    ],
+    "formal_s2_acceptance": false,
+    "daily": {
+      "total": 96,
+      "correct": 50,
+      "accuracy": 0.5208333333333334,
+      "exceeds_95": false
+    },
+    "classification_target_met": false,
+    "daily_target_met": false,
+    "breadth_requirement_met": true,
+    "scope": "new_school_stratified_category_test_not_random_population_or_tags"
+  },
+  "rule_source_sha256": "860806b7a161b668f11465f1fc412db571cda77aa3a3b56b3f28f47401894468"
+}

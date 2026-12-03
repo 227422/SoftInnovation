@@ -1,0 +1,60 @@
+{
+  "total": 586,
+  "correct": 515,
+  "title_correct": 482,
+  "body_reads": 125,
+  "by_source": {
+    "accuracy-holdout-101": {
+      "total": 101,
+      "correct": 85,
+      "title_correct": 79,
+      "body_reads": 21
+    },
+    "student-text-110": {
+      "total": 110,
+      "correct": 97,
+      "title_correct": 92,
+      "body_reads": 22
+    },
+    "title-focus-r1-78": {
+      "total": 78,
+      "correct": 69,
+      "title_correct": 66,
+      "body_reads": 14
+    },
+    "title-focus-r2-79": {
+      "total": 79,
+      "correct": 71,
+      "title_correct": 63,
+      "body_reads": 20
+    },
+    "title-four-112": {
+      "total": 112,
+      "correct": 104,
+      "title_correct": 98,
+      "body_reads": 24
+    },
+    "title-views-112": {
+      "total": 106,
+      "correct": 89,
+      "title_correct": 84,
+      "body_reads": 24
+    }
+  },
+  "leave_source_out_correct": 513,
+  "calibration_inputs": "586 published development articles",
+  "policy": {
+    "title_bert_weight": 0.25,
+    "title_policy_weight": 0.0,
+    "body_bert_weight": 0.5,
+    "body_policy_weight": 0.0,
+    "body_title_weight": 0.0,
+    "route_on_disagreement": false,
+    "title_min_margin": 0.0,
+    "title_min_confidence": 0.7,
+    "title_policy_review_threshold": 0.2,
+    "excluded_multiplier": 2.0,
+    "admission_first": true,
+    "bias_title": true
+  }
+}

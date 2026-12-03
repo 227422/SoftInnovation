@@ -1,0 +1,91 @@
+{
+  "splits": {
+    "fit": {
+      "path": ".runtime/module3-student/local90/fit.jsonl",
+      "sha256": "a442a8a5ce6891248823a1fb5815c4fbbef5a6d015fcb1c276f849aa25d434e9",
+      "count": 922,
+      "labels": {
+        "competition": 147,
+        "daily": 487,
+        "employment": 22,
+        "excluded": 192,
+        "further_study": 74
+      }
+    },
+    "open_calibration": {
+      "path": ".runtime/module3-student/local90-data/open-selection-calibration.jsonl",
+      "sha256": "cf680f918c2399deedca38762d513aeca61cbab3ab7a4b0af0b5a1fad69d4eb8",
+      "count": 101,
+      "labels": {
+        "competition": 15,
+        "daily": 33,
+        "employment": 10,
+        "excluded": 26,
+        "further_study": 17
+      }
+    },
+    "validation": {
+      "path": ".runtime/module3-student/local90/validation.jsonl",
+      "sha256": "e5333a64e2d1fd72570f178323afb449d7ffe4900fea82a9b6911c5d67961bd7",
+      "count": 120,
+      "labels": {
+        "competition": 13,
+        "daily": 65,
+        "employment": 3,
+        "excluded": 29,
+        "further_study": 10
+      }
+    },
+    "development": {
+      "path": ".runtime/module3-student/local90-data/development.jsonl",
+      "sha256": "4b5365695ab7d3878f613dafc6a57b1f2cace8450b5b97a127044973dc467cf9",
+      "count": 586,
+      "labels": {
+        "competition": 59,
+        "daily": 170,
+        "employment": 48,
+        "excluded": 193,
+        "further_study": 114,
+        "review": 2
+      }
+    }
+  },
+  "development_cohorts": {
+    "title-four-112": 112,
+    "student-text-110": 110,
+    "title-views-112": 106,
+    "title-focus-r1-78": 78,
+    "title-focus-r2-79": 79,
+    "accuracy-holdout-101": 101
+  },
+  "legacy_development_mapped_to_daily": {
+    "aid": 40,
+    "research": 12
+  },
+  "title_augmentation": {
+    "source_articles": 106,
+    "views": 206,
+    "direct": 101,
+    "read_body": 105,
+    "actual_source_excerpts": 11,
+    "grounded_rewrites": 195,
+    "applied_to": "fit + open_calibration"
+  },
+  "training_views": 2357,
+  "blind_count": 200,
+  "retired_training": {
+    "candidates": 1214,
+    "added": 1151,
+    "by_class": {
+      "daily": 442,
+      "excluded": 350,
+      "further_study": 192,
+      "competition": 99,
+      "employment": 67,
+      "review": 1
+    },
+    "total_training_articles_after_release": 2174,
+    "csu_training_articles_after_release": 1375,
+    "employment_training_articles_after_release": 99
+  }
+}

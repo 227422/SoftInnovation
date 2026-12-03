@@ -1,0 +1,37 @@
+{
+  "delivered_at": "2026-11-17T18:24:28.969286+00:00",
+  "training_completed": true,
+  "bert_recipes_completed": [
+    "warm-last2",
+    "fresh-last4"
+  ],
+  "learning_evidence": {
+    "warm-last2": {
+      "encoder_updated": true,
+      "head_updated": true,
+      "frozen_layers_unchanged": true
+    },
+    "fresh-last4": {
+      "encoder_updated": true,
+      "head_updated": true,
+      "frozen_layers_unchanged": true
+    }
+  },
+  "tags_trained": false,
+  "production_integrated": false,
+  "new_test_evaluation_count": 1,
+  "selected_candidate_id": "warm-last2/bert-last2-epoch5",
+  "classification_target_met": false,
+  "daily_target_met": false,
+  "files_sha256": {
+    "daily-v2-2026-11-18.results.json": "abc3b8718c95cd6f09ef48d48e38d2c41429d7fb1c376285ce4abc839130db38",
+    "daily-v2-2026-11-18.selection.json": "f55533c5a637a5a0d48d3d7055bdc731dcd6ff82e71370983c52065da458df03",
+    "daily-v2-2026-11-18.training.json": "2678c876d8314be2c0fbbb254027403ce9a088f14769645f5cddee34f6a12e73",
+    "daily-v2-2026-11-18.split.json": "122e33c96dd1bf4731b4c2558c0ade232ef1601d8914e49088952908b6fc6b44",
+    "daily-v2-2026-11-18.errors.json": "6bc6d7b0b8b7510f56132f293c2afb84f88a17be87c144de82dee162adc19816",
+    "daily-v2-2026-11-18.protocol.json": "ce7f82ea5350f875524f037a15fb318c444dfa91407c9da756012d2be9e43b96",
+    "daily-v2-2026-11-18.rule-results.json": "860806b7a161b668f11465f1fc412db571cda77aa3a3b56b3f28f47401894468",
+    "daily-v2-2026-11-18.resources.json": "7f847b6d776c8dd6cfeb760c123ec36ce2b1c4c91a5c3395071681b2f8dd220f",
+    "daily-v2-2026-11-18.input-audit.json": "39f8806668122beea6cf2d14e6cbe1a1165f92753d3597092bcaba81bed07348"
+  }
+}

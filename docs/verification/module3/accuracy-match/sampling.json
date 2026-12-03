@@ -1,0 +1,203 @@
+{
+  "locked_at_utc": "2026-12-02T07:56:35.803695+00:00",
+  "seed": "csu-module3-accuracy-match-20261202-locked-pair-v1",
+  "algorithm": "source-round-robin, SHA256 order, historical canonical URLs + family + normalized Indel title ratio >=89%, identical/near-identical available body",
+  "counts": {
+    "selection": 101,
+    "holdout": 101
+  },
+  "sha256": {
+    "selection": "c4b5514933ce5b1c3abff881eb9691c2c620ed5507fd34e92253960bbda3b245",
+    "holdout": "f2271ccdaa8f3fc1b45b56b34959677e9ff32ac8fe3585306eafab860aa3b816"
+  },
+  "strata": {
+    "selection": {
+      "升学": 15,
+      "综合": 15,
+      "竞赛": 15,
+      "科研": 15,
+      "校园": 15,
+      "奖助": 15,
+      "就业": 11
+    },
+    "holdout": {
+      "奖助": 15,
+      "综合": 15,
+      "就业": 11,
+      "科研": 15,
+      "竞赛": 15,
+      "校园": 15,
+      "升学": 15
+    }
+  },
+  "sources": {
+    "selection": {
+      "法学院—招生信息": 6,
+      "人文学院—通知公告 Announcements": 2,
+      "研究生院—学科竞赛": 5,
+      "土木工程学院—通知公告": 1,
+      "科学技术发展研究院—通知公告": 9,
+      "国家卓越工程师学院—通知公告": 1,
+      "物理学院—本科生教育": 2,
+      "马克思主义学院—招生信息": 6,
+      "法学院—教务公告": 3,
+      "本科生院—创新与创业教育办公室": 10,
+      "学生工作部（处）—学工网当前通知：学生资助": 8,
+      "土木工程学院—就业信息": 7,
+      "粉末冶金研究院—奖助评优": 4,
+      "交通运输工程学院—学工新闻": 1,
+      "商学院—学院通知公告": 1,
+      "电气工程学院—学生资助": 1,
+      "研究生院—创新工程": 5,
+      "博士后管理办公室—招聘信息": 4,
+      "党委保卫部—党委保卫部通知公告": 1,
+      "材料科学与工程学院—学院通知公告": 2,
+      "计算机学院—本科生教育": 2,
+      "自动化学院—国际交流": 2,
+      "商学院—教务公告": 2,
+      "建筑与艺术学院—学院通知公告": 1,
+      "研究生院—学籍奖助": 2,
+      "湘雅基础医学院—通知公告": 1,
+      "粉末冶金研究院—学院通知公告": 1,
+      "学生工作部（处）—学工网当前通知：学生管理": 1,
+      "学生工作部（处）—港澳台学生管理": 1,
+      "建筑与艺术学院—本科生教育": 1,
+      "地球科学与信息物理学院—本科生教育": 2,
+      "数学与统计学院—教务通知": 1,
+      "人文学院—通知公告": 2,
+      "信息与网络中心—信息与网络中心通知公告": 1,
+      "计算机学院—创新创业": 1,
+      "人文学院—招生信息": 1
+    },
+    "holdout": {
+      "粉末冶金研究院—奖助评优": 4,
+      "自动化学院—通知公告": 2,
+      "博士后管理办公室—招聘信息": 6,
+      "科学技术发展研究院—通知公告": 10,
+      "本科生院—创新与创业教育办公室": 6,
+      "法学院—教务公告": 3,
+      "生命科学学院—通知公告": 1,
+      "数学与统计学院—教务通知": 2,
+      "人文学院—招生信息": 3,
+      "研究生院—创新工程": 5,
+      "研究生院—学籍奖助": 7,
+      "研究生院—学科竞赛": 8,
+      "湘雅基础医学院—通知公告": 1,
+      "学生工作部（处）—学工网当前通知：学生管理": 1,
+      "学生工作部（处）—学工网当前通知：学生资助": 4,
+      "土木工程学院—就业信息": 5,
+      "自动化学院—国际交流": 7,
+      "后勤保障部—后勤保障部通知公告": 2,
+      "党委保卫部—党委保卫部通知公告": 1,
+      "学生工作部（处）—港澳台学生管理": 2,
+      "法学院—招生信息": 3,
+      "交通运输工程学院—学工新闻": 1,
+      "粉末冶金研究院—学院通知公告": 2,
+      "马克思主义学院—招生信息": 2,
+      "材料科学与工程学院—学院通知公告": 1,
+      "信息与网络中心—信息与网络中心通知公告": 1,
+      "土木工程学院—通知公告": 1,
+      "电气工程学院—通知公告": 1,
+      "计算机学院—本科生教育": 1,
+      "国家卓越工程师学院—通知公告": 1,
+      "创新创业学院—通知公告": 1,
+      "商学院—教务公告": 1,
+      "商学院—学院通知公告": 1,
+      "建筑与艺术学院—本科生教育": 2,
+      "建筑与艺术学院—学院通知公告": 1,
+      "地球科学与信息物理学院—本科生教育": 1
+    }
+  },
+  "statuses": {
+    "selection": {
+      "short": 8,
+      "html": 83,
+      "pdf": 10
+    },
+    "holdout": {
+      "html": 90,
+      "pdf": 6,
+      "short_with_assets": 2,
+      "short": 3
+    }
+  },
+  "screening": {
+    "就业": {
+      "historical_url": 293,
+      "historical_listing_title": 3,
+      "available_after_listing_screen": 40,
+      "detail_examined": 40,
+      "no_usable_public_article": 11,
+      "detail_title_duplicate": 5,
+      "body_duplicate": 2,
+      "accepted": 22
+    },
+    "竞赛": {
+      "historical_url": 77,
+      "historical_listing_title": 64,
+      "available_after_listing_screen": 229,
+      "detail_examined": 37,
+      "no_usable_public_article": 1,
+      "body_duplicate": 2,
+      "detail_title_duplicate": 4,
+      "accepted": 30
+    },
+    "科研": {
+      "historical_url": 72,
+      "historical_listing_title": 23,
+      "available_after_listing_screen": 187,
+      "detail_examined": 42,
+      "detail_title_duplicate": 12,
+      "accepted": 30
+    },
+    "奖助": {
+      "historical_listing_title": 302,
+      "historical_url": 160,
+      "available_after_listing_screen": 239,
+      "detail_examined": 38,
+      "body_duplicate": 4,
+      "detail_title_duplicate": 4,
+      "accepted": 30
+    },
+    "升学": {
+      "historical_url": 179,
+      "historical_listing_title": 30,
+      "available_after_listing_screen": 124,
+      "detail_examined": 43,
+      "no_usable_public_article": 7,
+      "detail_title_duplicate": 6,
+      "accepted": 30
+    },
+    "校园": {
+      "historical_url": 289,
+      "historical_listing_title": 231,
+      "available_after_listing_screen": 463,
+      "detail_examined": 33,
+      "no_usable_public_article": 3,
+      "accepted": 30
+    },
+    "综合": {
+      "historical_url": 426,
+      "historical_listing_title": 270,
+      "available_after_listing_screen": 843,
+      "detail_examined": 33,
+      "repeated_url": 2,
+      "detail_title_duplicate": 1,
+      "accepted": 30
+    }
+  },
+  "history": {
+    "canonical_urls": 7950,
+    "families": 21244,
+    "body_strings": 5639,
+    "files": 178
+  },
+  "source_frame_sha256": "9cc62d4416ab1a7fd3ed97b46644eebd44d7b07d460c6b798e47eefa8836b4d2",
+  "history_sha256": "57a77dc23f5cb9109dd66071c7edc81dbe273e7191df6910e3bdf038a4c3c5b7",
+  "limits": [
+    "Equal source-stratum quotas are diagnostic, not campus prevalence estimates.",
+    "Only accessible official pages on the enumerated sites count. Short articles may depend on attachments.",
+    "Near-body comparisons use available text, first normalized 550 and 1800 characters and a deterministic shingle shortlist. Rewritten reposts may evade screening.",
+    "News and administrative notices can appear within topic source strata."
+  ]
+}

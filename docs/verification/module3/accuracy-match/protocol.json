@@ -1,0 +1,46 @@
+{
+  "unit": "一篇中南大学官网文章",
+  "candidate_order": [
+    "legacy5",
+    "legacy8",
+    "bert",
+    "selective",
+    "title_focus",
+    "hosted"
+  ],
+  "candidates": {
+    "legacy5": "多校第三批 V5 冻结四类预测，再用已训练的七类全文 BERT 对原类别中合并的主题细分",
+    "legacy8": "多校 V8 冻结四类预测，使用与 V5 相同的细分方式",
+    "bert": "本机七类学生通知 BERT，沿用已冻结模型和待核阈值",
+    "selective": "本机原版标题优先，标题分差小时回看正文",
+    "title_focus": "本机最新标题优先，第二轮标题分类器及按问题取证",
+    "hosted": "模块三现有生产托管模型，两次阅读，分歧裁决，启用强相关口径"
+  },
+  "selection": "只看选型集的整篇正确数。同分先比较学生准入正确数，再同分按 candidate_order 先后选取。所有候选和标签在计分前固定。",
+  "holdout": "选定后只运行胜出版本。以整篇同时判对准入和主类计分，所有入样文章进入分母，100 × 正确数 > 98 × 总数才通过。未通过时保留原始结果，不在同批调参后重新验收。",
+  "labels": [
+    "excluded",
+    "competition",
+    "research",
+    "further_study",
+    "employment",
+    "aid",
+    "daily",
+    "review"
+  ],
+  "artifacts_sha256": {
+    "scripts/quality/legacy_student_match.py": "81522f4e52efa0b09c117f220e27a57ee9c6662fd5085f4b07966863eadfeab0",
+    "scripts/quality/hosted_student_match.py": "70e7cf26bb9670f2315921574e9932b9f70c4d8f82794e2c45335eeeeb041065",
+    "scripts/quality/student_accuracy_match.py": "7fa612eea6c97132d8f810dd40a2fe8f0cec808283793994c393001b27fd0773",
+    "scripts/quality/student_title_focus.py": "f654777523e4a3e707d121dffc0a94ef987ca43432a64e39742f20f39ca672ce",
+    "scripts/quality/student_title_refinement.py": "5f403b43107446fd522d863691049eac13cb8da9f7003f8e4db9e16e95c41352",
+    "scripts/quality/student_text_model.py": "3c8507fed866a7925a949becdd3ad4a1e179a81289a6bf76151adeb5c5b2dc08",
+    "scripts/quality/student_title_views.py": "81c29d323e0a5b84dbf71de9b837290292f7705ceba5312432be1bf151c8ed8e",
+    ".runtime/module3-student/title-views-20261202/views.json": "0494e390aebbeed9d5a2d3ddb956a22bb3d66a8eb6f3391087fc2e634c53805d",
+    ".runtime/module3-student/title-views-20261202/bert/model.safetensors": "06a2de81a2d367b4092969f16bdaabc451283a1533db92d69e81367b4f4da107",
+    ".runtime/module3-student/title-views-20261202/svm.npz": "8261403af95ad180589a77927941ea489acfc5fbb47f8c151f8f06a5ad3b2806",
+    ".runtime/module3-student/title-views-20261202/vocab.json": "70da36e9b363ddee056eb63805a656464641b23da1a646d844dcca1329a12910",
+    ".runtime/module3-student/title-focus-r2/title-head.npz": "05baa86154f8f0c75f96a44c0844773108fe36407f3cd0071440943a8b248c46",
+    ".runtime/module3-student/student-text-20261202/bert/model.safetensors": "18b2cd097dfe812b9056a1c5dd2fd1fd75f3824222c577f6df13e5bd96c197d1"
+  }
+}

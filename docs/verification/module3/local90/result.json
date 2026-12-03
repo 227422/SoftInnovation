@@ -1,0 +1,1447 @@
+{
+  "target_percent": 90,
+  "total": 200,
+  "correct": 183,
+  "accuracy": 0.915,
+  "passed": true,
+  "title_correct": 167,
+  "admission_correct": 184,
+  "by_label": {
+    "competition": {
+      "total": 31,
+      "correct": 31
+    },
+    "daily": {
+      "total": 60,
+      "correct": 58
+    },
+    "employment": {
+      "total": 33,
+      "correct": 26
+    },
+    "excluded": {
+      "total": 48,
+      "correct": 40
+    },
+    "further_study": {
+      "total": 27,
+      "correct": 27
+    },
+    "review": {
+      "total": 1,
+      "correct": 1
+    }
+  },
+  "body_effect": {
+    "total": 42,
+    "correct_after_read": 34,
+    "fixed": 19,
+    "spoiled": 3
+  },
+  "records": [
+    {
+      "id": "cb6970a75c17dcb04c59",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "1cd4d73e366ac5ccfd21",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "e7b1b21cb95ed448926f",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "e584a174f43b8806cfaf",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "ef4fbcde23da5486732e",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "383739c66309f43c02db",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "7b158b5487a1f6c1cbb8",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "76823612889b9ffbddd6",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "dcda5e2251724687a1b2",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "d124976415803c38590e",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "f11f58154384e8e750d7",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "cd2c71d5a30a4f62bcbe",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "da3b131d160274f718d5",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "2928eb6012732c4b45e9",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "b29e9f3ba202a6e4e151",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "4eb8a4158bf20b129e88",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "3c957bf8a2d9cf7cec3e",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "3a04c9ca0b664af62333",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "909d2803881e7993fa65",
+      "expected": "excluded",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "29d770b80d75bc5eae17",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "e4c871d467f96578c8d8",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "27f3f3822de9141172ca",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "168c0b9eebf5491fbb2a",
+      "expected": "excluded",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "3a08ea0294da4284d925",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "69678fbabd24b8604e7b",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "f7cd5b075dda1d1cec68",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "935056d13478d6e09656",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "1d4447856db40fcd56be",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "bb6dd5d4266dfeca4c9b",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "af4c8642f913e3026290",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "759c3a647d14eff7db55",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "585bc138043b50d23f6d",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": false
+    },
+    {
+      "id": "8aab620930ed0f4dffaa",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "e4fee7e1745507a8b1d6",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "d559f1b7fa9d27c332f3",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": false
+    },
+    {
+      "id": "dcd2844204f5039d0d2c",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "e32998bd1e8afbc448d0",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "0024151b9189ff742564",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": false
+    },
+    {
+      "id": "c56820fcd71a9311c71d",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": false
+    },
+    {
+      "id": "3f5b8035cb4c9238b820",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "18582b45d53ec24f7a7d",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "d2e68d3b8c6845d8c262",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "f867c20c84a5560c60bc",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "d5a929b0eea5e1718599",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "611e41c8d45fab0c7624",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "704403f0e864e2db4441",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "aae513dcff28e8e82c43",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "b04678a3702bb3574378",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "5bc86b2b2762057cbcd6",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "eaefb16350fb84a06a47",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "9db16e32134720867c94",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "6e3df21d80cc6ade72c4",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "0f285e043ab50781ad38",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "dd750590cb7cffbcf7c8",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "2097e8a7bcaa07501ae8",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "ce06cc9140f343b1f2d9",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "53ffb3bcc62ab9759958",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "824fcf7afd0e569add45",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "75c3139cd23f9f91cde1",
+      "expected": "excluded",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "0c4035aa24aca94d0c80",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "a99c69a452a2a8a65fde",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "c96fef7af3f0013ad6b5",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "383d8a5a2ff87be9e9e9",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "b5554630ab4012944f00",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "ae2c0bbd9fba438f7ebd",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "275307135b43d07e543c",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "245a6bd92f4be96d6fda",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "9011954a94d095783787",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "bdaa25231042fca9462b",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "b9754c286f9f7ed4907d",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "89cafa36406fa607815d",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "797256395d09d1fd4eea",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "c1468d353ec1e490e8fa",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "ee16b3ca60c3e6edb676",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "1a53bf940b806480f641",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "0bea98768c4fc3856ff0",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "d22f5df3eeb185762caa",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": false
+    },
+    {
+      "id": "953982dbb86318f19eda",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "07546357e30394e99c20",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "2886e2f4b66d98b881df",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "471a7eabb9abb75ba584",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "83acad49605a27d723b8",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "f8fe72088e13e8782292",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "1b0ddc5e9f117869ac82",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "e3d3c7205a6e404e9ad3",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "4e21c74fb89f0c241bc0",
+      "expected": "employment",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "b0e3d871e0a88729e482",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "faf7f84b2c94bd5546dc",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "0cfb9f32995526c421ab",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "fbab53302256cdb1112b",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "0782d68dcf40d9816b53",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "e5a41424d33fc43d5c04",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "3ae3f56a36313b6c67ff",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "ef1b0ab211c9674bc6bb",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "5d627f16948dbd07e286",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "569cd8c374aca4732118",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "ee11d83845f1cf6b7666",
+      "expected": "employment",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "a9410e401e681799daef",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "2b0c5c18c30bdea1d919",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "d2232ab10b819be63f78",
+      "expected": "excluded",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "b94feb612a9b91de0803",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "c6f39a2cb51b62519d5b",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "cf4d5293a6c64e9e0fc4",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "462218eb689e0ee55dff",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "4e70843b46899ad9410d",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "08f117180a259a11640d",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "04ed223af455006a3d1e",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "4feabb2d065812fd4f4c",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "9d09cfea379b50d80194",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "ceca97f8f6a4f61e1b12",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "62e8df21def4a1de53fd",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "29ec66e07132c2b9caa6",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "93d72e1afd623a585732",
+      "expected": "review",
+      "label": "review",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "aaf37980428f5f8b4bef",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "f5eeeea03199d8911dbc",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "0d694f7bd9d30216ba13",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "4a5c94c0bdea48c37c78",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "878da06433a67b749656",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "aba9d41b18adfd384dda",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "535cab552905afa912c9",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "28da76364c078488be9e",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "c9b7c0ec755924105555",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "39452e4c23720165c16f",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "2c5d79b994d07c9ec568",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "08a2c0d4bcb2266df1ff",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "d5e0a82be737237a6dca",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "aea4f63b1c3ab9711c4a",
+      "expected": "employment",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "0f11a71a0a8a1fbaf66c",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "318989cb794143f991cd",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "91d454ed84a7787927f2",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "c5ec973cf047842802fb",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "4288d4404d20df7f1b15",
+      "expected": "employment",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "e1e7204b34d595737100",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "f109b059ced69410afa5",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "415fdee83b4fbd43f84f",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "79a0e3e1187d555fa133",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "2200e0b5d835109d43a5",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "e62748836f1d0d1930ae",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "4c5105ac0320edf9f8c0",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "71787a3387cd6d204f8b",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "0e9f321f7e7528d84ad4",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "1ad1b78deb07920a7629",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "ae5d6d9c7d3969483b2c",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "b3ff9463a24f48203809",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "92ae1165d6f94bcb9d8b",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "039d0f04ea31230a0bce",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "c77f9dae54ccac126b61",
+      "expected": "daily",
+      "label": "excluded",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "f489d4aac9f49eaab770",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "ac29b4f062d36ab442c5",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "6f2a98a3111df2ac6c0e",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "84d713faa195955291e0",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "d0d8a4c92a58ce436dd9",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "1ece9a656ec64f714ce5",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "5c2648ac58c016d6754e",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "596f5d1d6ac22f4edf03",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "4a96ee9f52ffc87fa8f6",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "523104fc953d6373bdf6",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "e00b3c2e362c948497d4",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "11233ae7f8430b857023",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "88b7b4ed8a4c2043c7c1",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "8981f7a9d022399e7ca0",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "bbece903fdfc7df93979",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "7e69613dc6a6ab3add90",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "521257ede1dea9b9cb58",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "08c1180a26bfbe2dd013",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "afcd86468d19af4a4a5f",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "d3345e8b08e6e5a4f164",
+      "expected": "excluded",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "93c2c3e630fa55786741",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "2ee5d0cd7c391126b7eb",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "c9aad52ccbe87d801c6b",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "28bc92e663614e889418",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "bee04b8fc92dcdd3e5f3",
+      "expected": "daily",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "dada61ecad7644dca5a3",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "6eefb06cfdf52b626c16",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "e3b5e95909b2bd047add",
+      "expected": "employment",
+      "label": "excluded",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "3486e5fdaf624a75e981",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "4320884793f565babb71",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "07d447f18121b2a9cd54",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "f6f916c229b883bd0080",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "3b51e5c34e36fab91cf7",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "afb3112341416382cd0e",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "ca02d9b97b551e2a9239",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "d743d10c1bfe1fa095cb",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "employment",
+      "used_body": true
+    },
+    {
+      "id": "396ba8e050c6c8f66428",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "315fd348031bf9d10a0f",
+      "expected": "excluded",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "f08213599f658a0d7b30",
+      "expected": "competition",
+      "label": "competition",
+      "title_label": "competition",
+      "used_body": false
+    },
+    {
+      "id": "cbed653c566476f24cc4",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "e792e7dbcee4e043190a",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "329dfddb63e12a1d3682",
+      "expected": "excluded",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    },
+    {
+      "id": "1db1b4732082ffdec344",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "7c568fa3271373048ca6",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "5f74b35d0c93478829cf",
+      "expected": "employment",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "5b3c1ae3b480f30d638e",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "c9594ec8a55ec89f5e96",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "137afbfbb5cf1fa5c866",
+      "expected": "daily",
+      "label": "daily",
+      "title_label": "daily",
+      "used_body": false
+    },
+    {
+      "id": "9ae5daa72910eaa1da5c",
+      "expected": "employment",
+      "label": "excluded",
+      "title_label": "excluded",
+      "used_body": false
+    },
+    {
+      "id": "7a341b0f8c063d55eb3b",
+      "expected": "excluded",
+      "label": "excluded",
+      "title_label": "daily",
+      "used_body": true
+    },
+    {
+      "id": "8e7148bf87d908aadf1e",
+      "expected": "employment",
+      "label": "employment",
+      "title_label": "excluded",
+      "used_body": true
+    },
+    {
+      "id": "8fef6cb33086a27e0e8f",
+      "expected": "excluded",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": true
+    },
+    {
+      "id": "3f6698378a11aed4e7ca",
+      "expected": "further_study",
+      "label": "further_study",
+      "title_label": "further_study",
+      "used_body": false
+    }
+  ],
+  "freeze_sha256": "8891aa10c1acbb13580437e4a3d5776f54e50fca6e6c433123c7ff414e9c5841",
+  "predictions_sha256": "666dba7345d84881f768d2cce5ba124e29d46b456097cab301f0455a8e0a3ed6",
+  "reference_sha256": "8554d3b09f756e56e2fd165b4c4f9fe9307bf261906f9eb52661ec437d97a323",
+  "input_sha256": "b7f280232abbc518acc62ddd27177c778c2a3365fc535e95a48cbd94bd11dd18"
+}

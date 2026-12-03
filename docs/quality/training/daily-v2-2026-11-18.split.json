@@ -1,0 +1,5959 @@
+{
+  "experiment_id": "daily-v2-2026-11-18",
+  "config_sha256": "ce7f82ea5350f875524f037a15fb318c444dfa91407c9da756012d2be9e43b96",
+  "new_reference_sha256": "04e2ff116665e7ca3bcea9cf5f778b6643d21e6c530b186e3d7d954d040bdd55",
+  "old_reference_sha256": "ad8fdcb83647ef0ae4e723571836d06313345d2e76ee30bf4aa4054aee3eaa98",
+  "prepared_at": "2026-11-17T17:48:25.948811+00:00",
+  "corpus_audit": {
+    "old_corpus_is_development": true,
+    "fresh_test_has_old_school": false,
+    "old_count": 300,
+    "new_count": 420,
+    "old_test_reuse_disclosed": true
+  },
+  "similarity_audit": {
+    "method": {
+      "shingle_size": 5,
+      "jaccard_threshold": 0.25,
+      "containment_threshold": 0.7,
+      "minimum_normalized_chars": 50
+    },
+    "flagged_pairs": [
+      {
+        "case_a": "a-ecnu-006",
+        "case_b": "a-ecnu-007",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.5132978723404256,
+        "containment": 0.8502202643171806,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "a-xmu-005",
+        "case_b": "c-sdau-003",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.4571619812583668,
+        "containment": 0.6480075901328273,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-hust-006",
+        "case_b": "b-hust-010",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.25521821631878555,
+        "containment": 0.4075757575757576,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-hust-012",
+        "case_b": "b-hust-013",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.303515625,
+        "containment": 0.5772659732540861,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-scu-002",
+        "case_b": "b-scu-003",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.32827586206896553,
+        "containment": 0.5522041763341067,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-swmu-015",
+        "case_b": "b-swmu-017",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.2818991097922849,
+        "containment": 0.4846938775510204,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-swu-003",
+        "case_b": "b-swu-022",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.2527881040892193,
+        "containment": 0.41846153846153844,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-whu-001",
+        "case_b": "b-whu-003",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.3149171270718232,
+        "containment": 0.49503722084367247,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "b-whu-002",
+        "case_b": "b-whu-004",
+        "split_a": "train",
+        "split_b": "train",
+        "jaccard": 0.3843843843843844,
+        "containment": 0.5765765765765766,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "a-sjtu-001",
+        "case_b": "a-sjtu-002",
+        "split_a": "validation",
+        "split_b": "validation",
+        "jaccard": 0.32706766917293234,
+        "containment": 0.6850393700787402,
+        "quarantined_case": null
+      },
+      {
+        "case_a": "v2-e-254",
+        "case_b": "v2-e-256",
+        "split_a": "test",
+        "split_b": "test",
+        "jaccard": 0.32545931758530183,
+        "containment": 0.5767441860465117,
+        "quarantined_case": null
+      }
+    ],
+    "quarantined_case_ids": [],
+    "policy": "test > validation > train; no prediction-based exclusions",
+    "semantic_family_independence_proven": false
+  },
+  "schools": {
+    "train": [
+      "华东师范大学",
+      "厦门大学",
+      "华中科技大学",
+      "四川大学",
+      "西南大学",
+      "武汉大学",
+      "北京师范大学",
+      "山东农业大学",
+      "中国科学技术大学",
+      "浙江大学",
+      "西南医科大学",
+      "西安交通大学"
+    ],
+    "validation": [
+      "上海交通大学",
+      "山东大学",
+      "浙江工商大学"
+    ],
+    "test": [
+      "同济大学",
+      "东南大学",
+      "江南大学",
+      "江苏大学",
+      "华南理工大学",
+      "广东工业大学",
+      "湖南大学",
+      "广西大学",
+      "大连理工大学",
+      "电子科技大学",
+      "南开大学",
+      "安徽师范大学"
+    ]
+  },
+  "files_sha256": {
+    "test.json": "d7da9cc7c91c2790d7aba7c0f0978458f2221a72a993edb82f910409ae655a24",
+    "validation.json": "bcff2cea1f280421cff82593a405a7f82b1681f0fb8c4ed4a3ce1d63f391f102",
+    "train.json": "ebbabe3ef183c9b1cefab6ba802a36a33cb9635964aca523b715235b8b88b081"
+  },
+  "counts": {
+    "train": {
+      "total": 360,
+      "by_category": {
+        "research_innovation": 60,
+        "financial_aid": 60,
+        "daily": 132,
+        "excluded": 108
+      }
+    },
+    "validation": {
+      "total": 120,
+      "by_category": {
+        "research_innovation": 15,
+        "excluded": 39,
+        "financial_aid": 15,
+        "daily": 51
+      }
+    },
+    "test": {
+      "total": 240,
+      "by_category": {
+        "daily": 96,
+        "excluded": 48,
+        "research_innovation": 48,
+        "financial_aid": 48
+      }
+    }
+  },
+  "records": [
+    {
+      "case_id": "a-ecnu-001",
+      "university": "华东师范大学",
+      "family_key": "ecnu-挑战杯15-校赛2026",
+      "body_sha256": "99ee9beed3c965841e41499f6b7c018e320dc92dd9322bae95de4fa16d462e5b",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-002",
+      "university": "华东师范大学",
+      "family_key": "ecnu-国际创新大赛2025-校赛",
+      "body_sha256": "0e1a0d25db2a40c5d3993a2d1dc06f8c2637942d736f275df8df418bc3b30b13",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-003",
+      "university": "华东师范大学",
+      "family_key": "ecnu-传播大创2025立项",
+      "body_sha256": "3d5e66f9086c2d1cac1675f4b618ae16936893ff752379cc814173c69498ac4f",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-004",
+      "university": "华东师范大学",
+      "family_key": "ecnu-国创重点增补2025",
+      "body_sha256": "d6a4a401bd31d2c081b6dfc20075a4ee993a927ab25cd78f47b8377873b1a2c7",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-005",
+      "university": "华东师范大学",
+      "family_key": "ecnu-本研衔接2025-26",
+      "body_sha256": "27ce525a4fa0ca3a0605bbc8e95f332ba1a68b8f18cfdd709124d70cb236b0f6",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-006",
+      "university": "华东师范大学",
+      "family_key": "ecnu-生命本科奖学金2024-25",
+      "body_sha256": "e3b468d2038e0bcd4a52a41b542ca81f85866a7fe46975b7cc22a44d951c7210",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-007",
+      "university": "华东师范大学",
+      "family_key": "ecnu-生命励志2024-25",
+      "body_sha256": "ebd39950b099263d9ac7e61fde47c4f9804bbe8d90ecfbf703ad68c3478da71e",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-008",
+      "university": "华东师范大学",
+      "family_key": "ecnu-生命社会奖2025-26",
+      "body_sha256": "4afcd3654e5476fa5ccae1e874c0e54e549f7e5246c4d24768a8e770a8f50a7e",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-009",
+      "university": "华东师范大学",
+      "family_key": "ecnu-新生生源贷款2025",
+      "body_sha256": "8e9cb65a4513f7fc184d6c8d31f606b40ef2ace297b41954c762c60be0f9632a",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-010",
+      "university": "华东师范大学",
+      "family_key": "ecnu-校园贷款毕业确认2025",
+      "body_sha256": "a6333be919d279c7f0aaa4a1484175b9bb726860d32c6872f5642eb4d08eb175",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-011",
+      "university": "华东师范大学",
+      "family_key": "ecnu-转专业2026",
+      "body_sha256": "f0f4d21f97a1bea0d64ce53521aca5031e6c66369d3d75cdb8f8e60ba8045e2f",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-012",
+      "university": "华东师范大学",
+      "family_key": "ecnu-国际教师教育志愿202509",
+      "body_sha256": "0e4a5e09b7c124177507bb617e6247e081e73d83b5f5396f72e40a60822aafaa",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-013",
+      "university": "华东师范大学",
+      "family_key": "ecnu-数据夏令营14-2026",
+      "body_sha256": "ec525c773d74aac50ae10e6798d311f49f53b5e57b6b4dc48a6221db3d74142a",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-014",
+      "university": "华东师范大学",
+      "family_key": "ecnu-境内交换2025秋",
+      "body_sha256": "4817be5c5610a737ec0133bbfea38780356a535432f927855cb47582b8d76f2a",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-015",
+      "university": "华东师范大学",
+      "family_key": "ecnu-汉堡在线2025春",
+      "body_sha256": "7a12c40611a372614e33c25efbd008acd6d32f680f125510ce4bd85104e5f3f2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-016",
+      "university": "华东师范大学",
+      "family_key": "ecnu-导师征题2025",
+      "body_sha256": "fb01701675f6e7afdeb43e2fdf1f9617f856c59c6fabb09b00c462ec5b65439c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-017",
+      "university": "华东师范大学",
+      "family_key": "ecnu-生命研究生奖2025-26",
+      "body_sha256": "fec3e0c07be675635cb300cacf78ba17955c4fd27db79e781550091fe10a7aa7",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-018",
+      "university": "华东师范大学",
+      "family_key": "ecnu-选课咨询回顾202506",
+      "body_sha256": "2f1de7250c7b9b4dd496b1157736a670cf7af245fa2ac7915af627e69817b3f6",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-019",
+      "university": "华东师范大学",
+      "family_key": "ecnu-教学工作会202512",
+      "body_sha256": "01ba09e318d47dd776aa8d62ef45dcd353d2460a1670c0f0c4478bd0f8e245bf",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-ecnu-020",
+      "university": "华东师范大学",
+      "family_key": "ecnu-激光粒度仪采购2025",
+      "body_sha256": "8c7181fdb7fb769f2286441b54f11af46cf6a0ab150d9cfe2635866f576f7afa",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-001",
+      "university": "厦门大学",
+      "family_key": "xmu-MEL科研暑期2026",
+      "body_sha256": "a03360964a0a05853a81c27eb17926eaad367746c3108f208c17fdb1ab2eed36",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-002",
+      "university": "厦门大学",
+      "family_key": "xmu-化学育苗23化工17-2025",
+      "body_sha256": "af87d453168340cef026353c6557b0724638a741588c5a532b2377b86d772303",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-003",
+      "university": "厦门大学",
+      "family_key": "xmu-科研攀登2025",
+      "body_sha256": "26917ea4a86f41c71b8f8b47b11c31def146db2fa0aee3840b4c408799bf9a60",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-004",
+      "university": "厦门大学",
+      "family_key": "xmu-数学竞赛17福建2025",
+      "body_sha256": "8fa9750a7ea8d0f1033c17817872bc275eb18d77c312b93a46a618cf32dbe957",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-005",
+      "university": "厦门大学",
+      "family_key": "xmu-统计建模12-2026",
+      "body_sha256": "34fb6c6e088afb7b3a419dffe55789d80246caf236004328b881a96fdfe7dde9",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-006",
+      "university": "厦门大学",
+      "family_key": "xmu-吴宣恭科研奖学金2025",
+      "body_sha256": "cf82a74f2f097dd66a05ff0eb1133425f0d1dfef5b0ee4497843d7e665964bc7",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-007",
+      "university": "厦门大学",
+      "family_key": "xmu-国奖励志2025",
+      "body_sha256": "d015cbd65c784c28102322d2b6b53350421643039be86754e50aba8d186334cb",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-008",
+      "university": "厦门大学",
+      "family_key": "xmu-信息优秀学生奖2025",
+      "body_sha256": "d709a56f65edb9b0df57528d9804d9cab1601f85594aebc63ff73fde0bdd10de",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-009",
+      "university": "厦门大学",
+      "family_key": "xmu-困难认定2025-26",
+      "body_sha256": "9b8b57919448e22b05dc438f2bfb672f383f8346ce615c70405245df470a8f94",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-010",
+      "university": "厦门大学",
+      "family_key": "xmu-能源院奖2025",
+      "body_sha256": "29983b74b4686bcb1e2554d48937f5ec9b6628134d1fa3f6028fb86b2948a7e7",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-011",
+      "university": "厦门大学",
+      "family_key": "xmu-电影转专业2025",
+      "body_sha256": "957994aed41f925ee93240dee65a6fd744ca344b797434ef99cf144ae1752848",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-012",
+      "university": "厦门大学",
+      "family_key": "xmu-化学夏令营2025第二轮",
+      "body_sha256": "c94c1b0631903807be8d5bedf1424579932ead6fed2c3f5489e5f50e77570eaf",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-013",
+      "university": "厦门大学",
+      "family_key": "xmu-东京实训2025暑期",
+      "body_sha256": "2dfbe37e2a8d7d0c437ea6834c32d7d2552bb2a068dac5d9c45e9ff7b673e382",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-014",
+      "university": "厦门大学",
+      "family_key": "xmu-国际处助理2026春",
+      "body_sha256": "73be234b63980365193216b9e84856f09ecc21d1c1faca7bfdbeb8bfecfb9dc8",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-015",
+      "university": "厦门大学",
+      "family_key": "xmu-本科选课2025-26春",
+      "body_sha256": "09dcc2dfb8b603c2bc45ac01db68641c3f7d3e225fcd88ba8a1aeeb494be2510",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-016",
+      "university": "厦门大学",
+      "family_key": "xmu-物理研究生校奖2025秋",
+      "body_sha256": "69688f77162fac573756bc71115364b3535652b0240bb2ae16f373fb1886c196",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-017",
+      "university": "厦门大学",
+      "family_key": "xmu-嘉禾职工子女夏令营2025",
+      "body_sha256": "93a60cf85b189a0fd56bc5050cb89fed7f15275720792ff643eeb2cbab24fd8c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-018",
+      "university": "厦门大学",
+      "family_key": "xmu-图书馆修缮采购2025",
+      "body_sha256": "4e4f672fad2ff465596e861c5ea9f29c96fd1102061757a4f2052e518bcadc8d",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-019",
+      "university": "厦门大学",
+      "family_key": "xmu-电影创新大赛喜报2025",
+      "body_sha256": "aa18a51a191a1ed2dcddd2a269901037bf41f8b2eb8ed52a337f503bcff85d72",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-xmu-020",
+      "university": "厦门大学",
+      "family_key": "xmu-AI教学教师培训2025秋",
+      "body_sha256": "aacdf56603c70e8e31a63f9c9dce09ea52d0123f5436955584a3de13a2a6e8b4",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-001",
+      "university": "浙江大学",
+      "family_key": "zju-2025-四级创新训练",
+      "body_sha256": "0676952c5fd7b12f24cd858ce0b8133e85e72be780a45170fbcd033a4ac6dbe0",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-002",
+      "university": "浙江大学",
+      "family_key": "zju-2026-交叉院科研训练",
+      "body_sha256": "cbfc25fd4229232bf38bf59ad8ca4513b6d0d3144ab028ba92ca34746a66fb78",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-003",
+      "university": "浙江大学",
+      "family_key": "zju-2025-医学创新大赛11",
+      "body_sha256": "bd4e4f5d51dde86b2550085185bb29c7ae62c1654f79668dcc6d5ea09f325b05",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-004",
+      "university": "浙江大学",
+      "family_key": "zju-2025-蒲公英17",
+      "body_sha256": "d0bcf4dab22a18500875b690a954d42878e3b140929c2a3d6f3e90e3e7de831a",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-005",
+      "university": "浙江大学",
+      "family_key": "zju-2025-化工设计19总决赛",
+      "body_sha256": "1d54fdb8280b31cf6f6bf475ea2c7d316769e31de4baaab8314329e36b8ca3fb",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-006",
+      "university": "浙江大学",
+      "family_key": "zju-2025-材料年末补助",
+      "body_sha256": "8f98f13ebdeb1bf0856859ae45d9e1254b2e29a84157902cb33948cbd6711e38",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-007",
+      "university": "浙江大学",
+      "family_key": "zju-2025-材料国家助学金",
+      "body_sha256": "1bb0f85678043998b8e361609665a638e8bcc2382dafba4bee37dcab7e0146b7",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-008",
+      "university": "浙江大学",
+      "family_key": "zju-2025-历史优秀毕业生",
+      "body_sha256": "d698cf380637ab56f76fe5524f7f0dd3cc714658b39d2b687239a8725791923f",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-009",
+      "university": "浙江大学",
+      "family_key": "zju-2025-国际生省政府奖学金",
+      "body_sha256": "a80ea3dd48384afd3034ecec8d0e2f320337f5cce69aaac6c8736b202511d3e1",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-010",
+      "university": "浙江大学",
+      "family_key": "zju-2026-材料外设奖学金",
+      "body_sha256": "0bd7ff63faa65a274136ddcef1e298677f028aeb9e069a04b54136de4c377689",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-011",
+      "university": "浙江大学",
+      "family_key": "zju-2025-历史转专业秋冬",
+      "body_sha256": "83d13150a4de2d66d47205f822961ac445e08954fb256a023bc6bf17e31e3001",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-012",
+      "university": "浙江大学",
+      "family_key": "zju-2025-物理夏令营",
+      "body_sha256": "e6bee4aaa015e06f5764993da54c53f30695f5185ac16bddd030c6678f448db9",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-013",
+      "university": "浙江大学",
+      "family_key": "zju-2025-材料田径校运会",
+      "body_sha256": "10dd4ebcf717fbc05fd9f928a9667a7a48ad7d2665c087b60fc2c07e87cbbb58",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-014",
+      "university": "浙江大学",
+      "family_key": "zju-2025-0926异动选课",
+      "body_sha256": "7b7482da51ed8a430de6690f75a2d5880357e783b379122e4c85e722a0ad7b55",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-015",
+      "university": "浙江大学",
+      "family_key": "zju-2025-数据科学暑期实习",
+      "body_sha256": "3f8301d98bf953658ec4804d38963531daf94df8fd65d5001832310ffa05f804",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-016",
+      "university": "浙江大学",
+      "family_key": "zju-2026-工程师研究生关心行动",
+      "body_sha256": "b397d64d55f487abaa8f9d4c3cf6432e8ac547b8ed2d0d7808b3798f327191cb",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-017",
+      "university": "浙江大学",
+      "family_key": "zju-2026-材料研究生国奖",
+      "body_sha256": "e35c5dd67addabb862dae6f1051e05bf22fc061714837d461913b3dc106e1cfd",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-018",
+      "university": "浙江大学",
+      "family_key": "zju-2025-国际校区管理岗招聘",
+      "body_sha256": "9c8bcfa0418d3132aa5c96c3b39fffadc40f1cd209e21502cd5358d1d42edcab",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-019",
+      "university": "浙江大学",
+      "family_key": "zju-2025-国际校区igem喜报",
+      "body_sha256": "51255dc8c7921a237f0994f1e254bf22afb8240b62bb2910c6741eea51ef9e81",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-zju-020",
+      "university": "浙江大学",
+      "family_key": "zju-2025-艺博沙龙坊1",
+      "body_sha256": "e8f1bc2994f7de161c3e9354208cc3ae2f5e1cf1b710393c924d9a0f15b90b6b",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-001",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026自然科学创新基金",
+      "body_sha256": "1ac40e03c3399014a4d57298d990cf0767b86e90ee1f95805b6b4efb28d565da",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-002",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026国际创新大赛校赛",
+      "body_sha256": "b20c64c9572232533c048743a34149b9598496be1112577526f856af66edb52b",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-003",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026晨光创新基金中检",
+      "body_sha256": "2b3f8d34bdcb50e287cba571a7415a8a39feb999865507371c2800c0cdc5278d",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-004",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026大创中检",
+      "body_sha256": "1d6397fa123d62ad7b9eabfe75f3a9004dfd4c0dd7a2edef009e9feff976293b",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-005",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-第一届劳动作品竞赛",
+      "body_sha256": "e0a519d33226a79bc6c6f8ceaece7c52b9f93de0809dba3f9de0c3faf7a63c0b",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-006",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026AI培训第六讲",
+      "body_sha256": "b742622cafaf2998e7eed0d8a48cebfbd2bd926449ec3b2f1a93a3c6225071c4",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-007",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026思政教学项目立项",
+      "body_sha256": "a3a90f64e8f14d37165d8560ca07426045bc0ff51b76f3803797c37e59a777d1",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-008",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2027春公共选修排课",
+      "body_sha256": "ba4bc7f70fde7bec6258b153863e30df15eaaf13014be77201b86dfa9822e7f9",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-009",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-第十八届创新年会喜报",
+      "body_sha256": "7e35e62e798f0b2e38ef4d2f4622de2d6efae54440905d5ccecb5b874e8d730c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-010",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026第二临床实验教学坊",
+      "body_sha256": "e97778b3578ab1f3c40f7d14297c5ad4564c23a67eda98c11a2bc91656aa0af6",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-011",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2025-2026本科评优奖学金",
+      "body_sha256": "5768825f8b88ab3e0e44963e4d7164bffaa9625888948bf4e39ed0f68ade88ca",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-012",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026一年级本科奖学金",
+      "body_sha256": "9d66efd893923e7f9daafc606c4493ad1a2e8d4f0438453efe5fd26446d1445f",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-013",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026优秀毕业生",
+      "body_sha256": "80f3d1c042592da2e26741a6c4e561bdeaa2abb2b65335ae960f23927fe88667",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-014",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2025自动化社会奖学金",
+      "body_sha256": "98ee5c0330428e9aa49b430b5ca09e22eaf97cb3e293f9ba8f51176ab4ab88ca",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-015",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2025-2026八八级校友奖学金",
+      "body_sha256": "66ae1259e718a3c6440d49367daf8d77795595416f346a528273be0a9f1dce19",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-016",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2025本科转专业",
+      "body_sha256": "6c90354c149877735ac15c9fff1c82896824a9db322e75ea398b3de00f942ff1",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-017",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026辅修学位",
+      "body_sha256": "425343732bc27586fa4d218b390ffc22e27c0f42a05c474649508ea34dd9f0b2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-018",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2026下半年四六级口试",
+      "body_sha256": "6ff9ce5a42868fc0a5bb2922c5b9428611c038955816dced1f0a252072d30773",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-019",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2027土木推免",
+      "body_sha256": "33f6f7a2e4fe03443d328fc4dbd1d68377bd41c92f1ca29a66c676c0b61323f4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-hust-020",
+      "university": "华中科技大学",
+      "family_key": "华中科技大学-2025环境夏令营",
+      "body_sha256": "2dfa7360096c224506d35f191cdec9532faf0dbc858b0636d2b530bc0083da05",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-001",
+      "university": "四川大学",
+      "family_key": "四川大学-2025-2026学习进步之星",
+      "body_sha256": "58cda33dd3bc6f0adce49987932319ba7ae59f30de586d89db00e8fddf3a21c8",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-002",
+      "university": "四川大学",
+      "family_key": "四川大学-2025-2026吴国钦等社会奖助",
+      "body_sha256": "1ee4276ea262285d4043d992934d2005ba729c6541ea90c5deb6f811900cd6ef",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-003",
+      "university": "四川大学",
+      "family_key": "四川大学-2025-2026小米奖助",
+      "body_sha256": "bf6d4b0a0e547931cdb3e94ed1c10771972baf7cdaa3a56fdcaf07bc37e483cb",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-004",
+      "university": "四川大学",
+      "family_key": "四川大学-2026本科暖冬助学金",
+      "body_sha256": "8159c4b9ba41399cdb8fd32292f222de0dad243e70b8dd65a78f6bf43252c5d2",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-005",
+      "university": "四川大学",
+      "family_key": "四川大学-2026困难学生帮扶基金",
+      "body_sha256": "8c58d494d506472f83fc7250a0105d60b0ec01c7e4bb5aa928f5238562f61905",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-006",
+      "university": "四川大学",
+      "family_key": "四川大学-2025秋成绩登录",
+      "body_sha256": "446820ed12f53c04a3a3dfc54dad992c6b408276c22cd6a4e3f33dcf257b32c7",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-007",
+      "university": "四川大学",
+      "family_key": "四川大学-2026春教材审核",
+      "body_sha256": "744243f991fb1cf42c225133bb3a1d3b4c0fda0d198d8521181f6e1bc91c060c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-008",
+      "university": "四川大学",
+      "family_key": "四川大学-2025生医行政助理招聘",
+      "body_sha256": "4434691c5661bec13d590f0ea709d47b8d4f46cd27529a5ceb67aca302b5e403",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-009",
+      "university": "四川大学",
+      "family_key": "四川大学-2026生医硕博连读",
+      "body_sha256": "828fb32f1a34be664393d8e7ae4c826bff102f16436ab9efbc2a9c0732b2b8bf",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-010",
+      "university": "四川大学",
+      "family_key": "四川大学-第三十期本科教学助教培训",
+      "body_sha256": "abe9169122edafc0eaf81518977a4d5d4f7b0fdf45d8cad65dae7b87fb7cf9d2",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-011",
+      "university": "四川大学",
+      "family_key": "四川大学-2026港理工暑期课程",
+      "body_sha256": "203a0016f7c1963755d07c7e243f0c835c4eca95e43f7d02e69657ad38be23d5",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-012",
+      "university": "四川大学",
+      "family_key": "四川大学-2025秋结业返校考试",
+      "body_sha256": "8f5543269ef5f93774f064414b06eedcb255e9ca2d5e0f1d22ee90f2fb197426",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-013",
+      "university": "四川大学",
+      "family_key": "四川大学-2024级辅修申请",
+      "body_sha256": "a75f29f636995ee39ed2cb9482ded6f2d1540b5c8dd341be4a1b89ad923c0d42",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-014",
+      "university": "四川大学",
+      "family_key": "四川大学-2025级ACCA增补选",
+      "body_sha256": "f996155da365dc2791a7e18a624be3cda8be6e05da39be540990db4eebb804fc",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-015",
+      "university": "四川大学",
+      "family_key": "四川大学-2025生医夏令营",
+      "body_sha256": "f29f8d43e67070b895d4b27e66d326e77a31301b2d493c9c9ca7d5f60333fe6f",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-016",
+      "university": "四川大学",
+      "family_key": "四川大学-2026第十届集成电路赛",
+      "body_sha256": "74bd1d102d84d87520bb27e261820ca95c0963ef703a1803b32e32ad25ccb6fc",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-017",
+      "university": "四川大学",
+      "family_key": "四川大学-2026大创实施",
+      "body_sha256": "b33f0f198753f9d47e62cdcbddf782addadce615784431590ff2ad825a2f94af",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-018",
+      "university": "四川大学",
+      "family_key": "四川大学-2026高教社杯数学建模",
+      "body_sha256": "5dab154bb377e50b5db72aabbdfe6ecf63118dab0497fce5db926abc087e0f81",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-019",
+      "university": "四川大学",
+      "family_key": "四川大学-2026全国大学生英语竞赛",
+      "body_sha256": "72a6a54a7bcf3c516a986e7ad0a4cf1df2299f733cb02bbdde9fd006424a7b84",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-scu-020",
+      "university": "四川大学",
+      "family_key": "四川大学-2026品牌策划竞赛",
+      "body_sha256": "c1ee2b593c11e70b6dec38987c9ea1c491f0fab3eb617632fbf77bcc88435981",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-001",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026本科新生奖学金",
+      "body_sha256": "e5d1d71157dc81e4dbcfce61a4e3927011fba207784029fb76b2af66baf978b4",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-002",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026-2027基础困难认定",
+      "body_sha256": "bbf72a92f5ef895512d56c592b5280c94f646657ff0c567a8d9d5a02a39aca21",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-003",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026基础暑期实践评优",
+      "body_sha256": "0bcefea106cf4a255c7c94ef30f2fcdc82011b24f0bba53659b231ff8d5e4740",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-004",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026基础林基金助学",
+      "body_sha256": "5655ca3ac2d4d07d30c7403dbb5019a5035588919c82ef3753215acea8fa33fa",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-005",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2027基础本科优秀毕业生",
+      "body_sha256": "52215565e62d967f91033b8467ff53d6d313389c975ff9badfc9b4e214cb3697",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-006",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2027基础推免推荐",
+      "body_sha256": "8233faba69d8f0d794474e8a28f1519f380b06b1f2c5456e02ced9a7bc9ead2d",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-007",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026基础转专业",
+      "body_sha256": "f3f17858c8ead5070bee29e09689a29c0109a08dc3a60acb1d058876be93eafd",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-008",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2025基础拉曼游学",
+      "body_sha256": "921edf94881c4b5db22df79d8f976d8f3a5f1940bfe8f5ea8e54b26579c4bcf6",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-009",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2027心研所推免接收",
+      "body_sha256": "b5fc9f41eae9b4615fb8d476a2bd668d6cd752bceaee55a9578ab1d828efed46",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-011",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2025外研社国才杯外语能力赛",
+      "body_sha256": "d26b7bf7e9492365f2b6f0139613c0d9cd1200ffc47914270abb3c163248f169",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-012",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2025高教社杯外语短视频",
+      "body_sha256": "bb215e3b020ccce7d59f4f484560783654304701505913beb896169351c110b4",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-014",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2024第六届智能技术应用赛",
+      "body_sha256": "fdb3c7373d1d6ee34de08b56254544a51ed375a079bf18bbd3a39190118bfe1d",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-015",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2024国际大学生创新训练",
+      "body_sha256": "08ad7429c1cba555957dc66d36c3e86e221ff2bbf1372b7ce6ac6af90aa73f3d",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-016",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026教职工暑期摄影",
+      "body_sha256": "a8a689d4bad5769d694fe98b17d4a764ead754947940a6096994ce26c15da5e4",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-017",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2025来华本科一流课程",
+      "body_sha256": "0407287b8a02eea1a19403176a83bfb831a24e844f8e75be4e3a34124f8248f7",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-018",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026公卫创新赛解读新闻",
+      "body_sha256": "69cd5dfd86808ab5b8b75b94d687b89c591e9492e1b95d80872e0a55914ebbdd",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-020",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2026国旗仪仗队服装采购",
+      "body_sha256": "4290b4ff7a8356ee709ecebc13794bb756ef55fabbe7174730868e2bb3f6856e",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-021",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2025外教社跨文化能力赛",
+      "body_sha256": "4b7da6565bb9758dba76f8e8366774250ee7ffe3618eb6c807991a763ad45fe4",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-023",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2023毕业手续安排",
+      "body_sha256": "05ec32e3f90646b0181200b70f93f4a3071cd2d4b1fb8a465c91724686c67070",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swmu-024",
+      "university": "西南医科大学",
+      "family_key": "西南医科大学-2024第二批来华本科授课师资",
+      "body_sha256": "9a9697ae3b88e69c0caf88d6bcb08ce379f3c297bdb932775b44452956b535ff",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-001",
+      "university": "西南大学",
+      "family_key": "西南大学-第七届兴明励志奖",
+      "body_sha256": "689a8da2482e11d6f702ae0197ee7b1dba41c004419d6c4288b1a23b49718da2",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-002",
+      "university": "西南大学",
+      "family_key": "西南大学-2026蜜雪冰城奖学金",
+      "body_sha256": "1603991ecdacdb94cdc780813fd00c3f2f72ed8423bf1edbc49a35ef70f8016c",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-003",
+      "university": "西南大学",
+      "family_key": "西南大学-2026应善良助学金",
+      "body_sha256": "ca634190e083820f2cd446b3a71ea5d4286dbf3a5809b4ed680a4ea2cfc77656",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-006",
+      "university": "西南大学",
+      "family_key": "西南大学-2026研究生越冬补助",
+      "body_sha256": "3d2c5eea200c1cd8225d6ae42aeae9119caefdb38f6b00a4125d501f4e9751db",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-007",
+      "university": "西南大学",
+      "family_key": "西南大学-2026一站式社区领导会议",
+      "body_sha256": "d2ad3d727ce586f14460d09c16cd2b347499cfc3ff0203a383830e2f250cc1e4",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-008",
+      "university": "西南大学",
+      "family_key": "西南大学-2026国旗护卫队喜报",
+      "body_sha256": "26bc29afbcb29c252cb29c6a8a36d65310dbedf8588d4ce4c135be4ca1173178",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-009",
+      "university": "西南大学",
+      "family_key": "西南大学-首届本科教学奖励",
+      "body_sha256": "cea66eceb5c18f40f7ba09e63bba27ceb443decf91ffdc84e4f3219b3b75434b",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-010",
+      "university": "西南大学",
+      "family_key": "西南大学-2025虚拟仿真教学培育验收",
+      "body_sha256": "64fea6b5eba8b1c9f29bbebfb0910ff87324785fa1e80d799d7f428804518981",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-011",
+      "university": "西南大学",
+      "family_key": "西南大学-2026秋英语选课",
+      "body_sha256": "0e36f4d6c5f344784b0fc38e82e9a301c1b0f3ff19361ebb4b82496b355fd577",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-012",
+      "university": "西南大学",
+      "family_key": "西南大学-2026社区文化节",
+      "body_sha256": "20524c221b2a98f427ee69807aabb0d90d82a05b46f6cfa01f9bb441d97a685c",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-013",
+      "university": "西南大学",
+      "family_key": "西南大学-2027寒假农科韩国研学",
+      "body_sha256": "a8b9ef171ebe2c28e39422c5d10a3971cf6f277e044dd44ba83e2f72a53d1ede",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-014",
+      "university": "西南大学",
+      "family_key": "西南大学-2026秋心理骨干培训",
+      "body_sha256": "e1c326fb3feb1fda059fbd4211d4ec29136c46fd2bffff77cb78d6351c009e36",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-015",
+      "university": "西南大学",
+      "family_key": "西南大学-202611四六级口试",
+      "body_sha256": "bab5637f1a519099e9c50ba30dc6e43f678ddebb80e310dda6fa3bea3add615e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-017",
+      "university": "西南大学",
+      "family_key": "西南大学-2025计信师范教学能力赛",
+      "body_sha256": "e87a6ac58dd3dbeeec49fbe6f839a934068d1911d2828a0626c8ff1a368afbf2",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-018",
+      "university": "西南大学",
+      "family_key": "西南大学-第十一届物理实验创新选拔",
+      "body_sha256": "3beccaea0fad13678c63b4a019ea92e1b6e005e148769e3ca9613e499a8e8759",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-019",
+      "university": "西南大学",
+      "family_key": "西南大学-第六届含弘杯创业计划",
+      "body_sha256": "e8f823e829bb1d82de86cc88d1eac3d44be81974c55442dbbb0470510bdf7cb9",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-020",
+      "university": "西南大学",
+      "family_key": "西南大学-2025大创申报",
+      "body_sha256": "41b0b017c928405f504d3dbfaf9a3f163a35d4c140c33a974cf07f3d65a3e4f4",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-021",
+      "university": "西南大学",
+      "family_key": "西南大学-2026比亚迪奖学金",
+      "body_sha256": "8e52373cfa1f6419a17d770df9517142f4a6e15f76d76d09f6d72b86ef8f8bce",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-022",
+      "university": "西南大学",
+      "family_key": "西南大学-2026云南校友新生特困助学金",
+      "body_sha256": "5d8ea2b28ce9a0e17bcceaccd1576dc7caf9de3a673065828e2e4fc8d447ceaf",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-swu-023",
+      "university": "西南大学",
+      "family_key": "西南大学-2025丘成桐数学竞赛",
+      "body_sha256": "f02c20d9e1019e5d474119a72c4997a47e264780a0750235b4caabeed55cabfa",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-001",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2023-2024中导航奖学金",
+      "body_sha256": "4c46e72bd241d5c7df3ccb4a3bf51982fc528388a9ff95d02d1e61238c652572",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-002",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2024测绘文明寝室评优",
+      "body_sha256": "fad450ab7d4e4b6616eff396680a5d662ffa4fc2a1d8c37f72fd3ee813b1b461",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-003",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2024郑旭钊奖助",
+      "body_sha256": "7351b10ab60e74a34eec0fa0b6f5e15c9b557f2b5c8d13ee2eadd198943fa09e",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-004",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2023-2024刘道玉创造学习奖",
+      "body_sha256": "6ceb8983b06f675300318385a0c8ed9ab90d0d8cfdacdc3b9ad7d9abfc8a752a",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-006",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2022-2023国家奖学金",
+      "body_sha256": "caacf356c0699d9d0831b00013fe861f38f8739061bb95de597b0d1c86866d2f",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-007",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025测绘毕业设计中检",
+      "body_sha256": "8b4718ebcc13062c729c34f8cc2c4b90cf3c10710e73dd37689fb92adddcd696",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-008",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025测绘转学院",
+      "body_sha256": "dc071c34841fd24e36ed1c021fabacc5de6e5940137c264069d7fe27aaff1ee4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-009",
+      "university": "武汉大学",
+      "family_key": "武汉大学-通识讲堂66",
+      "body_sha256": "12296c810b23c560ab641b3c40f4fd4d6a279e66ef289f793a8e8f20ac4e2305",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-010",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025新闻传播试验班二次选拔",
+      "body_sha256": "ed8b43880be24d84112b22730d08903547f0765c009a5a4651cc77a4965d4ac8",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-011",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025暑假开学",
+      "body_sha256": "16aa9e02190b9028b8e5cd9b47eaf5856df54b838460a1b7bdf282f595c1cf2e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-012",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025教师数智创新赛",
+      "body_sha256": "70201ceab99dd87885cc4238d9180c5b198f3a969b0366731bb7b27dd4a800f8",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-013",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2024-2025本科教学管理评优",
+      "body_sha256": "76ceb5bba0e59d7c7b83a22db632e84d87e2b7d95bfdce19c459e1d6f3a3f36e",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-014",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025数学建模喜报",
+      "body_sha256": "5f01a2316da9cc999112fd3995c935bf78851dbc4e905d18bd692ba724766ec6",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-015",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2024-2025南极研究生金通尹奖",
+      "body_sha256": "8e0cf4247fcb0397eb7f8ccc19b3b4597aee8bfe424cf2f4696445a33091a360",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-016",
+      "university": "武汉大学",
+      "family_key": "武汉大学-20250623文理停电",
+      "body_sha256": "3fb7aca9ee5229289d79b46dbabb992a2b034614585adc8629620625eb8b2e6d",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-017",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025国际大学生创新赛",
+      "body_sha256": "e69d289acc519756807bf88a716df25031ab25037a67bf37fd61aae9c480073a",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-018",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2024第十二届自强杯创业计划",
+      "body_sha256": "8de670783e0da74689e8bc505ee4122711c8d16d0925ed09705614adac9e04e6",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-019",
+      "university": "武汉大学",
+      "family_key": "武汉大学-2025湖北教育创新技能竞赛",
+      "body_sha256": "ff54a59051c75751ef36f069a2c9a9652934a7fd39880f1d7fc5a184775f7972",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-020",
+      "university": "武汉大学",
+      "family_key": "武汉大学-第二届长江国际传播创意赛",
+      "body_sha256": "ba95b1cbedac3ae60b61aba77cc0fe969cb24ae3ff0f2c4ab350f82ce2e031fc",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "b-whu-021",
+      "university": "武汉大学",
+      "family_key": "武汉大学-首届长江海外推介视频赛",
+      "body_sha256": "eb4e1a8d60e3542ebffe1cbc2f48b23502d3857b99db07d72b4c0acd319bbb58",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-001",
+      "university": "北京师范大学",
+      "family_key": "bnu-2025-数字木铎首届",
+      "body_sha256": "c1d46bbbaef3121bdced72d5ee010fc2d968b7f9297e912f423a115866664f64",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-002",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-42物理竞赛",
+      "body_sha256": "4f4e086dc17bf8d8e2088266de178b482b30d8e17ee97a9a41b6566965f14b89",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-003",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-互联网英语听说",
+      "body_sha256": "fe00bb08f83174e714bc6814131311f8a055081b028c883a719428c6811fe527",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-004",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-17市场调查",
+      "body_sha256": "8fa20cd13064236fbbdaf2508c40429c77f3f4bddbd7eb1b524a69e01b075379",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-005",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-金融人工智能",
+      "body_sha256": "4e5199f909de966b82e6778d7e67899a9d5ad635abd7e1d85688803891415b1c",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-006",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-27自强之星",
+      "body_sha256": "b86695e8690b94830afa39e7597325df3dec7a9f8bcdeca3613544621ea23288",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-007",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-2027-学费减免",
+      "body_sha256": "936edf9f9820c75e1e660d45575aa05b97bab868ca877ce20a900654756baa9d",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-008",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-2027-困难认定",
+      "body_sha256": "296f995c593e030e4df08575a04aa2cfa06b694508272f69c02d865713c3d669",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-009",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-2027-校园地贷款",
+      "body_sha256": "5b8e99b183fcb34d9ba82b5d1459d0b451c867cfaf8e95e2044f231adbd10713",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-010",
+      "university": "北京师范大学",
+      "family_key": "bnu-2024-2025-奖学金",
+      "body_sha256": "ebcf62fcb5bb611c827f7be5997dc98b2cc0f0eeca545a1be5744c5b1e7058cf",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-011",
+      "university": "北京师范大学",
+      "family_key": "bnu-2027寒假-哥大访学",
+      "body_sha256": "7c2ede29d583520ef7a14a9223ca723406ddfe4a4480b1006d1a3f74bfbd9c89",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-012",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-2027-心火团校",
+      "body_sha256": "0ac627d9c6385d6d0d84110453b22ab8ea5e9615f80d65257bfaeffe83227eef",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-013",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-文理夏令营",
+      "body_sha256": "4719e1a2705e05cd62689c30b3300d5a821f8783e02b4df0d9b171161bfe391f",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-014",
+      "university": "北京师范大学",
+      "family_key": "bnu-2024-主修专业确认",
+      "body_sha256": "400f97081718372c44c6ff28cdd05adad99183dbb3f118cb7f47b42fa638ec4c",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-015",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026秋-勤工技能培训",
+      "body_sha256": "c46bc6980066c37cc8db3ffb29b24484393fcdd0251bec9fa29865206d509caf",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-016",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-应用心理博士国奖答辩",
+      "body_sha256": "da40b740cc911b7c7b22a7edc67d860a7c0c1020588ca39e55ec9169642f40f7",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-017",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-心理双创启动回顾",
+      "body_sha256": "035eb1b979f11ab341f0ebb56007c07bd338b023d9193b9509b8b5973d96bebe",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-018",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-心AI第五期回顾",
+      "body_sha256": "38f586f8e0713a94d79cd8d110bdeefd06308a6262ee70042ae9398fd2d02936",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-019",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-本科竞赛管理备案",
+      "body_sha256": "538e77b1b2131db44441c90d44b770a64c1b2b7fc353af0dc526172f745cd622",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-bnu-020",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026秋-资助专员培训",
+      "body_sha256": "afb509715c130fb9c71afcd3f949768198c25b0d83654db0462aaf8500ff850f",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-001",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026物理创新理论赛",
+      "body_sha256": "ad7ea05d1eda5403e3981656a0198884873938902771271f28e97bbbda950708",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-002",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026机器人AI第一届",
+      "body_sha256": "6facfcb852ef0c156756cca8b03c0b3fc6bcd665d0e3ea4dc2e8dfc7f89e6eaa",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-003",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026统计建模第一届",
+      "body_sha256": "f443d6c116d00117765cf2e1b62ef389f467ef1cd6deaba32fb242f9d142f048",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-004",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2027资环大创申报",
+      "body_sha256": "20b750991b16483518fbcf98b020868ebe2e3f49da3ee9f7a0572211d70dad3a",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-005",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026计算机设计大赛",
+      "body_sha256": "e33fd5e4874b69a5edde8866f17da3f34343f0d02978dd1afb3f1e0042d2501a",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-006",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2025政府奖助评审",
+      "body_sha256": "84a4c3eff49eb8442abc9ade424c34dfca4b356cfc89ca444c8aa20ba1bb5181",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-007",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026第二十二届校长奖",
+      "body_sha256": "153958346ab5ded84799eda9e6dfe192a4f97f1f8e62ab31aed438f3ab2914da",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-008",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026至2027生源贷款申请",
+      "body_sha256": "4b08f97e21d8bffea56abde1ac0f834353cda04af4c4da082e4bdf8b2eeed8d7",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-009",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026贷款毕业确认",
+      "body_sha256": "925186cbac09aace3625a5e3bed9d7bf4b22dc1503dd27616cac8f22e73372d9",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-010",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2024至2025素质评价奖优",
+      "body_sha256": "15441c5879028f6e8c8b7caea2daed747060f181a34b7a0f851a49532192103c",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-011",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026下半年普通话测试",
+      "body_sha256": "1fefecc7ac74b157d7578d6d5bd48af258d1af08c5bc7b74e14c54f5df650557",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-012",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026下半年四六级报名",
+      "body_sha256": "0f9de6861dfe5412193703d31aa654e0ef6948cecfddb6b7340a3b78317afcb4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-013",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026秋选课",
+      "body_sha256": "1a30238a3c51800146395bf777bd1875e7ffa87138c8388c25eab55013ffe043",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-014",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026辅修微专业招生",
+      "body_sha256": "1dbf80f1f886cf814cd76db445aeb0ab006e1a2dd10ec92bce083dd5183b059b",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-015",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026国际园艺硕士申请",
+      "body_sha256": "ef64433d00db2ab2638c57ad2073803950a5649735ac46ef73b250b4cdcfd34e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-016",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026课程思政项目公示",
+      "body_sha256": "1c37254c6ac7b9e5a3c52a18704870a98402504490f5f07383637e2c8b38f797",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-017",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026校外劳务税费",
+      "body_sha256": "b943e67b687c35a017f08ebdb62414c9d8ce2af85fe596c8d1506b89b6f60e16",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-018",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026文理楼会议室停用",
+      "body_sha256": "1c5d4707e591f7a9c236deb10cad39f15c7a24430c7a32d629d2897da07b8f7c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-019",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026高层次人才招聘",
+      "body_sha256": "3d31edef570d7c4f965a14c9506b51ab6d70c634baf87cf6c1618a2069c7edb4",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-sdau-020",
+      "university": "山东农业大学",
+      "family_key": "山东农大-2026春考试工作回顾",
+      "body_sha256": "f265e2b3b9caad1acbf5fd940ebf63250c8e03eba07421b228bd46bb6a01c000",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-001",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026春-大研中期",
+      "body_sha256": "acaa06ac8d08eb1325544c88776c7b2abe6d713f384369ccfcc0a24240a646c6",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-002",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026秋-境外科研结题",
+      "body_sha256": "95fae883c9c5744670a71a1c7aa161c8892b4feabd9a411ad386fc74d231826b",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-003",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-107算力智能体",
+      "body_sha256": "01d750b547a29d3d1288430b589055009936f3c89f41cba148d85c756ab34182",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-004",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-国际创新大赛",
+      "body_sha256": "522661c6e2f0d152bf258a5416711bef138e1c3ea71afeb7fb4b5a9a234c9cc9",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-005",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-长三角超星杯",
+      "body_sha256": "a84e0be55f01a6f460dada288de747c7a71950ea1747bcb9c25f255970efb806",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-006",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026秋-计算机英才助学",
+      "body_sha256": "ef60fdc89fe81fdd5242101e3f1908366e5d73a74aef72e21d94288b559ad230",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-007",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-计算机本科国奖",
+      "body_sha256": "df87aa23a9827b3695c8b9c10c0dca3a3380104a4c8fbacc94aae2a1775c9320",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-008",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2025-数学困难认定",
+      "body_sha256": "eb4dbe3672927c9f5e1cc12e46a2246bf6466a4607fb87e860d95af260ab7390",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-009",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2025-2026-计算机攀登助学",
+      "body_sha256": "b68990328c85274f77ad4480be44a814b0c12fe5e83183ce002a4e98dbe345cf",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-010",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-计算机优秀毕业生",
+      "body_sha256": "99ebd815a982fc0665df2d9fe9c7344215a7cb5f6a84ace552574d91f47359a8",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-011",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2027届-毕业图像",
+      "body_sha256": "369429fb6f7dac356c4f5fb654adc1bbea588fdb010c0f7a9ad8fb7cb93daef2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-012",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-2027-体测",
+      "body_sha256": "ff0c476e1550e1b6d7512dc54dba7025e3a6f5f313572e2c687939741933faf6",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-013",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026下-四六级",
+      "body_sha256": "2dfb43ece56c3d568a73a3f37f532561012ae58d6630efbc320210bad10177dc",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-014",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-科学社会第一课",
+      "body_sha256": "b19101f06d3708816cad70a343ee5b2afa509bbf049322fc1e67f32bf65537a8",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-015",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-英才班选拔",
+      "body_sha256": "77ceace8ca02a0253243294e6874185a1f64c7bde9d72a04a47b73c7383da7f3",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-016",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-第七教师教学创新",
+      "body_sha256": "211eaedd32d476295c3865976eb8de58d732d82065eaa0a3bf41bed9ab22ce8b",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-017",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-科学社会导师交流",
+      "body_sha256": "00bf7f976ee89f8d8867d63712e82fbb67447605a6c43217a3dce6a7d28655ee",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-018",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-CUPT喜报",
+      "body_sha256": "115d0bd53452773bf0d815558a62dd7e3fb9f03fea19e55dfc7a42c1d32d4a59",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-019",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2026-计算机研究生专项奖",
+      "body_sha256": "97a5c32945910cf44725afbe8d7a0677fe6035ca97d993f90c90b1aea4ff3ed2",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-ustc-020",
+      "university": "中国科学技术大学",
+      "family_key": "ustc-2024-2025-计算机奖教金",
+      "body_sha256": "3d1d6800e09c23ca14c44d582270c8783a3e4483aaf7bf9c1f93f5267db22d92",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-001",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026学研杯物理竞赛",
+      "body_sha256": "e8c3e62ec8187df2a557e7f17c26a7ef6eb01e1f97ab82bd11765c6f4c4d79d5",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-002",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026全国数学竞赛",
+      "body_sha256": "c705d96d53df5bf3c346c064fde73f438e0ea6629cde40d73f1f3f3881662fd4",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-003",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026智能汽车队招募",
+      "body_sha256": "abf9508f046053df13cc8c739861bf709ead8c43076e83fa32c69341914dca32",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-004",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2027工程实践创新大赛",
+      "body_sha256": "ac4fcec5382a60770035d4c8c1bdc45916dbeb9d8c88c1ca96887076d75e6826",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-005",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026智能农业装备竞赛",
+      "body_sha256": "49a30812fdea4342e126ee93ba7f8a2dc3942614b7ca720ba8a85bb61c0074fa",
+      "label": "research_innovation",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-006",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2025至2026米兰学院院级奖学金",
+      "body_sha256": "4313cc0ca79e54bd74528fbca13d98b3b5dcef3440f757841f9808a3c019193b",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-007",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026基层就业补偿代偿",
+      "body_sha256": "acf8999595d1afa1733f30d76108982305e80ea818789d23abd38b22721e2288",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-008",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026校园地贷款毕业确认",
+      "body_sha256": "04226d508cd9c7133ef29dad7b1a1b196c3923159901c41ab2f26deab5e6d63d",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-009",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026生源地贷款毕业确认",
+      "body_sha256": "06e6d7ce5c814dd047d903ec7034418f3bdad5f638aab1206e1ce9eac060558c",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-010",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2024及2025毕业生基层资助复核",
+      "body_sha256": "d3360d4b8aa71c206eae77611450f741b5f7a71e1e37515678834441aef4bb11",
+      "label": "financial_aid",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-011",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2025级形势政策选课",
+      "body_sha256": "6ad3d32be60c8827235a792a720e17b661fc760658640a94dde2b29e599c7abe",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-012",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026秋学生评教",
+      "body_sha256": "cae13591bd28e49fe623efdbea9c4429238dbc3d75ae01f460c696bceaae1afd",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-013",
+      "university": "西安交通大学",
+      "family_key": "西安交大-通识大讲堂44期",
+      "body_sha256": "39ced237acef3bea781c2730d5865ed35a35959572b215534ebb41e08cbacd7e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-014",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2025春本科选修研究生课",
+      "body_sha256": "6cd8d5704a6669234801a20fa11f3e447dc261420327c6c745aeffd6d6ffe788",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-015",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026秋体测",
+      "body_sha256": "bcf5e83ea8250a09a00ecee202339b14a2576a051d81a03f9effb986cc82486d",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-016",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026项目制教学改革申报",
+      "body_sha256": "b05a1ce1dcefb804e679a9500d0afc3fd8bc4440c5b3fa35be12ec72292e95ff",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-017",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026小学期暑期勤工岗位设置",
+      "body_sha256": "b6f3dad4ec5f0ae49ada23a121764814f56a6afca5a8df7a25f129eaef449091",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-018",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026辅导员职称评审",
+      "body_sha256": "4399d60b67b0b59ad36129f6412fd3c14e2adf6418a08d59ab42eba766e206f6",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-019",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026彭康喜来健捐赠仪式",
+      "body_sha256": "9ff1f3f4aac6ab3c4389d93cab4dc31a4b5161133a76cca1ab119eeecc92b7b3",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "c-xjtu-020",
+      "university": "西安交通大学",
+      "family_key": "西安交大-2026教材获奖喜报",
+      "body_sha256": "d28d57d9cb7fdc1cb89cec533abbcd79ceb3a57061933c2db973c938487f4c5c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-121",
+      "university": "浙江大学",
+      "family_key": "zju-undergraduate-graduate-course-selection",
+      "body_sha256": "c111ac1f02288acc18c166efd1427f4704cde94fb865d2f2791153d9bfd98d6a",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-122",
+      "university": "浙江大学",
+      "family_key": "zju-undergraduate-student-evaluation",
+      "body_sha256": "4e441625eca9231b1b33cdd322e4bfd2739f458b60ce69bc5ee2ff5b6c19e6bd",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-124",
+      "university": "浙江大学",
+      "family_key": "zju-cuhk-exchange-result",
+      "body_sha256": "7a3a51e96ecc5b4c23beeebc523b297f9cef95e567b065c50a72d750d28956bf",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-125",
+      "university": "浙江大学",
+      "family_key": "zju-materials-badminton",
+      "body_sha256": "d7d58a8abe7bddd01a8e3587c3d24316f3bce0e4a48ca1275a92ba391edf6566",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-126",
+      "university": "浙江大学",
+      "family_key": "zju-ic-mental-health-camp",
+      "body_sha256": "82a9c361251a8fb05b107ba88aeb11fa111705649902bac0b6bf4ce7a2fe574c",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-127",
+      "university": "浙江大学",
+      "family_key": "zju-engineering-staff-athletics",
+      "body_sha256": "6594cc18d4ba03b92b183f8732a9b626330ffc362b41979270331f6a3d904d74",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-128",
+      "university": "浙江大学",
+      "family_key": "zju-scarce-course-construction",
+      "body_sha256": "1f88966d207fa07e38bb4dea8202435bab0a2fd4c02d55dd0133f77403c9fd6e",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-129",
+      "university": "浙江大学",
+      "family_key": "zju-psychology-graduate-proposal",
+      "body_sha256": "dffd7bba1cd0c5ef21722a705d16ca905aaa52b3b73aeeea36d36b2e696d319a",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-130",
+      "university": "浙江大学",
+      "family_key": "zju-future-teacher-training",
+      "body_sha256": "77967377dedf9ec9ae792b9be6d6b904d3a3b855361d53f545b081dde1623b5b",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-131",
+      "university": "浙江大学",
+      "family_key": "zju-ic-summer-camp",
+      "body_sha256": "58dd407ff7643082b5eb830718a579eb290b630148eac88f0e4821d9471fb6f8",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-141",
+      "university": "华东师范大学",
+      "family_key": "ecnu-undergraduate-graduate-course",
+      "body_sha256": "7edf3a0b86e80bdcc4cfefd8a81657537ee78e32f2b4e3ae07e20c18a5b97648",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-142",
+      "university": "华东师范大学",
+      "family_key": "ecnu-student-course-evaluation",
+      "body_sha256": "6d96b488e6e8dcf3b28ad2007f4c7f25eec8b014e228ffa51677dabae5870f49",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-144",
+      "university": "华东师范大学",
+      "family_key": "ecnu-labor-practice-credit",
+      "body_sha256": "ce19b1a533f9b2fc9774387cf558a91ea4b64776018cef3be051a65ee9cb8adc",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-146",
+      "university": "华东师范大学",
+      "family_key": "ecnu-information-technology-exam",
+      "body_sha256": "aae9e5cc85022ee58720cc7df685c6e528a66876025adc565423d91cbe9ad8c2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-147",
+      "university": "华东师范大学",
+      "family_key": "ecnu-general-education-course-construction",
+      "body_sha256": "4b80b57f0a0cbad9f9fb39cc179a97bd2791c46027849f9829d548644e24ddaa",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-148",
+      "university": "华东师范大学",
+      "family_key": "ecnu-retired-staff-chess",
+      "body_sha256": "7e154688aa00e04905083402b6b85db3746480676572f19860862ddca9612b74",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-150",
+      "university": "华东师范大学",
+      "family_key": "ecnu-cs-office-ai-training-news",
+      "body_sha256": "b073caf9c92d1f75c2b5b799aa22b727a3608d38d6aa1288485ac1b595bf3a27",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-151",
+      "university": "华东师范大学",
+      "family_key": "ecnu-chinese-recommendation",
+      "body_sha256": "95bbc63d0b404ce1a6f93885364d4eca9eb478a4178e84ea23158bfc88d950b9",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-152",
+      "university": "华东师范大学",
+      "family_key": "ecnu-physics-education-master-defense",
+      "body_sha256": "1a0db87810727f2b7c3b2aa55f8d543bb16fbced0a54c2cab0970b289bae6305",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-153",
+      "university": "华东师范大学",
+      "family_key": "ecnu-college-basketball",
+      "body_sha256": "73fdd63400fa4871e9cfc5f62ce71330c3c6ce6c0c3023ce03bde14828f7bcc4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-161",
+      "university": "厦门大学",
+      "family_key": "xmu-chemistry-recommendation-order",
+      "body_sha256": "59ed744ad7f9be4867de724e61ad6438893ebe681af698a51f5f7694d1f104c2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-162",
+      "university": "厦门大学",
+      "family_key": "xmu-undergraduate-course-evaluation",
+      "body_sha256": "3ad6da639032dca6bc166bc0a30d306ef69b30c761296df54bc548a68c148ff9",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-163",
+      "university": "厦门大学",
+      "family_key": "xmu-undergraduate-graduate-course",
+      "body_sha256": "92ecd9b06b26e9f52f06d3f1ab9978748bd4f0a6845fbf21867f1e3fb9061387",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-164",
+      "university": "厦门大学",
+      "family_key": "xmu-economics-basketball",
+      "body_sha256": "20123cd4c6bb90107b74465b060dc36ab2d9b7b348db9489fde684f653e67727",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-165",
+      "university": "厦门大学",
+      "family_key": "xmu-freshman-computer-test",
+      "body_sha256": "369ab25a3315b419c47dee6ab2648bbda1fdc33cdf3c5afb64463fc1885cb8d4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-166",
+      "university": "厦门大学",
+      "family_key": "xmu-domestic-exchange-selection",
+      "body_sha256": "186d7a624c88e1b1115c69ff2ecc541d0e36b352bf226f78c28c771c30bfdccd",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-167",
+      "university": "厦门大学",
+      "family_key": "xmu-staff-pingpong",
+      "body_sha256": "d1a00886340457774b633f1662bccb806b175a688211527bbe2c8f68ecc2f5a8",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-168",
+      "university": "厦门大学",
+      "family_key": "xmu-graduate-course-evaluation",
+      "body_sha256": "43d0d4ef2ade4531b8e37e20f42bcad818385b9f3f73330f2ff7ef19b7d03e59",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-169",
+      "university": "厦门大学",
+      "family_key": "xmu-law-teacher-meeting-news",
+      "body_sha256": "7a515c8682392f1ca1549a72e59da1d4c002b26622d2157b15a512dc37d1feed",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-e-170",
+      "university": "厦门大学",
+      "family_key": "xmu-course-political-education-construction",
+      "body_sha256": "25f857d3e2284fad6cd08392c0c208c46aee3844d4ab51fe856400cf149b2d6e",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-021",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-体测补测",
+      "body_sha256": "612adeaa337a69687190fe30bc79aa1154bf2be0cb38898fbd6e7f4e33671f29",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-022",
+      "university": "北京师范大学",
+      "family_key": "bnu-2027届-师范生职业能力笔试",
+      "body_sha256": "7ce7af8c4ba4e6d35b8324de689b0c7716d24b29a5a5c23fdafab2666418c40e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-023",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026秋-微专业修读费",
+      "body_sha256": "0f59e7269a251bac388e6b46fca5b46feae9053cc40e27c6faf83ff1fb3b7d0b",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-024",
+      "university": "北京师范大学",
+      "family_key": "bnu-2023级-教育实习总结材料",
+      "body_sha256": "c71c047f664a3ac5159103f244a6c1a665cca80ab411d224ed98d53763a4b9d2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-025",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026秋-宽口径专业分流",
+      "body_sha256": "ded76d768cd018595462d0e163351bec332eb72925ec56f7be7cfd319b970cf9",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-026",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026秋-学士学位英语考试",
+      "body_sha256": "1f7650db6b74802985bd502146123af74ac7ae669123e09b2a019c807a4d1880",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-027",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-导师研究生匹克球赛",
+      "body_sha256": "c2fb6af61aac73cca8637f0a7118c10ab0af2fd3fe29b54a05cd9d8c63e1e2b3",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-028",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026-优秀教学实验室申报",
+      "body_sha256": "f9b9e5c3116d415cfb7d801c3181e1ad4fa107ad4a45d9b0de988b098c89a404",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-029",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026春-研究生助教评优结果",
+      "body_sha256": "1258aca75829607c6ed4341ffa3bacc9fa5fb8669f16196691adb2628261208a",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-030",
+      "university": "北京师范大学",
+      "family_key": "bnu-2026秋-硕士思政考试",
+      "body_sha256": "b751754a3bb000d292a433604a39960aeabcc7a9368c27d8c64eb3739a0620f0",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-111",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026-本科劳动教育",
+      "body_sha256": "818ad5a5daaad4c66e48afb9257eeb5711ffdf8506b9844a951c2f9db17b6d18",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-112",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026下-CET口语",
+      "body_sha256": "38c193febb757f6cf06b752f25e514cd28ad6a2fbf782236f260132c7ea73c89",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-113",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026秋-第九周补退选",
+      "body_sha256": "876ad0ff251c197fd45a49d26c7bd3585c2bedbbe9d9017dcfee87d1473fb2c4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-114",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2027春-港澳台交换生",
+      "body_sha256": "ce857a528d3c20a3bfda36c6f4f021ef014d74911d3952041cdd27f048d6f0ca",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-115",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2027-经金学院推免",
+      "body_sha256": "67b3127a22b1e8112c65cd839ee02eac25ce005eeb2f60ad546563f5ac2c314c",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-116",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026-数智金融微专业",
+      "body_sha256": "bc5c03fdc1acfeea1adc1c9a653944b985c7fac85dee4381c55c876325c02701",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-117",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026-AI教学改革冯博琴奖",
+      "body_sha256": "1b1a22086c454130c55816334a220e0fe53d37f7fae4596eb337ad6d28dc45aa",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-118",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026-AI虚拟仿真教学项目",
+      "body_sha256": "0f859ca4c6e8a38b5fa75dfe9f46b94fedb5d099d36115c7d58b817d9d0cee46",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-119",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026-军事教研室AI课程会议",
+      "body_sha256": "7df185d385f7a09ec275457862aafbb9defee2d442e326eb6fa7290d1382fd9b",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-120",
+      "university": "西安交通大学",
+      "family_key": "西安交通大学/2026-智慧督导平台启用",
+      "body_sha256": "06348db4d5bf9048d9d2abd06caa0a7fc318a6bf2c9cf3b9306c6b2bb419931b",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-121",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026下-NCRE报名",
+      "body_sha256": "dfb4ee90554abfecb12998024f98d460951c0ed5a95b45642dcb9b03040788a6",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-122",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2025-2026-2-非毕业生学分公示",
+      "body_sha256": "f983d7a58822895b323a19c8ce29f34abea6e2138a24a2371b68459aa3193aba",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-123",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-水土学院夏令营",
+      "body_sha256": "0a155aae3d1fcb9d0569161c7bc26f04404a6fd307f2a17f106a378e5d5bad05",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-124",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-FOM暑期研学",
+      "body_sha256": "3216c8e1fc01febb0539b803adb1c7023340aa3bd0d8400849c871e7d679a0ab",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-125",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-植保学院夏令营",
+      "body_sha256": "cb11943c15988879542b32d3e64e2b66920c6bc54b72c91c55eb7f3650b1cce6",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-126",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-植保学院二次选择专业",
+      "body_sha256": "87b61dca726a8ebdf64bff0d7c7dc743b12f6041d397435aaa2eae3d141a8ee9",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-127",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-信息学院刘彬学术报告",
+      "body_sha256": "50c1150f8c6b37d7ea06bfd4ceb547a067394df41c64326e2a4b8e3947d9dc93",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-128",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2019-本科在校证明成绩单办理",
+      "body_sha256": "9d4a14cbd2a9e13998ba1637ca0568dcd6cebc0a9d0c0a5aad3fa80be3bb32e4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-130",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2023-第二届诗词书写比赛",
+      "body_sha256": "a85c7095a99af4f6e559d59cb321676026f16333462c531b71d887893c8dd5b0",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-131",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-易班工作站岗位聘任",
+      "body_sha256": "d788c675dcbb633e71e7f0f27bd737eb70ec445d10b2184d3643997b2880b40c",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-132",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-端午节放假",
+      "body_sha256": "aaa648c94c1c2555d585bc224554058704189c7433866155735de487a306d55a",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-133",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2025-示范实习基地评选",
+      "body_sha256": "dd080adfa54eede477c36fca3df677f14ada4825c92b9b0d6d7a89b3c26e3867",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-134",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-农学院研究生国奖",
+      "body_sha256": "d38852639ec93b4bbbd8d5a5f90cbbcf4d3d1310a0df437a8e7f2f2d18d466bd",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-135",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-教职工暑期旅游",
+      "body_sha256": "34ad6fb7ebe621d3ad367ee2870952b1ba241e1333f725ecd121ed343e7feb01",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-136",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-三八红旗手集体",
+      "body_sha256": "4983c5d701933b055016b4f6a1108d3a88bc91391ef8f6674181fa6dc4184175",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-137",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-信息学院新生运动会回顾",
+      "body_sha256": "3fe20e2abeaffbcc3dbdd24bcd22c91c7879a02d227bfae6b3431319b2f0a161",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-138",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2025-辅导员绩效考核",
+      "body_sha256": "d9dfdeefe60415662b7721236528ecbf0dc473e176626e3f177bc30832b8abf7",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-139",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2025-本科招生先进单位",
+      "body_sha256": "178f5bfabbf817654b24c3e28ffa01fa7551a47b163d74c9873017ea8ccf99b6",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-140",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2026-硕士科研创新项目",
+      "body_sha256": "f664f5c35beb68c074d6cc523efb7260ff6e1274d51b3e9cc5557be5544812c5",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-141",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-计算机暑期科学营",
+      "body_sha256": "ec78eb08a043acaf4000b1311dc974067c17592e002a221abc10a0cebe094c4f",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-142",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-新生英语分级",
+      "body_sha256": "efe27c51002f848489f65966eb32c5e6e74b7ae9f04985b015e4469b0d1f1927",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-143",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-近代力学英国访学",
+      "body_sha256": "dc3062c396e2725cb117548512c5e42a52082d2cdd84f196b05a5e566a6aada3",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-144",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-开学典礼",
+      "body_sha256": "4bb089108200937e4220d1b0b61e98428d325f16b8c288b9fe20d0e2befff1a0",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-145",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2025-出境交流审批通知",
+      "body_sha256": "1b2748af65783524c6adc50303356371d468b83714afe4cdfbbcc146157a78d5",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-146",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-凌棕硅谷AI报告",
+      "body_sha256": "f133fab937ea5a1140940493fa6c05a4dc5d93af86d5354550871b461328efd5",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-147",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026秋-计算机博士开题中期",
+      "body_sha256": "6198052c03ac80d5d821ab36b236e0c4ee92d56987f0df157bd26874db9859c3",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-148",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-教职工合唱比赛",
+      "body_sha256": "9e94a1507a5ebb90e8c22cbd04f695c9580e39d774f7789382f99d4ddd6f2a3a",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-149",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-中科院第五届职工技能大赛",
+      "body_sha256": "b82a4fb9225f6786fd6ed8f10b2837f456a30dc779832e149e1cb63dd276824c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-150",
+      "university": "中国科学技术大学",
+      "family_key": "中国科学技术大学/2026-计算机本科新生经验分享会回顾",
+      "body_sha256": "6cf7d37734a64b06a686fbf87603c5dc0b91b118b6c70f3eebe3c94a437581e4",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-n-151",
+      "university": "山东农业大学",
+      "family_key": "山东农业大学/2023-记录书香短视频大赛",
+      "body_sha256": "a522e35904be6bd02956b37122514996fb5a225e29c9bbec3d900090c1dcb3cf",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-077",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026秋课堂教学评价",
+      "body_sha256": "3e19204928e1dbcbda629e1769daed604c2ff0871e1b0450cb9b1db3ef515041",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-078",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2027寒假海德堡学分交流",
+      "body_sha256": "9b918fac9852d02e8af7f1fe296496650474607b3d71ad8b4d5c3cae687fde8b",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-079",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026下半年四六级口语模拟测试",
+      "body_sha256": "0a66be533285b2fec5d5208f229b6b938932e3a3e1ee0a2256061825768ddcc5",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-080",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026课程思政榜样课程推荐",
+      "body_sha256": "6db5a160d8f4c1528dad98e478f02d1dab8939d5d81e772712b3f6609bf882dd",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-081",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026首批高阶课程验收",
+      "body_sha256": "3ee5a0900c99bd1e32b7a9b04dbf277fcd5db1466841688ade1494b173047546",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-084",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026本科新生选课",
+      "body_sha256": "4af5145cb654a42464ef30f9939e34b6e8d917af62d09fa5919bbbddce503188",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-085",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2024秋体质健康测试",
+      "body_sha256": "63cd84ca3c2dc349de078e122c6666fd389563b444ee3125941356f4443b87a3",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-086",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2025届本科图像采集",
+      "body_sha256": "2a4d3551cebcae714e2db9a11096ea13cc1c2a4eb2ddfbcf2fdefb20a1034a0b",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-087",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026吴玉章学院20周年回顾",
+      "body_sha256": "80df5c64d877eb26b8366fb34603c4e904acd64f237e675746867e594131b1e5",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-088",
+      "university": "四川大学",
+      "family_key": "scu.edu.cn/2026哲学系教职工运动会",
+      "body_sha256": "157068820be0d568c2f9e04d7bb067138a4c1d896a4a9ef6297edc161e66f267",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-091",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026秋跨专业选课",
+      "body_sha256": "d08efcba07fcf35635529179ae021e49817c639be68b68143944a6be8bc41ee1",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-092",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2027推免预报名",
+      "body_sha256": "d042138d5a940cacb8648b61ebf066afb8d507807ab6558253f51ad50b31c5f4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-093",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026秋学生教学信息员听课",
+      "body_sha256": "463a21916744cd318c657ab67c459ed4a53cac9757db0180a9518c0420167298",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-094",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026秋云课堂国际课程",
+      "body_sha256": "b8a3c72a6ab7a3ae3c4a6e96223ecb0cd7de3fc3556f62aadaffeca80e3d93e2",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-095",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026新生图像采集",
+      "body_sha256": "7d5e94ddf12846c43ecf66a23c214508ce9dc78c68ba1e5802b1086d4e3ddd6c",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-096",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026年12月英语A级报名",
+      "body_sha256": "5484ca219730a0713cfbcec87a065a3060abefe77f7a9d4333798debb0135641",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-097",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026健康教育教指委人选",
+      "body_sha256": "94f6e9a2a104aa3cb4ade5b7f6e9f164bf1bdd67eda350929fa7edf647caab8a",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-098",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026新教师培训回顾",
+      "body_sha256": "c14fa9cdc3fc4d3fb344718e7b36b5a57da3c8949126222a7ff54a3f2ede3a72",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-099",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026AI重点课程建设验收",
+      "body_sha256": "41bd7e4b185b50e44cc424a5d84cb964930471a8dfd04abdc78574b17a25b831",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-100",
+      "university": "西南大学",
+      "family_key": "swu.edu.cn/2026研究生科研创新中检",
+      "body_sha256": "8b54727404453072653e44bd521248c1c521471bb3b2dc4e91804dca7c4ededa",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-102",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026秋本科选修研究生课程",
+      "body_sha256": "35b7599b078996b5fdf75948c9fe248eb6d396dc7f6f5db38b46df220ddd1793",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-103",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2024秋网上评教",
+      "body_sha256": "4e82059c854f3c5f80d9e9e1e70ba82892b05bdb4f2f7bc957abb1883d905948",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-104",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026本科AI能力培训",
+      "body_sha256": "5b5cd54b4795902a5a10ba117fce1b0f8a3b294420f81d3835c52c222d4cb83e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-105",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026本科生产实习",
+      "body_sha256": "973c59eaf46121cf88647044dac0bc8f82f1c53d51e5bff7f3d28e0e89b15074",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-106",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026本科特优生培养检查",
+      "body_sha256": "9bd1779f86a5b1f198392ebb7e8aa48804d1999ca06652d6f572a8cbc0acc16d",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-107",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026秋思政选择性必修选课",
+      "body_sha256": "2309e41ebcea8a5e8d9ef9dba5e2f77879724eb3a905e933235731ba69925cd6",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-108",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026素质教育选修课程评选",
+      "body_sha256": "5b6f28803483268a4a6274bd74ba728f60f3028ad826b3f22ef38ec8a5c2d964",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-109",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026退休教职工重阳秋游",
+      "body_sha256": "0b1a01bb12f3b350d55a369ba41702b3f51177773a3b6b8e27142c2a76f537dc",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-110",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026AI赋能师资培训",
+      "body_sha256": "5018c7904734fdec9ba578f97af974c870bdbdd0e556de9560c3fad6aec99196",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-118",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026研究生心理健康课程",
+      "body_sha256": "0c259b6f39c493af2432bbbe2ee9bc1f74bc86dae3603ae92d8a0b6fd7df6144",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-119",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2027研究生学历相片采集",
+      "body_sha256": "545b2073d557edb6c3541047f5ff8342880cebf5ce32b5b4e9659c3864d17e7c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-120",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026楚天名师推荐",
+      "body_sha256": "01020fdab3aadfa143ef074072d965a1aa59a10b5bfc41bb39e331c3d37562b3",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-121",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026慕课大会成果新闻",
+      "body_sha256": "5710c7fc7793e83fd3f31ed4e8d5610afbf95fa2564256e2d137a58b9508685c",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-122",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026-2027本科体育选课",
+      "body_sha256": "c1f6b74ebf8004fe41097bafdef64dc534708a66bda6a2b9d3e53457a38d4eef",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-123",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026强基本研转段",
+      "body_sha256": "a91d6038dafa06aaa7826b8536f59c8581b973cab38ad7cb3db9ebe788da5315",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-124",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026大学生艺术展演",
+      "body_sha256": "3dd4a5829ce0e6452606d68ee5a6f96ddf9c37a41dd976b742cac8b6f5950ad4",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-125",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026春本科专业分流",
+      "body_sha256": "34b62e7814097d6475b162ca1e704c0b3172bc71090227ce57eed2b06474d266",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-126",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2026电子信息2+2种子班选拔",
+      "body_sha256": "3fdeb1afdda4d978608b5d71fbc40b7adb71e364b21f9738b6dd1db29012364e",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-127",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2027本科毕业论文安排",
+      "body_sha256": "7f18820650741a09bd318fd4e8b09e9ae7c281d8657e9888c17b9fedef4152af",
+      "label": "daily",
+      "split": "train"
+    },
+    {
+      "case_id": "v2-s-128",
+      "university": "华中科技大学",
+      "family_key": "hust.edu.cn/2027临床博士毕业考核",
+      "body_sha256": "ffef680adbd46133a95dbda3bd014dfd6146aebcc43a50c3e33e77ddf64b0cfa",
+      "label": "excluded",
+      "split": "train"
+    },
+    {
+      "case_id": "a-sjtu-001",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-创业训练立项",
+      "body_sha256": "697f411270301094f776b7e747a03a6b1f0d1404cde074504f21632c2ad49484",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-002",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2024-创业训练结项",
+      "body_sha256": "cdff9a333ae3246b8b069bae228a6f90910ea24c7c86fe52ecf4ba1ebc014517",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-003",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-sjtu-kit创业学校",
+      "body_sha256": "42c4b777789b747695db5ee22bc2a48f25a4dc1e481d15619713f286162df13d",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-004",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-数模国赛培训营",
+      "body_sha256": "1b969184887a52a72cd9df84a89b6c590b80c966156dc35a001fdf4e2240d1ac",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-005",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2026-prp50",
+      "body_sha256": "34ac463a79fc12713087e753c1e708d419a1de008c1b29994657386cb82ee654",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-006",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-国宾海外研修奖学金",
+      "body_sha256": "7e0f5f92cc30f7ac36cb9e7a16deae187dab671f8a88d015f3d4c68245645a1a",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-007",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-自动化本科国奖",
+      "body_sha256": "3dfc5e21b50e8a3cb0567cc778ac504af7f7e9abb5ad201c8e2eebeda7b81bbc",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-008",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-国务秋季发展助学金",
+      "body_sha256": "e48ab37240c08d48aaed71ec44e68d1701cebdb74926b1b89c940c16b0284b19",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-009",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-筑梦基金",
+      "body_sha256": "2203e569833c1bc1e76030c6a9050a8d51b979de835cd73848843d94991e429a",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-010",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-农生本科优毕",
+      "body_sha256": "0fd8f238ae8e9c55ad35b5f0de8a519ba7465d3c045849e15815a84c71cd1770",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-011",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-本科转专业",
+      "body_sha256": "487e011381a368c0a302d5c013ff919aa0198d2fa3d1d08dd71a1e107ee47b60",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-012",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2026-本科辅修报名",
+      "body_sha256": "14f5a3f961fe929e7cdc2817b0b585403115fa3b76421f5819ae24e5f7766549",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-013",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-敦煌文化守望者6",
+      "body_sha256": "fa6a92f606e35949e62f33b1d75a352c92d2e8fff62da61230afc56c8dce72b0",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-014",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-远山领读4",
+      "body_sha256": "efe7c72030c1a3dd2bfdafe717bbf1acf195ff7cb9d7da2d193e98cbd34e4399",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-015",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-菁莪海外研修",
+      "body_sha256": "fa40ee7e2f037508c173b7cd46e4635802e7b650358e4422cce1a8989e1966b1",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-016",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-上海研究生双创计划",
+      "body_sha256": "9dbdf43eff5f2b3e17b0732a5563909ac4252dbf9a40c75169d8913a7a7f0739",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-017",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-群雁齐飞师资3",
+      "body_sha256": "4fe1942fa8a5f449f48b9f8a0ad9321f5d743c8a7e14fbcaf42762f6bde1bf97",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-018",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2026-机械博士资格考春",
+      "body_sha256": "1a6e860175df8d1f4a9a6e3bc0e1cc4d20dc9bac8cc71792e297460acf18a48d",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-019",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-文博志愿11开营回顾",
+      "body_sha256": "569bc0c24378b0332bc4f4bcd8adf5a5f062bf6ab41894961d4d7547bd7320d2",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "a-sjtu-020",
+      "university": "上海交通大学",
+      "family_key": "sjtu-2025-农生研究生优毕春",
+      "body_sha256": "7b19449ade59b8ae87bc607dba98eac0d34141b4833a2be1eb89131f8ab606ee",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-001",
+      "university": "山东大学",
+      "family_key": "山东大学-2025大创项目经费报销",
+      "body_sha256": "9366a0b1c5ac6d3e75ea88a18e8982493b3a313d7a77fc7a1e3c310e4b71e174",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-002",
+      "university": "山东大学",
+      "family_key": "山东大学-2026节能减排第17届",
+      "body_sha256": "1a103c17ff52c8c9fdc99aace73f8fd74645ce93dafbe836227fc12cd171cd88",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-003",
+      "university": "山东大学",
+      "family_key": "山东大学-2026机电创新第21届",
+      "body_sha256": "10a85b1df64c076690f6a6ba5260ae7ff44d78ad46f031cabdf459ed239306a9",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-004",
+      "university": "山东大学",
+      "family_key": "山东大学-2026金相技能第6届",
+      "body_sha256": "5b8bc07e97405c63fefd95d20c5508e57ad83ba0144cb029173983408a95dd2c",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-005",
+      "university": "山东大学",
+      "family_key": "山东大学-2026全国数学竞赛第18届",
+      "body_sha256": "eef5dc554f20a2e749505bf8935de66f6e0ff53bdebe3f089d2d67fcf8e6d033",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-006",
+      "university": "山东大学",
+      "family_key": "山东大学-2026管理学院困难认定",
+      "body_sha256": "5163fc44711675ce9cfd9264cefd2aa4399f346f405f484a703228f46ecb330c",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-007",
+      "university": "山东大学",
+      "family_key": "山东大学-2026哲社励志奖学金",
+      "body_sha256": "9d628ffdbe0490d2f37e02a5d609627ef21f073c350253bff235acbedad442be",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-008",
+      "university": "山东大学",
+      "family_key": "山东大学-2026信息大爱光电奖助",
+      "body_sha256": "d5beab93bae21710801301fcdd82edcf0c7e7e78cdf5f1ac4c3d72c65e7bc5f4",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-009",
+      "university": "山东大学",
+      "family_key": "山东大学-2026信息学院综合评奖评优",
+      "body_sha256": "6a4f298d0e06cec3b450993df7862e2938c15ff75268fbafca859c64da9029ab",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-010",
+      "university": "山东大学",
+      "family_key": "山东大学-2026集成电路省政府奖学金",
+      "body_sha256": "6d4a35e01885df90d46f9a2445832fc88080586f49b9a5ebc52b06097f3f57fb",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-011",
+      "university": "山东大学",
+      "family_key": "山东大学-2023级药学综合大实验开题",
+      "body_sha256": "89e672b2738231f65603ba3e279718a1d64386021f04c195d982d1db8da8c509",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-012",
+      "university": "山东大学",
+      "family_key": "山东大学-2027届药学院毕业图像",
+      "body_sha256": "be5abfc4d7f7b19a8db3fc20f986bdea0d5002923c89a5d1250e5fc0fcdeff49",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-013",
+      "university": "山东大学",
+      "family_key": "山东大学-2026级药学院新生选课",
+      "body_sha256": "82b61f02337dda7ac0a588213e973ae030385e443857b734145ebd1f176f319e",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-014",
+      "university": "山东大学",
+      "family_key": "山东大学-2026秋药学院777考试",
+      "body_sha256": "4111ad716af5e79a229e1c3e78385570b3c3dc3095324c3c66a09fcb2ced1e93",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-015",
+      "university": "山东大学",
+      "family_key": "山东大学-2027信息学院研支团推免",
+      "body_sha256": "27651ab15dd92b63109fc3ef15712a7b5972273fa0cb47b9522cd9c40627b78a",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-016",
+      "university": "山东大学",
+      "family_key": "山东大学-2026电气奖学金答辩新闻",
+      "body_sha256": "8f5f76ba2d37476dc51ef0f911369b045249ac65a6d7d1c7149ad932db481d9a",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-017",
+      "university": "山东大学",
+      "family_key": "山东大学-2026计算机系统赛获奖新闻",
+      "body_sha256": "22f18011bc40c92eb3b9150d97250b902f362674210dd79c6048eece330a522a",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-018",
+      "university": "山东大学",
+      "family_key": "山东大学-2026研究生21天读书",
+      "body_sha256": "3bd8ea66cafc54317637c2f09da68c94ebea544a8c541cd5eadb13f6b89f880d",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-019",
+      "university": "山东大学",
+      "family_key": "山东大学-2026药学院青年教师教学赛",
+      "body_sha256": "637b11444bd54e09e37d1d1d8a19c6330225c646bdeda87d1d2758fe410d0ac5",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "c-sdu-020",
+      "university": "山东大学",
+      "family_key": "山东大学-2024齐鲁医学教学改革结题",
+      "body_sha256": "1e791e1151a1585eea3175fa272a4d13a57119a1dc1d1b00533370a8fe80c13a",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-001",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026本科国家及省奖助学金",
+      "body_sha256": "b541f36a8774c72c724c0cbdd42db1fdd4893e770dac403e63e4c672e7494386",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-002",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2025-2026经济学风特优班",
+      "body_sha256": "b0a2df1e406bbc3dad7acdf150a4f9e605a974eca9b699f71768d0b354d663ed",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-003",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2025-2026经济娃哈哈春风助学",
+      "body_sha256": "31be5acb428b1e0fd62a63c5b0ad3f74863ce6ec85c6155145c3bc3801dde1b3",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-004",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026-2027经济资助认定",
+      "body_sha256": "c043f17fa0f69a7879d5723c827b98955b2627547e3ad4d6d4f8a02f79dc2bdd",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-005",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026-2027经济勤工助学岗位",
+      "body_sha256": "7aa5cae0015c61a7479803b81c1b98f4c15704ac71b1eb3a23208b143fe4ec4b",
+      "label": "financial_aid",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-006",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2025-2026第二学期本科选课",
+      "body_sha256": "2f4e199ef0b41b10107067b6865d5f26b68b1f102beec5aeda7f83baba401d3f",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-007",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2027经济本科推免",
+      "body_sha256": "be5f9a8767957f0cba42520fdbdda0e97b3f2a7b23037bcb473ce2611a1db7ee",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-008",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2024马克思主义夏令营",
+      "body_sha256": "d84382cdd542fbedfd2697b31a76308d8e978c8bab7ae9c7b404b0b0d21eaa9a",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-009",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026-2027第一学期转专业",
+      "body_sha256": "72f9413230a95a5da4d639f8fafd271f266f1b054b13e78740333456ddec9ce6",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-010",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026下半年大学外语等级考试",
+      "body_sha256": "c521f5ba91f46f8d6d90ff65966a17d6717e6170c77369b090e84cea2a96b0ee",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-011",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026第十六届市场调查实践赛",
+      "body_sha256": "560917001bc3152c454abf23fd24519971fec5c521dda79fea0d5fc255fd78f3",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-012",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026数学建模校赛",
+      "body_sha256": "7395c0c8546d3f092553df0343710ec361c0a8725f1cbc1698a575424ecbfa44",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-013",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2025先进成图竞赛",
+      "body_sha256": "be44c569163ef32085adeb118e559e6d79b1db6004db185c2d13e933c0c8b37c",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-016",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2025下半年高校教师资格",
+      "body_sha256": "804e221347e87b6ad2ac80f8c7fc89094c78887477828298cdf3d098a2a1229c",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-017",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026-2027第二学期本科教学任务落实",
+      "body_sha256": "b29b9552a9832544f9914317063d9064c05fb3fed3b88ba990f8fbbc5f135848",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-018",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026经济研究生国家奖学金",
+      "body_sha256": "db1ccd81e003b9d410b47ab1e6bdc33c2760f54d452159a7d3fdf59e59c6ec88",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-019",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2025AI教育教学教师培训",
+      "body_sha256": "5254083d678421b92766bd02b38111c3990b80ada6dcc7f1c092b8c1a77cc5de",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-021",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026大学生创新创业训练",
+      "body_sha256": "2fc883a16a8d334c7d4631f359aa90cd9f349b7ee3c54830d497fe4f2ccf96a2",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-022",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026创新创业孵化基金",
+      "body_sha256": "11711bd46c88e641019ea442636bb4bc70f91a139918a0446a604d6f5fb32334",
+      "label": "research_innovation",
+      "split": "validation"
+    },
+    {
+      "case_id": "d-zjgsu-023",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学-2026国际大学生创新校赛新闻",
+      "body_sha256": "ddb1df8edb9e14c46918130c6d4efc2116c9ee73856bfbbf86a9fa71ec56f47d",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-071",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-计算机基础期中考试",
+      "body_sha256": "c45def4fa5b3e0b6ea75bef48030104718e84f5641c458ef86f22ea3bf5f1fee",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-072",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-本科实习实践安排",
+      "body_sha256": "f50ca857ae945244fa88c65e335c67e8eef0409da9a0c719b3b3cf91ced6a6e5",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-073",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2027届-毕业图像采集",
+      "body_sha256": "fabb4e37b8aab5dcddf25a71afaae14e7370454136a868ac18b0f233c0462e82",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-074",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-新生学籍信息核对",
+      "body_sha256": "2354da5f766d190fa7c3991979d4503bf45afd70faef711899e92dcb3839526e",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-075",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2027届-本科毕业论文",
+      "body_sha256": "1cab069a4b0e9ab7c39153bd976081c3d744b7ef549b938e21a0c3f294536dc8",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-076",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-微专业修读",
+      "body_sha256": "b56b1a4165d8ea260316136c2e941e44c575b72e7cf48a4afcd4cff8e27a82d8",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-077",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-艺术实践课选课",
+      "body_sha256": "3ab65611158b4a5e51a20a082c3b717b8bd2bbc1dcaa70787f23b9ad86769dd1",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-078",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026下-计算机等级考试报名",
+      "body_sha256": "69d487f9e12915c4e3ed0a298a69603f0880e5076c5255fed20baca71b8d07b5",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-079",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-辅修双专业",
+      "body_sha256": "ed2c2cb74c5659f1b84904ecf7c6f30a3de19fe0555d169a53ff80aad7ece00c",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-080",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-中国式现代化讲座学分",
+      "body_sha256": "8bd82b76d291e829976367e83c2797a176d3490a67cc70a2b87210f2c5b57429",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-081",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-课程重学补修",
+      "body_sha256": "56cb86573cc5cd576d1d209415cd473393ccd562d6e40425ed6158c234f2957d",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-082",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-教材补订",
+      "body_sha256": "7d0a42e2ba14a79667eddccd9b0099e75a9e857efa111350667e0a49b93d94bd",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-083",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-食品质量与安全专业建设教学沙龙",
+      "body_sha256": "99399f38691033d2e663486cac6f0c630772f165abd1e35ffd96074e4c5f9a92",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-084",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-第四届教学卓越奖",
+      "body_sha256": "1ca5388db9a8c61852608e6fcec2afff0107a6a0ebc2217db6a2df3dbd3782f0",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-085",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-优质课程资源上线征集",
+      "body_sha256": "2e317ba6d3f2ba0238d24cf367a00d7e0ecefc4e841ba63a2af2d069bf2540d0",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-086",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-智能体教学变革沙龙",
+      "body_sha256": "01a2346cbd6754f2541f353293bcc3b6f4aedc274e53df729ff1f483c296591a",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-087",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-第三轮创新研讨课结果",
+      "body_sha256": "150d3c60594544b87267d71884bfb0643f48c3b022165872b1d0b9c5dc7b3891",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-088",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-期末教学督导会议回顾",
+      "body_sha256": "85e87e2369058d59ebd9433c488a957b77ba4817ccc6ba31b39c28a42e2c74d3",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-089",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026-第三届健身杯教工足球",
+      "body_sha256": "1cdbf15c89944dafdfb751a752acb3f5fea51aa6b6820ffbd2d23726748fb6e4",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-n-090",
+      "university": "浙江工商大学",
+      "family_key": "浙江工商大学/2026秋-MBA论文查重盲审",
+      "body_sha256": "e21fea771b00a301650aad78111756d85b39a9ad29acbadc2539012ed7d22ae3",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-001",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-001",
+      "body_sha256": "a83b188ec5a4eea04c982f5c854f3f0b27f2f5b82600a76b5e24ed8b96e5a10a",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-002",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-002",
+      "body_sha256": "d9cd306bd7f906378181b9b03796d38208095a54df094a2ffa8aee063cda4fe5",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-003",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-003",
+      "body_sha256": "a49a44abf1f120ed075195ed2415a8be307b7417f91500b8dd36c82287b288fb",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-004",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-004",
+      "body_sha256": "98f88fc96796f9d8b7329bf10d3ddc82a0053d1c84cfbff78bd9bb75612bedbe",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-005",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-005",
+      "body_sha256": "9e22ba9b247179ea20ee1c7228acbb980d8d2f3d3467544ad406b95d118b37ff",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-006",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-006",
+      "body_sha256": "fe5d7c892f2acc65cbc1a3b2f811835d7ed1a8f8fb58f66496924c50b52d7a27",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-007",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-007",
+      "body_sha256": "e579877020666a6c979dae548796f44a3dd1a52a45ba48cde985f51096ed839f",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-008",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-008",
+      "body_sha256": "f82cb5d141b7cb6c020c6ef64dbc10396d9588734fcd63575c03845f5f49c21f",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-009",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-009",
+      "body_sha256": "1075489643bf7d3523455d8c4c9415efb5bd82fcb74e131fc5b982924ced61c8",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-010",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-010",
+      "body_sha256": "9cb69d60b680690c90af1b6982c6b2d246e67f745dfd65d61c7a1576eff0de0e",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-011",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-011",
+      "body_sha256": "cffd65b574b3ba7e6b7db3309775eab4cdfbd71851bdaf5dbc5025904ae2a43b",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-012",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-012",
+      "body_sha256": "1d98dd3917849fb1b419700478641c19d3742f7208330a6233fd31cfa6c67110",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-014",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-014",
+      "body_sha256": "b935d9769871a9e62eabc37a349404d84b59586fbca687fcc927963fd48e4bea",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-015",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-015",
+      "body_sha256": "2a50f39d8fac25439c5dc8ce6be25c2b8879e3062ac6dc3c8d8fe8cb2a6d95ac",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-016",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-016",
+      "body_sha256": "2d78321a9e018ae0a2338c91876b3c2c2e26dfd68aec80ece43760d8e77ccf46",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-017",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-017",
+      "body_sha256": "9f48a67e13078903e4e2ecce8147e4e6532d8b6be320f48a6e5af546c49c9116",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-018",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-018",
+      "body_sha256": "23a30a6899b0d3164c0f40b6978b5fa6770d4ac16f7c73305d5a27fc2ea41664",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-020",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-020",
+      "body_sha256": "ce2bbb1c662d5ca38f8ceacf24a7b99199b4cfb235661fd9b807543e45328ddf",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-021",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-021",
+      "body_sha256": "3bfd947b28622391d9e24d27dd5c26aad3fe8dfc49659ebf6099b48ec591e68f",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-r-sjtu-022",
+      "university": "上海交通大学",
+      "family_key": "sjtu-v2-022",
+      "body_sha256": "afea3491b7395d5353aafdb87c0fe34642433ce6c47436c05738dfe409c55d1a",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-111",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2018春期中评教",
+      "body_sha256": "2110ab214df7d91d87cac807e0e969005ed31330c0dcb44b2c69be07929df0ba",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-112",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026计算机暑期夏令营",
+      "body_sha256": "0f3f17d96fc6157da0e92bd70ab061ec1e769a71067c693dfb522bea5226f147",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-113",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026青岛思壮杯三人篮球",
+      "body_sha256": "153817aefc1fd23e73c0b51da4c12040f9eb4ecbb0d847440f67a88bb94624fe",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-114",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026秋高医研究生选课",
+      "body_sha256": "53c937c5626d36acdf3daed5a09c6ca6dce44a28272a7ec7b01cd35d953eca29",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-115",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026导学研究生师生羽毛球",
+      "body_sha256": "ab0cc54a939d5f43fef44be9ec865890a201452f73845f42072cb190513fa6d5",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-116",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026秋物理教学任务",
+      "body_sha256": "c455581308033cbcbef18f28ecabd7ecad87248e65bd409b714a49347a54ad56",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-117",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026物理拔尖培养会议",
+      "body_sha256": "4d077ec24289ffa0e1a6439c6f0e34132b8332370aaa825e2454cc2e4ae44e9d",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-129",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026田径运动会教工组",
+      "body_sha256": "0dcd65d52722e3c5edba77bd54fdf770d83d27147734f7c0714b5398532323e4",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-130",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2024省教学改革药学推荐",
+      "body_sha256": "42adb2574a3a495c7428e374233c81a330552c90400d5743839df498da0a442e",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-131",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026秋能源转专业",
+      "body_sha256": "517e1ac97eb46a571e0442505f3aa5a387183df84e34cf5fc84aecafe258ecfd",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-132",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026春基础医学期末机考",
+      "body_sha256": "717e5af87e7d2afa292af6aaa4878ab5498019175774b812a566e659decb0367",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-133",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2027药学本科推免公示",
+      "body_sha256": "3028b961ae6e410375a44f319b3cd0c44a23f496b8bb09f975135fa1204feb3e",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-134",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026管理学院趣味运动会",
+      "body_sha256": "219becd0ad3b1ae67489fe4ca73030a5fddacd391c3eaf5c35683739ace14279",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-135",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2027硕导招生资格认定",
+      "body_sha256": "f6844891580c17f475453ea5df60febceff69ac5c5c37a7d14439811be6da5a0",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-136",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2025级法律硕士2026专业实践",
+      "body_sha256": "e5b14f315d224313f889479bb306a043c5348f6dba4d928ed01019b2c00e3e8e",
+      "label": "excluded",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-137",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026暑期学校选课",
+      "body_sha256": "dc74f23b90d1e864bf85ea554b675cd923f3671959b858e0c8ee56dfc8c7b238",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-138",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026法学辅修学士招生",
+      "body_sha256": "3c5186af818346e5c3e53564eb14ae578b19b89cd18a6313e3e69c573ab18b61",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-139",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2027春谢菲尔德本科交换",
+      "body_sha256": "5b7a0f0c09f1d756316e7a1dec9309c0ea52bea597ee2036adb6bd19ac68024d",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-140",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2026外语暑期社会实践",
+      "body_sha256": "18ef25c6d36febb1db6e8bb6440e563c00d8a6937e91662d2040138d7437ffe2",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-s-141",
+      "university": "山东大学",
+      "family_key": "sdu.edu.cn/2025级2026计算机菁英班选拔",
+      "body_sha256": "bd0d448964f5fd4a14e7b5a76a8fdadd9f6f2b8c4a1bc22eaed17a1afeb6dd8c",
+      "label": "daily",
+      "split": "validation"
+    },
+    {
+      "case_id": "v2-e-001",
+      "university": "同济大学",
+      "family_key": "tongji:推免系统接收",
+      "body_sha256": "46f9cc049e68692fb970b6491b0a9b3f1aab1da2fcdcd30f1b9e038ec39fb3fb",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-002",
+      "university": "同济大学",
+      "family_key": "tongji:法学院德国暑期营",
+      "body_sha256": "c09eb42b9e702f6f3e2634bf8930ec45ef2faa18a50b34a4d5be5134c885d467",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-003",
+      "university": "同济大学",
+      "family_key": "tongji:本科学生评教",
+      "body_sha256": "b52777931c421e3cf9fc14070389566314a424bc7be116ae5df4ab14fd8b6f94",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-004",
+      "university": "同济大学",
+      "family_key": "tongji:本科课程选课",
+      "body_sha256": "06419cab5c071611deaed77386785df8743736ae3e0e3eef53421f88dcae7bd5",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-005",
+      "university": "同济大学",
+      "family_key": "tongji:汉字水平测试准考证",
+      "body_sha256": "a45f61364572a987f134f8fa5deea046deeebd3d33cbbadc8be0d5891b85bbb3",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-006",
+      "university": "同济大学",
+      "family_key": "tongji:健康活力挑战赛",
+      "body_sha256": "15b75e69a204a208a9538a922ff1ffb296a5e521c4204769d0eae0d8da69a044",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-007",
+      "university": "同济大学",
+      "family_key": "tongji:劳动教育社会实践课程",
+      "body_sha256": "070b039f6b3f254f368b07a79792ddf47d59d1caa5623c620c9438d656af2a5b",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-008",
+      "university": "同济大学",
+      "family_key": "tongji:德语地区非学位交流提名",
+      "body_sha256": "96795e1fd4f0bd569a3d1d4f595c1508543e5187e5f423dceffbda498b21b9be",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-009",
+      "university": "同济大学",
+      "family_key": "tongji:教工乒乓球团体赛",
+      "body_sha256": "c63be719155da11bbf7cbf89801a65ba99fec651f087c9477e89a78bf6aa6935",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-010",
+      "university": "同济大学",
+      "family_key": "tongji:MEM论文开题系统",
+      "body_sha256": "6d199094ac1df37cd50b649cd66c7ca95b334daa64a5d5f1f2d2331d3f609497",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-011",
+      "university": "同济大学",
+      "family_key": "tongji:重点课程评审会议",
+      "body_sha256": "03eaeafe7ff5b955d422c4773edb3c282cb200282716bf7acb467b5fe5efb9ed",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-012",
+      "university": "同济大学",
+      "family_key": "tongji:国药杯化学竞赛回顾",
+      "body_sha256": "e3a7dd8317e63f261022427459cb2079d83f49c7584bbd017307ed3a18440722",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-013",
+      "university": "同济大学",
+      "family_key": "tongji:全国大学生英语竞赛",
+      "body_sha256": "38770ee8c9a51cb76a735b4f284247c5c62890313a9935a0ac7507f7de4dec5d",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-014",
+      "university": "同济大学",
+      "family_key": "tongji:大学生创新训练申报",
+      "body_sha256": "8e0a65a3ab0f0082a54e9b24b4b480a41632cdedd69826c20cd41e9c5ec90267",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-015",
+      "university": "同济大学",
+      "family_key": "tongji:智能计算先导杯",
+      "body_sha256": "eaf8f58b384fbe5648d6da5066f48143c31b11bee2b9265661761901f087534c",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-016",
+      "university": "同济大学",
+      "family_key": "tongji:大学生物理学术竞赛",
+      "body_sha256": "489f8d4ff0eb8130645b34666ec1ef1974bac60b0bff64c1739afd02e420e671",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-017",
+      "university": "同济大学",
+      "family_key": "tongji:本科国家助学金",
+      "body_sha256": "2d7d4ec0f16b4e7f455b92cbf518a1bd06781bbfbe559b0e31cde18abd38a480",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-018",
+      "university": "同济大学",
+      "family_key": "tongji:困难学费缓缴",
+      "body_sha256": "b54b317f38c0d4d14410207ae4cc20ccd7479ae7b5f99176a6bf4754d29d8727",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-019",
+      "university": "同济大学",
+      "family_key": "tongji:甬协基金助学",
+      "body_sha256": "ebd555a3699d567f4254a5389392a54cd883f0167929aad7d75de62bcc116d6e",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-021",
+      "university": "同济大学",
+      "family_key": "tongji:数学学院国家励志奖学金公示",
+      "body_sha256": "f9106487c7d29e8514052ebb4f714252a860a03e80f300d54ae662be72a724fa",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-031",
+      "university": "东南大学",
+      "family_key": "seu-cse-undergraduate-recommendation",
+      "body_sha256": "f19c899c79f807e40c526045ace15c6609de753bbf8c86fc30efc2ac91c0b73e",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-032",
+      "university": "东南大学",
+      "family_key": "seu-undergraduate-graduate-course-selection",
+      "body_sha256": "0e78f698dfe16c564ba78c0ba70ab92abe8d6f66c1e962cc73abb967662e6427",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-035",
+      "university": "东南大学",
+      "family_key": "seu-cet-oral-mock-exam",
+      "body_sha256": "c4ac116b12fb846047a46bca2992b715c1da1ceec41368b049c6ff61a49e977c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-036",
+      "university": "东南大学",
+      "family_key": "seu-cancelled-courses",
+      "body_sha256": "8dfb10fd9074c0c94e328d5e131927c010bb7eaaa7bce294378d5d247d7b4bab",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-037",
+      "university": "东南大学",
+      "family_key": "seu-graduate-photo-collection",
+      "body_sha256": "de8a7cc725dfc90a0d1fc0f366607459de6a2ff86d6c38f0eee8dc9dd3a948e5",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-038",
+      "university": "东南大学",
+      "family_key": "seu-track-field-games",
+      "body_sha256": "3b7e000555acfbb35bd0f1ba60f1138081f077848c4cdb7bd78919d2ad7f9e70",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-040",
+      "university": "东南大学",
+      "family_key": "seu-leader-classroom-inspection",
+      "body_sha256": "96c46020cc35069854d9c3eb20ad067205543266a0b0d6ed25034c7ee0c1ffb2",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-041",
+      "university": "东南大学",
+      "family_key": "seu-radio-graduate-midterm",
+      "body_sha256": "e51eca95e5000c752fee450224b45d8babc4a6e958f4587e492d90cb1375c408",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-042",
+      "university": "东南大学",
+      "family_key": "seu-staff-badminton",
+      "body_sha256": "c262de8073f337803979ae550da0aa6876e0d7d8ea32d94314843625671998ff",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-043",
+      "university": "东南大学",
+      "family_key": "seu-innovation-experience-competition",
+      "body_sha256": "a2aa1b9a7b63e15c26729e5b48d94c36f1aae64fe83be106c5212e06223c8268",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-044",
+      "university": "东南大学",
+      "family_key": "seu-biomedical-innovation-design",
+      "body_sha256": "1ba9f2fdf3519baa53db47cb974636a031ec2441bbec2c7b79bd0e8c69d9fc8d",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-045",
+      "university": "东南大学",
+      "family_key": "seu-embedded-system-design",
+      "body_sha256": "8c8dd9a77ab80d35a577388e4c3f773f8803972205d15b49beff7e2b683dd0fc",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-047",
+      "university": "东南大学",
+      "family_key": "seu-cs-national-scholarship",
+      "body_sha256": "6914a9b5577dedd893a4bfeb4e2e038d2e3ec2d2e9c77589dbf491edcb4ea180",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-048",
+      "university": "东南大学",
+      "family_key": "seu-humanities-national-grant",
+      "body_sha256": "242eca84ca05cc20930954574e60b51329084a663c1688388b52be598a2f7909",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-049",
+      "university": "东南大学",
+      "family_key": "seu-humanities-zhishan-award",
+      "body_sha256": "78f9525cf10880e55695270af819a238557babe02edddfc5cea48b5921184dfd",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-050",
+      "university": "东南大学",
+      "family_key": "seu-wjx-foundation-scholarship",
+      "body_sha256": "895f1e8536a0344fa64477e70189bea0146eabac6f5b2369d6bc3da2c691332b",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-051",
+      "university": "东南大学",
+      "family_key": "seu-undergraduate-student-evaluation",
+      "body_sha256": "0228ee502c304b270520bd86f7a945575597f9990216c8fc946e122907f96abc",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-052",
+      "university": "东南大学",
+      "family_key": "seu-teacher-course-construction",
+      "body_sha256": "98b2a604f3e0cc9d5cb698915f8828cbe1c0bda09b13cce25ab2da3d8558c3b6",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-054",
+      "university": "东南大学",
+      "family_key": "seu-summer-camp-admission",
+      "body_sha256": "3b44c2dd79b406ea0aea79d61b25ebfbc0c8b0e8cbd81132c2f4c3c9e2b172ab",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-055",
+      "university": "东南大学",
+      "family_key": "seu-mcm-competition",
+      "body_sha256": "956206d0b25712ff1b7e0d61ffc8f41baa624790dd5a49176104f55bd02d081c",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-201",
+      "university": "江南大学",
+      "family_key": "jiangnan-recommendation-registration",
+      "body_sha256": "08748d4fbe20838236cc4269f5ef72e8626ed2f951b2b8726b2b16245c07dfae",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-203",
+      "university": "江南大学",
+      "family_key": "jiangnan-cross-major-course-selection",
+      "body_sha256": "9720a829514263081085447e21024f742533942e7312bcbbd806e9b36142fac7",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-204",
+      "university": "江南大学",
+      "family_key": "jiangnan-sports-makeup-exam",
+      "body_sha256": "885805e17696e3bd637e7a2d507f8be7d71829ae4208fb6bb2e9726af9c3de04",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-205",
+      "university": "江南大学",
+      "family_key": "jiangnan-math-summer-camp",
+      "body_sha256": "c2a61c7b849f3af622902988e9789f4daf775ab3fa108868380264cbeffc1dc2",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-206",
+      "university": "江南大学",
+      "family_key": "jiangnan-cultural-performance",
+      "body_sha256": "e57868ea522d0745cfb500eee886e058af947d82bf4510810983650cff770b0f",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-207",
+      "university": "江南大学",
+      "family_key": "jiangnan-autumn-career-fair",
+      "body_sha256": "05b35cc6a2e1a5198cc745357ac7a6bbe8d95449ee3dd0093f1ca6d35b08e7c2",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-208",
+      "university": "江南大学",
+      "family_key": "jiangnan-putonghua-exam",
+      "body_sha256": "185c5892e296320c9da3aa860359197f126c95df9eb2c0eccc287adb806587a7",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-209",
+      "university": "江南大学",
+      "family_key": "jiangnan-food-recommendation-meeting-news",
+      "body_sha256": "3ce58f7fad119059e97164ec00bb3492969de0485120258ebd4932b207a287f4",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-210",
+      "university": "江南大学",
+      "family_key": "jiangnan-retired-staff-athletics",
+      "body_sha256": "6105859fd08a524b22565f29ae7172f39b6ed555b2864b575a2a83dbe4cabce1",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-211",
+      "university": "江南大学",
+      "family_key": "jiangnan-cooperative-course-development",
+      "body_sha256": "b4c6f6cfc768e88bc0fa5a6c141eb4af13b0adf8fa1a193a40eb3286f4f46733",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-212",
+      "university": "江南大学",
+      "family_key": "jiangnan-graduate-registration",
+      "body_sha256": "42d489b45ae31459f96f718996e4434f8b53e088ecea91dec2b8374eb4a81333",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-213",
+      "university": "江南大学",
+      "family_key": "jiangnan-challenge-cup",
+      "body_sha256": "6bc2ecc96b151a4bcd925d83a49479c99565fd876bc05c36ad7e379bbfa0cd60",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-214",
+      "university": "江南大学",
+      "family_key": "jiangnan-fltrp-competition",
+      "body_sha256": "313b6e5893118269998d89afddcb21dc55b7ed6234d35c1aed3829975d4aa0c2",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-215",
+      "university": "江南大学",
+      "family_key": "jiangnan-infineon-challenge",
+      "body_sha256": "d9ce7084c9e7e355f6466b27240feb52b4fccc6a32d4f889aa665291097c97fd",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-216",
+      "university": "江南大学",
+      "family_key": "jiangnan-business-marketing-competition",
+      "body_sha256": "2c2af8e91442061e0c4ce0a0ba6de672226cf25bd4672bca8376820b47871105",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-217",
+      "university": "江南大学",
+      "family_key": "jiangnan-national-aid-result",
+      "body_sha256": "5545127f93ca927f868095b8c3feb40321491ae3c6f496ac71952162662dae59",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-218",
+      "university": "江南大学",
+      "family_key": "jiangnan-green-channel-aid",
+      "body_sha256": "fc0c2d0cb33dbc84c4baa9266f54e9d2044a01c6be238f77d4ef03f2c20e976a",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-219",
+      "university": "江南大学",
+      "family_key": "jiangnan-wuxi-charity-scholarship",
+      "body_sha256": "15163c9979ca3cf00774065794da39235f25ef02604e80a6c1a040e89bea42c8",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-220",
+      "university": "江南大学",
+      "family_key": "jiangnan-student-loan-graduation",
+      "body_sha256": "9edbcf0121422149ebecc9df8ee2cb438ef964d0b54a2318700a41930ac48455",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-221",
+      "university": "江南大学",
+      "family_key": "jiangnan-macau-city-exchange",
+      "body_sha256": "8bc198d7726b4718385f843a02709089c6a9a814334250009ade9c9397379dcd",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-231",
+      "university": "江苏大学",
+      "family_key": "ujs-premaster-selection",
+      "body_sha256": "dc6709dca350ec4b308970471f60e552001c4f16745025b7564b30571e549292",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-232",
+      "university": "江苏大学",
+      "family_key": "ujs-sfl-summercamp",
+      "body_sha256": "f2a143338eb593557d8c51cead9948f16488ca3949e9aaebebd6ade67496dad5",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-233",
+      "university": "江苏大学",
+      "family_key": "ujs-student-evaluation",
+      "body_sha256": "a07e5cc63a5b2e6c209921a5d44abb3d7dc6b37d5fce82a87918d2566bc7efb3",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-234",
+      "university": "江苏大学",
+      "family_key": "ujs-course-selection",
+      "body_sha256": "dd59ca6dc16af9b8b8e875685204c1f1dfd33efedc95c32814de4ee8dc5e8d53",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-235",
+      "university": "江苏大学",
+      "family_key": "ujs-resume-contest",
+      "body_sha256": "96db9b7604b4db231a85d90c9b85c16a7ac33c49ffcd8506830610317d06f26c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-236",
+      "university": "江苏大学",
+      "family_key": "ujs-ncre-result-review",
+      "body_sha256": "9eea475aa5e54d6e2b374448f64788a984730a18dfc0bd9c537c7b141467fa6b",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-238",
+      "university": "江苏大学",
+      "family_key": "ujs-student-volleyball",
+      "body_sha256": "ba1808ca9e2c769034287f36e59d2686df3ca6559f583f696cc1e18c28b578e5",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-240",
+      "university": "江苏大学",
+      "family_key": "ujs-staff-pingpong",
+      "body_sha256": "4c1f1c21f5b6edbd5e9c38502ce697ea731ae32588ddcc007917669bb64c4a54",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-241",
+      "university": "江苏大学",
+      "family_key": "ujs-sla-graduate-thesis-midterm",
+      "body_sha256": "171accc4d878ae10d929385e45d0678a1ab7dbbe6d596a396bea164162c83a00",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-243",
+      "university": "江苏大学",
+      "family_key": "ujs-business-innovation-competition",
+      "body_sha256": "77966774d0e14fe4228e3349e48039db80bb117723b8c87837d02eaf6b6f303e",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-244",
+      "university": "江苏大学",
+      "family_key": "ujs-energy-economics-competition",
+      "body_sha256": "459d1d2f1c70fc203a2b4deb1f742e5ee3cf9b82deea4761978a7c4b7e5b9f52",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-245",
+      "university": "江苏大学",
+      "family_key": "ujs-neccs",
+      "body_sha256": "d57711a3025c421bf67a059b6333b5405d57475d22cd1b66c36fc4ea391b468a",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-246",
+      "university": "江苏大学",
+      "family_key": "ujs-mathematics-competition",
+      "body_sha256": "7fa96de41268778666795cd5dc5c416c1cba266a0b79f5b187d61731f4b1fd7b",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-250",
+      "university": "江苏大学",
+      "family_key": "ujs-math-national-scholarship",
+      "body_sha256": "096d7ca31c6373c20884a9d08c68fda2e0e9ec84181792e583e0ce2af3a9b0cf",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-251",
+      "university": "江苏大学",
+      "family_key": "ujs-teacher-quality-assessment",
+      "body_sha256": "2ee0a558ebb57d6d12a982040682f126e2f8838d4245e3d3fa30bc3374f8e533",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-253",
+      "university": "江苏大学",
+      "family_key": "ujs-student-information-check",
+      "body_sha256": "d2adcd9f5078cd1c8c3d9fcea9039081a2678f1c3d98abd94a719e55e0293502",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-254",
+      "university": "江苏大学",
+      "family_key": "ujs-material-national-inspiration-scholarship",
+      "body_sha256": "14796ef3d5f8dd2aa6c4dad5d156ec2a85f446f446edb967cedda0f72c24e618",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-255",
+      "university": "江苏大学",
+      "family_key": "ujs-phy-magna-aid",
+      "body_sha256": "06ac7b78c55b4c2962aee12893d218216ca162a6be7f46125e7b9ac88c8cde5c",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-256",
+      "university": "江苏大学",
+      "family_key": "ujs-material-boli-aid",
+      "body_sha256": "53e1fce1140567667c88e3a34631b6b4e0c8096fc08c1841d9e6ade292d67f1c",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-e-258",
+      "university": "江苏大学",
+      "family_key": "ujs-auto-club-training-news",
+      "body_sha256": "5b0183361a809cb7ecf338cd1f30742d0f82f587c1d436c9fd36751c39fcd089",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-001",
+      "university": "大连理工大学",
+      "family_key": "dlut-2025-建工本科推免",
+      "body_sha256": "f881d1038231583c6ac193c34f6136bab605604fc9daa247d36aa5093436b53c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-002",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026秋-本科选课",
+      "body_sha256": "22d46672ab39c18d44731e878ff145d8bb18c870e609f356ce41dc6fd39e40cb",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-003",
+      "university": "大连理工大学",
+      "family_key": "dlut-2025-CommTECH夏令营",
+      "body_sha256": "5ae0c0dd9798e042a7611fed6bea061120af2e4712f4c98d8a53ae29155dc9a2",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-004",
+      "university": "大连理工大学",
+      "family_key": "dlut-本科成绩排名证明办理",
+      "body_sha256": "3e8c6d4b6231f141dc1b243efe4c80f5e00a59d6b79fbe96404cde77822420a7",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-005",
+      "university": "大连理工大学",
+      "family_key": "dlut-2025-UCSBGAPP说明会",
+      "body_sha256": "00598785be60cebd3d44fb71a652011b9323f88d02796d13807750c0ba31046c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-006",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026下半年-CET口试考前",
+      "body_sha256": "f14e0698901d2321bec4d72ecfc1b46896a0350cfd94fe2f02e7ec828c6e9fac",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-007",
+      "university": "大连理工大学",
+      "family_key": "dlut-2027-港中大商科硕士推荐",
+      "body_sha256": "8c72e23fda99994bb9d844edc0a409946efee88d35a673733cd2b424b8ec689a",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-008",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-平安留学培训",
+      "body_sha256": "cdb777f6df82fffc50d3826208d2ab3533ce22a225c7533abe1587913385d536",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-009",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-教职工羽毛球",
+      "body_sha256": "de22eafe8895863b0fc2ed6468a4c5b96964d90936995899f247d70aaa3de364",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-010",
+      "university": "大连理工大学",
+      "family_key": "dlut-2027春-本科教学任务填报",
+      "body_sha256": "27a3dd8d0532eee4a84b67707f99af6e834c04a21d421555d38d9ed2a6055af5",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-011",
+      "university": "大连理工大学",
+      "family_key": "dlut-2027春第二批-研究生交换",
+      "body_sha256": "b5dcb6c2ff4be727707efe918d92effe313e4492bc29d9f630742614d458e0cc",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-012",
+      "university": "大连理工大学",
+      "family_key": "dlut-2025-机械夏令营回顾",
+      "body_sha256": "df03b279606f3ca50d460367cfea7eacaaba20bd5e9ea9c468d3f2a38b5a5af1",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-013",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-FPGA创新设计赛",
+      "body_sha256": "a4cecfe51203e3089a3c18a473b8969af24c17154315f638b65fe762c9dafe9d",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-014",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-数字媒体科技作品赛",
+      "body_sha256": "26a294e81911bd8bb3723e08be8d583ea6b565a01c2f5ec40da893b02f8dd09e",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-015",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-化学实验创新设计校赛",
+      "body_sha256": "91abb56e284a074d68f34645bf3fc6967870081f1075a33949a37f0b7f80db24",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-016",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-华为ICT第十一届",
+      "body_sha256": "d36530df0da2cf839e480115eaf9617ad00ef53cf4d1eb7e8cb98f7358131606",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-017",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-公共基础专项奖学金公示",
+      "body_sha256": "f2ede2cc00d9f7c626b96344d54e40a9cd2c7ffc7f43731047a5243e6e0ccc3c",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-018",
+      "university": "大连理工大学",
+      "family_key": "dlut-2025-集成电路本科助学金公示",
+      "body_sha256": "c29f0dbe3075af91bad2d8814d9143d04389d3d335cec14341bf88268d0c65fb",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-019",
+      "university": "大连理工大学",
+      "family_key": "dlut-2025-沈飞罗阳励志助学金补评",
+      "body_sha256": "266fa6f549aaba9383ce1c6ad91dfdbffd5fff1a38cad259c88a77a5fa40bd61",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-020",
+      "university": "大连理工大学",
+      "family_key": "dlut-2026-建工本科荣誉称号公示",
+      "body_sha256": "5715ce0b07a714396e84c09d5fb5fccadb4fd6a98834ae709c1af2e0e2eec5f7",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-031",
+      "university": "南开大学",
+      "family_key": "nankai-2026秋-毕业学位申请",
+      "body_sha256": "02c674b0a403995d80e1d646a3d41d3c3e81cb59c6ca68482decb151e3c66245",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-032",
+      "university": "南开大学",
+      "family_key": "nankai-2027春-国内交流选派",
+      "body_sha256": "bd9b2ef099753faea6ebb7a77e2bae4c983aa1500ac922f47e0da9f178763eaf",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-033",
+      "university": "南开大学",
+      "family_key": "nankai-2026秋-本科选课",
+      "body_sha256": "15b2e045f94f094dd1f95ffc7a07eb8bd937c7635ed70eae44a03cb5a65385b6",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-034",
+      "university": "南开大学",
+      "family_key": "nankai-2027届-毕业图像采集",
+      "body_sha256": "a2c2b30f2822f397de5e4e456c7954e8b11b4b5f298f18e8fdea2c6c7708080e",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-035",
+      "university": "南开大学",
+      "family_key": "nankai-2026-智慧书院录取",
+      "body_sha256": "222957b80df54fc1f33712a75efa77555ecc4e4dd6059f4a95fda7d1e59683f8",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-036",
+      "university": "南开大学",
+      "family_key": "nankai-2026下-四六级报名",
+      "body_sha256": "80cbaa27f1bedc343d9544e41d9d6ec27ec8299ae1d13dd88d681233911b2df3",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-037",
+      "university": "南开大学",
+      "family_key": "nankai-2025-材料夏令营",
+      "body_sha256": "f8a88b5720cd6d362446e37ec1693e20d0a17eb35d921d639b39eb0f6afeebb8",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-038",
+      "university": "南开大学",
+      "family_key": "nankai-2024-MSW夏令营",
+      "body_sha256": "6621f978ab55f07b2111d27a17d8aa126310fe5b998ae0d3cbb0d44a85cdbbe7",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-039",
+      "university": "南开大学",
+      "family_key": "nankai-2026-市创百项中期检查",
+      "body_sha256": "b714aa925c8bfdd8c8dfd51a1d047de9ad1dfe98148f04149a5ed258bf03dd64",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-040",
+      "university": "南开大学",
+      "family_key": "nankai-2026-华北人文知识校赛",
+      "body_sha256": "16d58316362a15a852fa8d21957afd759da8aeb95b8d0163608e36e7e21ef802",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-041",
+      "university": "南开大学",
+      "family_key": "nankai-2025-知识产权创新创业赛",
+      "body_sha256": "5c248fa925fbcc7567d883271560dc93388301349c21fe80530e0d6b52657740",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-042",
+      "university": "南开大学",
+      "family_key": "nankai-2024-政府学院创新项目启动",
+      "body_sha256": "a4df0a2b9cb0af3f4241a51c77955a2005292c669e3be35f61593315877b3454",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-043",
+      "university": "南开大学",
+      "family_key": "nankai-2026-商学院本科奖学金",
+      "body_sha256": "11e85db9add5c533fa54c428e22e3c4f51ebdb139c3eb34571136ff5ade8dad8",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-044",
+      "university": "南开大学",
+      "family_key": "nankai-2026-商学院本科助学金",
+      "body_sha256": "3ed04ce620d56b503f26cc0a5da4d142c262e93b3ebc6b663539494f6b85cbbc",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-045",
+      "university": "南开大学",
+      "family_key": "nankai-2026-海河自强奖学金",
+      "body_sha256": "59fccc6e6a44be4a7687e3db906f77ed6b4b71155206796b5452656f6295c6d4",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-046",
+      "university": "南开大学",
+      "family_key": "nankai-2026-大学生士兵奋斗者",
+      "body_sha256": "0d90689158885e0a70190e8a12de1f350bd0cb27106a9ab743edb6c18189c57f",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-047",
+      "university": "南开大学",
+      "family_key": "nankai-2027春-通识课开课申报",
+      "body_sha256": "704abd49178d02cbb7b02a27e6b4a493926f7cce52e5a0999a66c7c6e3e47b09",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-048",
+      "university": "南开大学",
+      "family_key": "nankai-2026-智能基座教师教材奖",
+      "body_sha256": "07b8e098e6e35d279e9af9b2702d3a77a69020f2e4b229a996027a53f0c8841a",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-049",
+      "university": "南开大学",
+      "family_key": "nankai-2026-商学院研究生奖学金",
+      "body_sha256": "8556ea7bd63aa0e0d71c4cf5aaea0086bc023da7ab4ea7086fe7d6a527fc3b07",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-050",
+      "university": "南开大学",
+      "family_key": "nankai-2026-本科教学推进会新闻",
+      "body_sha256": "bc50adee0dd2ff2a12b2d9970740e4787b81f30db2d7c7109fdc9d6c2d0768b9",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-051",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-考研期末缓考",
+      "body_sha256": "289ea433f5e505ebc70d6c42b6fab80fd20403d57d2533390caaa09318529127",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-052",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026秋-体能提升课",
+      "body_sha256": "ba059df3df5be2c1ca73b13a941089c9bd933c346cb749ff54edf72699c93fa6",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-053",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026级-学籍自查",
+      "body_sha256": "0371a5d2b30ae31ab39b2a253c9ef9ad71e4137299ab9ed7a9ffe88774bd9bd1",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-054",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026秋-大面积课程期中考",
+      "body_sha256": "8c4cda52b31003f6747a85d71d5bcff0b32b98a6612c2de3af6c053adfc8554b",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-055",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026秋-微积分线代答疑",
+      "body_sha256": "42bafa3f8413e77349511c93fc125e1fb0f1b74ad21d64b87bade7c28ae0bd59",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-056",
+      "university": "电子科技大学",
+      "family_key": "uestc-2025届-信通推免",
+      "body_sha256": "305a41768ff54dde13466902a54f52851a1149ddc99bb91b0b48994faefb3714",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-057",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-信通导生招募",
+      "body_sha256": "ac2ece23b5bdd151cbf626258d62818207c83f91debf6fbc008714e384b41d43",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-058",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026秋-微专业招生",
+      "body_sha256": "869cedb5430c7d75ff690cf2022422d5a33815f2156996138b42cd74188954c8",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-059",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-晨电智能嵌入式高年级",
+      "body_sha256": "58b7be5bdd52184778f0e61a905070611ffd93f330964a2fe19d12c38af5cb61",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-060",
+      "university": "电子科技大学",
+      "family_key": "uestc-2027-电子设计集训队招募",
+      "body_sha256": "67646bcef3fc6232cda204c73a330511c2a6208c2d5f85a96db1bf37ee62dee9",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-061",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-韫慧大创专项入围",
+      "body_sha256": "f0f661d3643927eb99cbc3becf79f6d9100089158d7a8f347397a002d20cc2a9",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-062",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-华为无线通信算法赛",
+      "body_sha256": "b76d839c635b25562567f66f4afa6782382ce6161556f75b07e5b2f456ff5247",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-063",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-拓竹科技奖教金",
+      "body_sha256": "11c6240195d0ff0615d0e21145febc3901b175a96d83b4d2506629c30faa2af9",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-064",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-本科教学工作量统计",
+      "body_sha256": "02c22458fdc0f6087b371b5fa86bea9d0c4374f0c0156f2f0dc905dc9f90e5b5",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-065",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026秋-信通研究生信息论考试",
+      "body_sha256": "e1264263246ad23d688448e1b23d62cb879804eba1ab5f2c390f99d906852c5f",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-066",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-信通草坪音乐节回顾",
+      "body_sha256": "abde19aca7d61dc9e0a77c4cda604b16ec5cf7c2353d82b2ed669ab901351365",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-067",
+      "university": "电子科技大学",
+      "family_key": "uestc-2019-本科成电杰出学生推荐",
+      "body_sha256": "15692aa2ab439a479be4b855c0c8bab0848cfe5bb7d799003ff7a5d6b55d26e0",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-068",
+      "university": "电子科技大学",
+      "family_key": "uestc-2020届-本科优秀毕业生",
+      "body_sha256": "81c6d0f039100c101e7c38769e75b14e2aa5425370a55e810f789c2ed9125d35",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-069",
+      "university": "电子科技大学",
+      "family_key": "uestc-2019第二批-基层补偿代偿",
+      "body_sha256": "4062e6d42852edfd550aeba45ef56efa6344550ac2dfaa7188672239564da4b5",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-070",
+      "university": "电子科技大学",
+      "family_key": "uestc-2026-信通先进个人标兵公示",
+      "body_sha256": "ebd59af4df8bde76afdac3c108f9966209132289e2e1e437441defa952b13ae2",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-091",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026下-CET口语",
+      "body_sha256": "66a7660c0e0545220c4385305b36f273fb2b4823e94b9e6fdb9017f7dc74220e",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-092",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026秋-增开公共课程",
+      "body_sha256": "ddf94c30fb15332d019999fb1c1626d14b8c7210d20162be74b0b3220f8b58c0",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-093",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026下-普通话报名",
+      "body_sha256": "9956de4226ccd02fd1230c81cf412d5ac06476a80a82b357f3e75b59495c1c4f",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-094",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-卓越语文教师实验班第一批",
+      "body_sha256": "f95255519e9e0e0017e2599c15388eccd243906586604a95fc050101fed1654f",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-095",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2027-文学院推免接收",
+      "body_sha256": "1d3b2e88ec565ea5fd3c80a38b00719bc8a040177f644ebaf68f0acf93607447",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-096",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2027届-本科毕业论文",
+      "body_sha256": "142724bb73e5b384af1404b81674a0efb298eba2cf79768d00f959db25c28985",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-097",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2027寒假-九章国际研学",
+      "body_sha256": "1f1be3d920292cdf77b220dbe903683a0cde7afda8dd38803b2d70a2be7c0fb2",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-098",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-辅修专业",
+      "body_sha256": "20026b75cbbf59a52d997d94d15026c5e8acc52c53bd4c923afdcecd817f85dd",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-099",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-第三届程序设计新生赛",
+      "body_sha256": "2946167a6bb375992a848ccd7bfb7c711362116c4b0f3ce6203200b6cf30e53a",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-100",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-优秀毕业论文培育计划",
+      "body_sha256": "0dada98dc03eb9271c9a65125aebeeaf2ec5200b5d94f5ed34d6299c0f168591",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-101",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2027-第十二届挑战杯",
+      "body_sha256": "7d14c87c11947ffee564136e42982450f79ca0054ef4866a414d0a995aacdebf",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-102",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-第二十八届高交会",
+      "body_sha256": "12e5dd2288c677aa75a4f1eb6dc426479896426c5d0a91aa6bebe58791ae737e",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-103",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-教学归档检查",
+      "body_sha256": "aa699bc4dc5dded08430072f70126eea83f70f91b7da2f9276fbe9f45e356753",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-104",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-AI虚拟仿真教学项目",
+      "body_sha256": "04facd77665a10cbfdaefc140523131cca60b4ce5ca8bd702cadacf442c761cf",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-105",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026-教师智慧教学技能赛回顾",
+      "body_sha256": "29eb2386715020822106265112c1b83315c6dc676104ad234f54c13c0041970d",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-106",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2026下-研究生毕业申请",
+      "body_sha256": "dd5bd0f7982cc4ad4fff3da8254b63175b9487aaeba65a2701a878484aeea017",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-107",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2025-2026-十佳班集体",
+      "body_sha256": "c1363f3c071d75f7829d6539e8882c6df258661ff071549edde7e6834e75924e",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-108",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2016-叶圣陶奖学金",
+      "body_sha256": "3b7c04bba64db9a6efdf363e615ce404abac72428b30ae980d18aabd2ce65fa9",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-109",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2016-精锐奖学金",
+      "body_sha256": "f2b70951767a12160caf97e5534368cbf81147827937a739820eb0e58420e19c",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-n-110",
+      "university": "安徽师范大学",
+      "family_key": "安徽师范大学/2016-朱敬文奖助学金",
+      "body_sha256": "a941fdd40255a4132d8758dc808a6259a256e10b26c9f848e6e7e7935105b158",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-001",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026春季/本科课堂评教",
+      "body_sha256": "f7f121ee73ca405f8e5136f7f3bc5ebefa68e528f37ce1bdc06c0fc65db719dc",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-002",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/军事科学院强军之星夏令营",
+      "body_sha256": "32f5db61dbbd7f3ce2866c55284d7d692ae2938ce624831dbb5ab663a5b214d1",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-003",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/第十届春季定向运动赛",
+      "body_sha256": "c13b4cd6f479c32e5adb7b8dfb34fa5dbe5f7d5e0fd9da888f3142d2098124a3",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-004",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026秋季/中南师大跨校选课",
+      "body_sha256": "b4f2419c6efed0a25faedae9619a1417d98e285f31ac6a13c0576c425ab6407e",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-005",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/计算机拔尖班选拔",
+      "body_sha256": "6a43827f3b5c840a3688d06a69fa332b519e54b49e9ca2c800b07d3b275121cc",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-006",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026秋季/普通物理AII期中机考",
+      "body_sha256": "3e707d680acfdb3dde549513289b4ee297b7540d33a0fe8cea931fb2a8d89172",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-007",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2027/电子商务三创校赛",
+      "body_sha256": "2ffa1fc0e1d3291cd9d36be1f59a488747c0c759b3dc10e2867c7532b2a8c641",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-008",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/ACM新生赛",
+      "body_sha256": "ae58120dc30844e46fe9350cfb4b350a22bd0a95d5c8ba03b8ab7bef2c28c6e9",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-009",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/AI虚拟仿真教学项目申报",
+      "body_sha256": "50e21b8048e2bdb9b9006148d28a4805ab65d0151ca13ee1a9b3edc1c23b25e3",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-010",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2025/教务创新研修班第一期",
+      "body_sha256": "f87ea7f6b5f3a8252862ac603036311b49a339e2d6cb31662f46a858126c1ace",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-011",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026秋季/研究生选课",
+      "body_sha256": "5b40ed6d2c2d11c8ba8ff83d83f2346783f458e309951eac4dffd67ca31d3cfe",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-012",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/计算机社会捐赠奖助学金公示",
+      "body_sha256": "d845c140cd2757997f1164f770ee90df7d98eb889c2126d42bcad4fc1b9698da",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-013",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2025-2026/机械学院综合奖助公示",
+      "body_sha256": "41e9f00c93d7e39a9725dede272a159614402d6fbb862b71cbcc5ae007f9cd5c",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-014",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/大学生创新训练计划申报",
+      "body_sha256": "bab0bb67e125094ce7df69776d85c81f22116e1e026c3616f025b9251dd9b502",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-015",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/先导杯计算机系统能力校赛",
+      "body_sha256": "c82465410dcdb884e88a2876170896a0f85ec3e568b9c399d1f881cc5b07d4f4",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-016",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026/赴山东大学交流",
+      "body_sha256": "75fe8e0639eac00f31fc74ffc8ed2155f46b7575d07dab2a1107da9ffb17ecf2",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-017",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2026春季/教师评价指标填报",
+      "body_sha256": "ea3b171fc3c5e5a21a058193fb6f478ccdcaf830f36f07138604e519b9331d69",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-018",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2025-2026/环境学院国家奖学金公示",
+      "body_sha256": "c414ecf97bbf17562c068585dec3eee4ae804e0e147ee49f9a229a3940c0aa6d",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-019",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2027春季/台湾高校交换",
+      "body_sha256": "5f7ab0a4f72ab1ac48a44d2870ca1e559b6b847a32fca1ac189995721970b5b7",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-020",
+      "university": "湖南大学",
+      "family_key": "hnu.edu.cn/2024-2025/经贸学院学费减免公示",
+      "body_sha256": "a154ca0e586cf21a92d1f1432ed2577b468049e37274b8b25dc6ed2a394ceec2",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-021",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026秋季/金融辅修免修",
+      "body_sha256": "183ec29c3c3ff58b5b42cb19e3b325b6fe449d059b4f52337c97fbae2a94add6",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-022",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025/电信本科转专业",
+      "body_sha256": "d4cba2db5b88ddfe4b04c397185897ff787af01e7b46065f472421e853628f23",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-023",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025/电信本科第二批毕业名单",
+      "body_sha256": "0062a05f53757f9ca56e8a5af4e1bca46661ec8409caccb0c848a32f9ba2294c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-024",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/物理光电师生运动会",
+      "body_sha256": "718e77ccc02eb1dda1004d5861c7384a1ff772298b2eccb598c4cddf64a4485c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-025",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2027/土木交通预推免复试双选",
+      "body_sha256": "14f2f974f1b4a0820eb8a92fc222a1da4172457e28679a5b85ceb72a00e7ca6f",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-026",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2027/学生居民医保缴费",
+      "body_sha256": "36ea9c06379807b6931a882cd5b7f4d489b52c8b91136ab2725cba89d10a7a18",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-027",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2027/毕业生生源信息上报",
+      "body_sha256": "ea20f5378d7d3d825e7100b7b1571ce891c18ab91ee314fd1dee9626a0cdc4eb",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-028",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/新文科实践创新大赛现场赛",
+      "body_sha256": "88955746e65afa36b459a4438e2e0ce45e1366ea716b0fbfb8ac79a112681b3a",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-029",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/第十八届全国数学竞赛初赛",
+      "body_sha256": "c045172045e46665de8890a716e120f15b7c231978865b8e3fa4ab06b2a9c624",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-030",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/大学生创新训练计划申报",
+      "body_sha256": "2185ac4d5acc5c46dd46d06e934083fb4ff4ae0eb728bf47e71fcc5339d0a755",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-031",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2027/第二十届挑战杯校赛",
+      "body_sha256": "66f094d2af3a53b4d12536ba4c388629b781a837c8f722feb2cad5948f6024e4",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-032",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025-2026/经济金融国家奖学金公示",
+      "body_sha256": "f900d3be1318a672e7e386e11b524e8bc190672b01dfa29bf0cc3e397205a6b3",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-033",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/食品本科助学金公示",
+      "body_sha256": "47e241e9716bfaaf2706a8221657c45f07472b77a5c1553bbcf07efa8421eed5",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-034",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025-2026/十大三好学生标兵提名",
+      "body_sha256": "a259aa9e96c40ea5c1fb8358938ebb7ed0fad41f4658f23475019d713324f34d",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-035",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025/教师教学荣誉体系评选",
+      "body_sha256": "43fc08d50324e75eb879e4e98f0a9f4c50a0f91e9d57cb0abda4421a702ac4a7",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-036",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/中秋文化体验回顾",
+      "body_sha256": "2b5913802f81745386a6317daab16a098a1cc011e7bb925a9fd0d39484c1103d",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-037",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2026/研究生新生培养选课",
+      "body_sha256": "4f5928a9a8200ba14136c48e82c113cfd9c74508b2cae720f1ce0472f197aee0",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-038",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2020/教职工运动会",
+      "body_sha256": "3787be4ae5636045911da03bdb4745285edbf0343ab3f33aab5ee526e7f5d73f",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-039",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025-2026春季/哈工大吉大交流",
+      "body_sha256": "727bfa71642e2653180fe711576bb320afe100d969b3f86a72640915d19608b0",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-040",
+      "university": "华南理工大学",
+      "family_key": "scut.edu.cn/2025-2026/本科学校奖学金公示",
+      "body_sha256": "7661738e69c78890551b6e26b906f99a1298aba329cb70c6039daa17558d5de1",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-041",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/环境学院优秀大学生夏令营",
+      "body_sha256": "90bb243f32ee5d8c3a1826d223f809b2680d4ecdbcbc9c28d0f692b903e31c0d",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-042",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026秋季/本科结业生重修",
+      "body_sha256": "5c087359632946d46f690f83baaa90c15d9493826e1570c7b930deeff67cfe39",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-043",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026春季/结业换证领证第三批",
+      "body_sha256": "843d85ddf95763f0e3ac291fd85695b8ab43eca7811e0bad06634eaa02573959",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-044",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/校运动会",
+      "body_sha256": "8036b56943adb2099788108afec2a0e84508c7343c41f632f02bade2c655fcd2",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-045",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026秋季/檀国大学交流选拔公示",
+      "body_sha256": "7131cff4c49490dfd8a565e51553a693123d785ac06421cd57828d0b6c961401",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-046",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2027/思政专项推免遴选",
+      "body_sha256": "e5164b0ea74519bd215cb0a905edece329f46779ddcada0f1b5bf965be4c5a9b",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-047",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/宏志助航就业培训",
+      "body_sha256": "80b760c0b750836931ecd05f9ed6eaa7208091aab27dee2b447a629e66f34b3c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-048",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/轻工香港访学交流",
+      "body_sha256": "b460eadf9d9b2af4d95fac41b4f5507208f2a0df14bed54b4cf6b32d0fab9a25",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-049",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2025/自动化教工趣味运动会",
+      "body_sha256": "eb36b39ca1bd454d4feb304b1cc7d2d07b760e647bd04d200aff402a59c55bcf",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-050",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/教师创新教学大赛获奖新闻",
+      "body_sha256": "df7900296e33e0e2af7a309feda1bd3fc5b341a8b2f3173daeb6f348786a2fb2",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-051",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2025秋季/教师成绩录入",
+      "body_sha256": "52e0f4088bc9df6da7efd268238f4d32e2199d6928f8a1a2490b2544dd03fd65",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-052",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2013秋季/研究生新生选课",
+      "body_sha256": "3677686628da2c369fe46624249a50ef587f3335e3c59e83b36d4f321d734721",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-053",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/中国国际大学生创新大赛校赛",
+      "body_sha256": "705c51d3ff9ce1ada8858c3df1c7abda62a673c729e5902826026b7a50f45e45",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-054",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/广东工程实践创新能力大赛",
+      "body_sha256": "61b5e0c70182121b8306375f371317a68f3d80a18034c6cf2ca97767c186b620",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-055",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/广东工科实验综合技能竞赛",
+      "body_sha256": "b485082a7d1f0758f83cb5ca1d5e4d42341cef39d8c0d4b81500213f9576c483",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-056",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/校级大学生创新创业训练立项",
+      "body_sha256": "24f246c86364d40bf21fbb19c5842036c5ceec146a553b80b2eb821be729c4ed",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-057",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2025-2026/环境本科国家奖学金公示",
+      "body_sha256": "4356617fe647beab82d8cfa3152c53a7e822b1076118391d5a775f5147565b42",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-058",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026/仲明助学金评选",
+      "body_sha256": "6d419e818553d680dacdb2d1a1cee7e138baa7e74918fbd3c5b0b15c97cc5a38",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-059",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026-2027/生源地贷款资金发放",
+      "body_sha256": "03b315c72dc18311692686d87ebd1a3a96cd8aa7f62a644f844d589497ae70a1",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-060",
+      "university": "广东工业大学",
+      "family_key": "gdut.edu.cn/2026-2027/家庭经济困难认定",
+      "body_sha256": "aa700af0970e2d606fe7b63ad69fc343f1f7146ef44212f70801fd0a6407db50",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-061",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026推免预报名",
+      "body_sha256": "4f587dd66fde9f5caadc86e2a521a64596d5a98d4d038aceca664231e30f89b0",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-062",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026下半年四六级报名",
+      "body_sha256": "1741146ce0bf6c9977b8ee3ccfb8c18281cf7d9d1fdd2c5e7892d14087929e4c",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-063",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026秋境内合作培养交流",
+      "body_sha256": "1b606349d17a295a3b9e11397e3a92e5f053f9dbfe320cbbb29086d579393b35",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-064",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026春研究生评教",
+      "body_sha256": "b7071921e97ddb863aaad6974031872850b18358325e7e9f6fe4e896f5996373",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-065",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026秋研究生助教",
+      "body_sha256": "e53811b3d028ee45b025eb022aca2198d4dea9a0ff1182ebd3af8c9853ec1874",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-066",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2025-2026课程成绩分析",
+      "body_sha256": "6b237fce5a14883e0d864d9a88f464c83a9504eec78e00095afc859e344d681e",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-067",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026金芒果杯汇演回顾",
+      "body_sha256": "403594f54f796ac140be76744ac7d455ec4952da6ae76dc94cded790400380a1",
+      "label": "excluded",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-068",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026图像生成算法挑战赛",
+      "body_sha256": "4399e87d2ea51da9f5c1d82adc5db608d9a06c0a411c46b59f2174779d8e5e60",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-069",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2025国际创新大赛校选拔",
+      "body_sha256": "b3b39800a0b7934eb52bd9b74502c9d817bdb600b7f1d73b02724929cb4ee1ec",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-070",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026第七届自平衡车大赛",
+      "body_sha256": "07a44d6b13e5813a9615f128c3c6c335a25c8cdba0cbec41bf1f75102e86c972",
+      "label": "research_innovation",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-071",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026本科转专业电气面试",
+      "body_sha256": "ee4ab3f2cde7ec13868153d252c2ecc0a443a4d20dfaa01c0ea95d0a48e66ba3",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-072",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2024级电子大类2026分流",
+      "body_sha256": "d48e33766d92a305ad83263cf2dc6ce177a0a8abbee55fef648cbf596757fcc4",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-073",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2022本科国家奖助评审",
+      "body_sha256": "718fe9a1f47a77ea32243da2910700a44a926d4e38d2508dfdc14e8665f79c0d",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-074",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2022-2023困难认定",
+      "body_sha256": "f98f44da25416762dabded75a54e6b3d014da6eed3d2119136bfa40cd5247daa",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-075",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2022何康奖学金",
+      "body_sha256": "2675996dff2aae9f8b4b0056567fe5452f48fcdd6e4b8094c0db2116f735e9a1",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-076",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026东盟留学生奖学金年度评审",
+      "body_sha256": "96d956849478cb9802d74d4bd1e7f4eed5740bca51640e2e6a069a4dec1481df",
+      "label": "financial_aid",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-082",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026春本科选课",
+      "body_sha256": "0a189e688f051055eb0ccc69e3801e82ae60fe443b4b1c1e9e760e1996a853df",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-083",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2026届本科毕业设计动员",
+      "body_sha256": "ec22d2c4db451c29ba02023660608ebc022eb0745d7436c5d948faf9891e6428",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-089",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2024学生医保参保",
+      "body_sha256": "30dc53b4ae688905d6472936d3715fe93c3f35d84e111fd46393832ed48bbd02",
+      "label": "daily",
+      "split": "test"
+    },
+    {
+      "case_id": "v2-s-090",
+      "university": "广西大学",
+      "family_key": "gxu.edu.cn/2024机器人AI广西赛",
+      "body_sha256": "f6701b4cd122ea54f345facc6b03784aae50cd4cfb83056882be5595cfff3002",
+      "label": "research_innovation",
+      "split": "test"
+    }
+  ],
+  "formal_s2_acceptance": false,
+  "tags_trained": false
+}

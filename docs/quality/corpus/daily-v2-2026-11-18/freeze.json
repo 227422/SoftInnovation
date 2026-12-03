@@ -1,0 +1,23 @@
+{
+  "frozen_at": "2026-11-17T17:48:25.954756+00:00",
+  "test_prediction_count": 0,
+  "protocol_sha256": "ce7f82ea5350f875524f037a15fb318c444dfa91407c9da756012d2be9e43b96",
+  "files_sha256": {
+    "references.json": "04e2ff116665e7ca3bcea9cf5f778b6643d21e6c530b186e3d7d954d040bdd55",
+    "reference-review.json": "3e42eb40b817e5a0c3c8d7fd6c1d39ff2c3aa36bbb5fb764479e889a8959f1a5",
+    "test-references.json": "24e07534297a5d34655465062bd0d46a48a464b5557f144e113c1fae832b3618",
+    "collection-audit.json": "5e59040ede2f4fe548cf4825aa105f3b5cdc6ae35cb4b700c07f2139b45e3ee8"
+  },
+  "code_sha256": {
+    "expanded_classifier_experiment.py": "bb44bbe6cc0850ff322423484e8732e5dec89ac88114ec86a0ff434fdfbe870a",
+    "small_classifier_experiment.py": "d1b68b7cf17e583d4b43f11299cbe694791e6a9ebfbd301e160907826d76a625",
+    "small_classifier_models.py": "03a5027496c90c5e6300b8a645311612610fc96095a3236faebe306e562299c1"
+  },
+  "original_test_60_now_training": true,
+  "new_test_schools_unseen": true,
+  "blind_review_count": 86,
+  "model_selection": "validation_only",
+  "classification_only": true,
+  "tags_trained": false,
+  "production_integrated": false
+}

@@ -1,0 +1,47 @@
+{
+  "selection": {
+    "backend": "hosted",
+    "candidate_sha256": {
+      "__init__.py": "4c4a94c636bfde615f0595927b197a7d32e678f044350480a705c992103ba9cd",
+      "student_actions.py": "df6d9524a08f94f5060fc5c3e426f3f6d5a1773988055035043c183070ac9876",
+      "hosted.py": "baa3c0d13368ded33592bda24669581bd961151cadba19f79d219980240f5f73"
+    },
+    "model": "gpt-6.2-astra",
+    "reasoning": "high",
+    "cli": "codex-cli 0.173.0-alpha.4.1",
+    "input_sha256": "c4b5514933ce5b1c3abff881eb9691c2c620ed5507fd34e92253960bbda3b245",
+    "runner_sha256": "70e7cf26bb9670f2315921574e9932b9f70c4d8f82794e2c45335eeeeb041065",
+    "batch_size": 10,
+    "source_name": "中南大学官网",
+    "body_location": "html:body",
+    "production_excerpt_budget": 6500,
+    "count": 101,
+    "routes": {
+      "hosted_model": 101
+    },
+    "output_sha256": "83fba7dbbc36cb129c883d27e13c99de6ba657f4a5f928dd8955f988e1010b3d"
+  },
+  "holdout": {
+    "backend": "hosted",
+    "candidate_sha256": {
+      "__init__.py": "4c4a94c636bfde615f0595927b197a7d32e678f044350480a705c992103ba9cd",
+      "student_actions.py": "df6d9524a08f94f5060fc5c3e426f3f6d5a1773988055035043c183070ac9876",
+      "hosted.py": "baa3c0d13368ded33592bda24669581bd961151cadba19f79d219980240f5f73"
+    },
+    "model": "gpt-6.2-astra",
+    "reasoning": "high",
+    "cli": "codex-cli 0.173.0-alpha.4.1",
+    "input_sha256": "f2271ccdaa8f3fc1b45b56b34959677e9ff32ac8fe3585306eafab860aa3b816",
+    "runner_sha256": "70e7cf26bb9670f2315921574e9932b9f70c4d8f82794e2c45335eeeeb041065",
+    "batch_size": 10,
+    "source_name": "中南大学官网",
+    "body_location": "html:body",
+    "production_excerpt_budget": 6500,
+    "count": 101,
+    "routes": {
+      "hosted_model": 100,
+      "direct_student_action": 1
+    },
+    "output_sha256": "52ec77dffa73129de03b6877cefde79764933747488fddd57eafefe47e1d88ed"
+  }
+}

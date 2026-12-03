@@ -1,0 +1,237 @@
+{
+  "schema_version": "expanded-classifier/2",
+  "experiment_id": "daily-v2-2026-11-18",
+  "categories": [
+    "research_innovation",
+    "financial_aid",
+    "daily",
+    "excluded"
+  ],
+  "prior_reference_path": "docs/quality/corpus/multischool-2026-11-17/references.json",
+  "prior_reference_sha256": "ad8fdcb83647ef0ae4e723571836d06313345d2e76ee30bf4aa4054aee3eaa98",
+  "prior_selection_path": "docs/quality/training/multischool-pilot-2026-11-18.selection.json",
+  "prior_selection_sha256": "169e3e81e43a98802ed5bad5f78d68374040ba471446bc85bfe78b16720640c6",
+  "schools": {
+    "train": [
+      "华东师范大学",
+      "厦门大学",
+      "华中科技大学",
+      "四川大学",
+      "西南大学",
+      "武汉大学",
+      "北京师范大学",
+      "山东农业大学",
+      "中国科学技术大学",
+      "浙江大学",
+      "西南医科大学",
+      "西安交通大学"
+    ],
+    "validation": [
+      "上海交通大学",
+      "山东大学",
+      "浙江工商大学"
+    ],
+    "test": [
+      "同济大学",
+      "东南大学",
+      "江南大学",
+      "江苏大学",
+      "华南理工大学",
+      "广东工业大学",
+      "湖南大学",
+      "广西大学",
+      "大连理工大学",
+      "电子科技大学",
+      "南开大学",
+      "安徽师范大学"
+    ]
+  },
+  "new_school_fallbacks": {
+    "重庆大学": "重庆邮电大学"
+  },
+  "replacement_policy": "only before prediction; documented inaccessible official sources; same stratum and quota; no model outputs considered",
+  "new_per_school": {
+    "train": {
+      "daily": 6,
+      "excluded": 4
+    },
+    "validation": {
+      "daily": 12,
+      "excluded": 8
+    },
+    "test": {
+      "daily": 8,
+      "excluded": 4,
+      "research_innovation": 4,
+      "financial_aid": 4
+    }
+  },
+  "targets": {
+    "new_train": 120,
+    "new_validation": 60,
+    "new_test": 240,
+    "combined_train": 360,
+    "combined_validation": 120,
+    "combined_test": 240,
+    "fresh_test_schools": 12
+  },
+  "similarity": {
+    "shingle_size": 5,
+    "jaccard_threshold": 0.25,
+    "containment_threshold": 0.7,
+    "minimum_normalized_chars": 50
+  },
+  "near_duplicate_policy": "quarantine development copies before freezing; retain test; investigate semantic families; replacements logged without predictions",
+  "reference_review": {
+    "test_per_school": 4,
+    "new_development_per_region": 12,
+    "review_blind_to_model_predictions": true
+  },
+  "recipes": [
+    {
+      "id": "warm-last2",
+      "base": "prior_selected",
+      "config": {
+        "seed": 20261118,
+        "cpu_threads": 2,
+        "batch_size": 2,
+        "gradient_accumulation_steps": 4,
+        "max_length": 512,
+        "title_limit": 96,
+        "weight_decay": 0.01,
+        "linear_c_values": [
+          0.5,
+          2.0,
+          8.0
+        ],
+        "epochs": 6,
+        "last_trainable_layers": 2,
+        "backbone_lr": 2e-05,
+        "head_lr": 0.0001
+      }
+    },
+    {
+      "id": "fresh-last4",
+      "base": "public_pretrained",
+      "config": {
+        "seed": 20261118,
+        "cpu_threads": 2,
+        "batch_size": 2,
+        "gradient_accumulation_steps": 4,
+        "max_length": 512,
+        "title_limit": 96,
+        "weight_decay": 0.01,
+        "linear_c_values": [
+          0.5,
+          2.0,
+          8.0
+        ],
+        "epochs": 8,
+        "last_trainable_layers": 4,
+        "backbone_lr": 3e-05,
+        "head_lr": 0.0002
+      }
+    }
+  ],
+  "public_model_path": ".runtime/small-classifier-2026-11-18/base-model",
+  "public_model_manifest": "docs/quality/training/base-model-2026-11-18.source.json",
+  "selection": [
+    "validation_macro_f1",
+    "validation_accuracy",
+    "prefer_lighter_model",
+    "earlier_epoch_or_recipe"
+  ],
+  "strict_accuracy_threshold": 0.95,
+  "minimum_test_families": 200,
+  "minimum_test_schools": 12,
+  "daily_report_required": true,
+  "runtime_limits": {
+    "max_rss_gib": 6,
+    "max_seconds_per_recipe": 2400
+  },
+  "production_integrated": false,
+  "tags_trained": false,
+  "reference_kind": "independent_ai_reading_official_full_text_not_expert_gold",
+  "test_prediction_policy": "freeze reference and selected artifacts before one test evaluation; no per-item model picking",
+  "initial_test_schools": [
+    "同济大学",
+    "东南大学",
+    "南京师范大学",
+    "南京信息工程大学",
+    "华南理工大学",
+    "广东工业大学",
+    "湖南大学",
+    "重庆大学",
+    "大连理工大学",
+    "电子科技大学",
+    "南开大学",
+    "安徽大学"
+  ],
+  "school_replacements": [
+    {
+      "original": "南京师范大学",
+      "replacement": "江南大学",
+      "reason": "Official source network restrictions or TLS/HTTP failures; accessible departments verified before prediction; exact stratum quota retained"
+    },
+    {
+      "original": "南京信息工程大学",
+      "replacement": "江苏大学",
+      "reason": "Official source network restrictions or TLS/HTTP failures; accessible departments verified before prediction; exact stratum quota retained"
+    },
+    {
+      "original": "重庆大学",
+      "replacement": "广西大学",
+      "reason": "Official source network restrictions or TLS/HTTP failures; accessible departments verified before prediction; exact stratum quota retained"
+    },
+    {
+      "original": "安徽大学",
+      "replacement": "安徽师范大学",
+      "reason": "Official source network restrictions or TLS/HTTP failures; accessible departments verified before prediction; exact stratum quota retained"
+    }
+  ],
+  "new_school_quotas": {
+    "西南医科大学": {},
+    "山东农业大学": {
+      "daily": 12,
+      "excluded": 8
+    },
+    "武汉大学": {},
+    "华中科技大学": {
+      "daily": 12,
+      "excluded": 8
+    }
+  },
+  "development_source_changes": [
+    {
+      "original": "西南医科大学 new train10",
+      "replacement": "山东农业大学 additional train10",
+      "reason": "Eight official hosts failed direct retrieval via TLS EOF/502 before training; old SWMU20 retained as development; no model predictions used"
+    },
+    {
+      "original": "武汉大学 new train10",
+      "replacement": "华中科技大学 additional train10",
+      "reason": "Five official department detail sources consistently HTTP444, insufficient diverse actionable undergraduate notices on available central sites; old WHU20 retained; before prediction"
+    }
+  ],
+  "public_model_manifest_sha256": "e591106d5d7a4ef2df9e5070ad30bb1ce52b58cbb3c34319c3a24de58992a5d2",
+  "reviewed_independent_test_pairs": [
+    [
+      "v2-e-254",
+      "v2-e-256"
+    ]
+  ],
+  "within_test_similarity_decisions": [
+    {
+      "cases": [
+        "v2-e-254",
+        "v2-e-256"
+      ],
+      "decision": "retain distinct families",
+      "reason": "Same college boilerplate but distinct awards (national inspiration scholarship vs Boli grant), selection procedures and notice dates; not a revision or republication of one matter; reviewed full text before predictions"
+    }
+  ],
+  "reference_review_manifest": "docs/quality/corpus/daily-v2-2026-11-18/reference-review.json",
+  "reference_review_sha256": "3e42eb40b817e5a0c3c8d7fd6c1d39ff2c3aa36bbb5fb764479e889a8959f1a5",
+  "new_reference_path": "docs/quality/corpus/daily-v2-2026-11-18/references.json",
+  "new_reference_sha256": "04e2ff116665e7ca3bcea9cf5f778b6643d21e6c530b186e3d7d954d040bdd55"
+}

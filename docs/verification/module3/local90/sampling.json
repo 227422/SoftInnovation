@@ -1,0 +1,384 @@
+{
+  "purpose": "中南大学官网通知独立验收集。按栏目定额抽取，各条在随机打散后只归一位标注者。",
+  "input_count": 200,
+  "input_sha256": "b7f280232abbc518acc62ddd27177c778c2a3365fc535e95a48cbd94bd11dd18",
+  "locked_at_utc": "2026-12-02T15:18:54.847622+00:00",
+  "decision_rule": {
+    "seed": "csu-module3-local90-independent200-20261202-v1",
+    "quotas": {
+      "就业": 32,
+      "竞赛": 30,
+      "科研": 25,
+      "奖助": 25,
+      "升学": 30,
+      "校园": 28,
+      "综合": 30
+    },
+    "strata": {
+      "就业": [
+        "geo-jobs",
+        "auto-jobs",
+        "career-campus",
+        "civil-jobs",
+        "bsh-recruit",
+        "80c51f6dc654",
+        "d8192cf66206",
+        "8f37b9e51ee7",
+        "6e8b98d650fb",
+        "bdd55c5dbe99",
+        "e17ed6e08c40",
+        "cda72b702954",
+        "3b94b6f7c2b2",
+        "86db2bb6d073",
+        "6a493e9dce7e",
+        "5ff46cd86814",
+        "c5fa94fc69df",
+        "b06fbea6e023",
+        "43513fa6ffe2",
+        "909cee4cad6a"
+      ],
+      "竞赛": [
+        "gra-contest",
+        "ug-innovation",
+        "7284f142755f",
+        "39599cd1c763",
+        "89db39131e1f"
+      ],
+      "科研": [
+        "gra-innovation",
+        "research-institute",
+        "a0de2f9a09aa",
+        "88b983a0b493",
+        "92b21dbcd1c5",
+        "2bfa27f623cb",
+        "f820272d4dad",
+        "d94f368e9cea",
+        "74035bd3e5e0"
+      ],
+      "奖助": [
+        "0116c8d1eafa",
+        "7555fa101d65",
+        "81ae69473fe0",
+        "9b68df3542ee",
+        "4d16563948e0",
+        "293b73153bb8",
+        "54fff14460f9",
+        "8bac30b3595b",
+        "03a6a99132ca"
+      ],
+      "升学": [
+        "f9cdf59f16ca",
+        "8e77cb99fb6c",
+        "728763becee0",
+        "0aa751a1df3b",
+        "bc6f0a69ae69",
+        "9f1cbc91a968",
+        "f640f7690cc1",
+        "6996ec994f9e",
+        "a234a856fc71",
+        "f8f19e7d0bcf",
+        "a170d6c5fdaa",
+        "18edb5ec09cd",
+        "7b05bfc14c47",
+        "b6b8b6ddc04f",
+        "0e42e2797486",
+        "5d91896d92ee",
+        "cb956c694abc",
+        "ab962c769030",
+        "1e0277ed86b6",
+        "f5c7e010bbc0",
+        "30f8b20cfb0a",
+        "0af2926dad93"
+      ],
+      "校园": [
+        "41f93ebd20df",
+        "591cbb809a3e",
+        "e8c1944f9958",
+        "a05ec3a2c08f",
+        "afc8a1ada81d",
+        "a81964194ff2",
+        "22aed6a4e5c1",
+        "4403735c6eb0",
+        "4d65e5515501",
+        "b55bdeba6ae7",
+        "b466e2d26ee1",
+        "0bcec938aa82",
+        "9036cc43c7fa",
+        "d56879a9fc0a",
+        "75fb29d12c46",
+        "17a2e59d5831",
+        "5002f4a66923",
+        "a0f2da6ad8af",
+        "537bd344de57",
+        "608a5a752588",
+        "2781f7b77282",
+        "82c5db270193"
+      ],
+      "综合": [
+        "915377ab14ad",
+        "59c9d1ca03d9",
+        "2c8e172b8cb1",
+        "25b7ada74176",
+        "39c447f1fefe",
+        "63981f5a48e8",
+        "18b71bbbc63e",
+        "0b41283de989",
+        "6b885d7ee1ec",
+        "43b6884561f7",
+        "78f2c4ea9ded",
+        "16d247fef2a2",
+        "1d4afd05a7f2",
+        "ee0a541afe12",
+        "f91a1fba20b9",
+        "fb3bc9c0168d",
+        "research-institute",
+        "aa477cddbbd9",
+        "c03d3f435c9a",
+        "8fb880e6e103",
+        "4afe897c9667",
+        "99fb232b7043"
+      ]
+    },
+    "employment_listing_priority": [
+      "geo-jobs",
+      "auto-jobs"
+    ],
+    "max_employment_listing_pages": 45
+  },
+  "screening": {
+    "就业": {
+      "listing_duplicate": 340,
+      "accepted": 32,
+      "unusable": 11,
+      "repeated_body": 2
+    },
+    "竞赛": {
+      "listing_duplicate": 223,
+      "unusable": 1,
+      "accepted": 30,
+      "repeated_body": 2,
+      "repeated_detail": 2
+    },
+    "科研": {
+      "listing_duplicate": 208,
+      "accepted": 25,
+      "repeated_body": 1
+    },
+    "奖助": {
+      "listing_duplicate": 570,
+      "accepted": 25,
+      "repeated_body": 4,
+      "repeated_detail": 5,
+      "unusable": 1
+    },
+    "升学": {
+      "listing_duplicate": 263,
+      "accepted": 30,
+      "repeated_detail": 14,
+      "unusable": 7,
+      "repeated_body": 1
+    },
+    "校园": {
+      "listing_duplicate": 585,
+      "accepted": 28,
+      "unusable": 3,
+      "repeated_detail": 1
+    },
+    "综合": {
+      "listing_duplicate": 823,
+      "accepted": 30,
+      "unusable": 3,
+      "repeated_body": 1
+    }
+  },
+  "sources": {
+    "本科生院—创新与创业教育办公室": 14,
+    "研究生院—学科竞赛": 16,
+    "计算机学院—本科生教育": 3,
+    "土木工程学院—通知公告": 2,
+    "研究生院—创新工程": 13,
+    "学生工作部（处）—学工网当前通知：学生资助": 10,
+    "建筑与艺术学院—本科生教育": 3,
+    "自动化学院—就业信息": 31,
+    "法学院—教务公告": 6,
+    "湘雅基础医学院—通知公告": 2,
+    "物理学院—本科生教育": 1,
+    "科学技术发展研究院—通知公告": 13,
+    "人文学院—招生信息": 7,
+    "自动化学院—国际交流": 21,
+    "人文学院—通知公告": 3,
+    "地球科学与信息物理学院—本科生教育": 3,
+    "学生工作部（处）—港澳台学生管理": 3,
+    "国家卓越工程师学院—通知公告": 2,
+    "数学与统计学院—教务通知": 3,
+    "材料科学与工程学院—学院通知公告": 2,
+    "研究生院—学籍奖助": 9,
+    "粉末冶金研究院—奖助评优": 6,
+    "商学院—学院通知公告": 3,
+    "党委保卫部—党委保卫部通知公告": 3,
+    "学生工作部（处）—学工网当前通知：学生管理": 3,
+    "生命科学学院—通知公告": 2,
+    "马克思主义学院—招生信息": 2,
+    "建筑与艺术学院—学院通知公告": 2,
+    "后勤保障部—后勤保障部通知公告": 3,
+    "人文学院—通知公告 Announcements": 3,
+    "地质学学科—就业实习": 1,
+    "交通运输工程学院—学工新闻": 2,
+    "自动化学院—通知公告": 1,
+    "信息与网络中心—信息与网络中心通知公告": 2
+  },
+  "prior_counts": {
+    "urls": 8271,
+    "families": 21565,
+    "body_chunks": 9417
+  },
+  "hashes": {
+    ".runtime/module3-student/blind200/draw.py": "54a80826284880aaf95ecbb5a23b7cdef0cee2b9bef13f36beb7e341b36c3989",
+    ".runtime/module3-student/blind200/quotas.json": "32605e48c0d1e7bae42ae5da8bb6990df41d966d4227f149cd118bc6e633c3f7",
+    ".runtime/module3-student/blind200/employment-frame.json": "656c6aa3b05a0277561d9b6ad9f70aae912f17579af8626f61a66dee4ef60a60",
+    ".runtime/module3-student/blind200/records.jsonl": "37c96eab6f1f3ba340582c3642d905a16bb211ee8966f0cd9af3e54595da6cf0",
+    ".runtime/module3-student/accuracy-match/source-frame.json": "9cc62d4416ab1a7fd3ed97b46644eebd44d7b07d460c6b798e47eefa8836b4d2",
+    "/tmp/accuracy-match-sample/history.json": "57a77dc23f5cb9109dd66071c7edc81dbe273e7191df6910e3bdf038a4c3c5b7",
+    ".runtime/module3-student/accuracy-match/history-files.json": "7f320840d03d1378ef04f503d46d8200562232084697c140acafc8bb0a43c3c7",
+    ".runtime/module3-student/accuracy-match/sample.py": "fecf27190bff8baa9a896bde8ef08ae051677ba926a54f462c1bae6134b63d97",
+    ".runtime/module3-student/accuracy-match/frame.py": "9ba4f62a035e8e14cc1a25748d930321c775f301558115bfe038c661552c12be",
+    ".runtime/module3-student/accuracy-match/holdout.jsonl": "f2271ccdaa8f3fc1b45b56b34959677e9ff32ac8fe3585306eafab860aa3b816",
+    ".runtime/module3-student/accuracy-match/selection.jsonl": "c4b5514933ce5b1c3abff881eb9691c2c620ed5507fd34e92253960bbda3b245",
+    ".runtime/module3-student/title-four/inputs.jsonl": "b6b518186c6da58742d0164fac3e8c192d8835d509755afe72a1854101fddcf5",
+    ".runtime/module3-student/title-four/jobs.jsonl": "f61ff20802b7ad89672393ca2862b170e6da45419af4bb4b510a1a6b583fd9d3",
+    ".runtime/module3-student/title-four/career.jsonl": "23967b869671a6efd64fcfc298b49d385bcb579c5e42dc6af87155fcdfa243c4",
+    ".runtime/module3-student/title-four/unseen.jsonl": "acd9cef3ea4812cf4b334f1a44722bb77c718350b5f3091dc54b6b6f47d5807b"
+  },
+  "history_files": 178,
+  "reference_count": 200,
+  "reference_sha256": "8554d3b09f756e56e2fd165b4c4f9fe9307bf261906f9eb52661ec437d97a323",
+  "reference_locked_at_utc": "2026-12-02T15:25:23.545590+00:00",
+  "history_training_jsonl": {
+    "path": ".runtime/module3-student/labeled-notices-3354.jsonl",
+    "rows": 3354,
+    "sha256": "66b768de913086523cb40c720786c129fecd9d9d5fe065ac567742cc17f58f58"
+  },
+  "supplemented_batches": {
+    "accuracy-match/selection": 101,
+    "accuracy-match/holdout": 101,
+    "title-four/inputs": 112,
+    "title-four/other": "抽样时另外剔除上一轮 jobs、career 与 unseen 中待选或已用文章。"
+  },
+  "selection_method": [
+    "读取预先写定的栏目列表与200篇配额；就业栏目补充自动化学院和地质学学科的公开档案。",
+    "按固定种子和规范网址的 SHA-256 排序，在各栏目内轮流取不同来源并按顺序完成去重；收到的详情只按可读取性与去重结果筛选。入选后按种子和样本 ID 打散。",
+    "网址归一化后排除历史和本批重复；标题做 Unicode 归一、大小写和标点处理，将数字、届次等合并，以归一标题相似度 89% 为近重复门槛。",
+    "正文以去标点后的前550和1800字比较，长度比例至少0.66时用五字片段 Jaccard 0.72，或至少85个片段且包含率0.88，匹配即剔除。少于55字的正文只做网址和标题去重。"
+  ],
+  "annotation": {
+    "process": "两名 Codex 标注者分别逐篇审读前后100篇，在未接触本轮任何分类预测的情况下根据学生准入及四个主类撰写个案理由。每篇一次标注，未设双人重复标注或人工专家复核。两份标签锁定后按原顺序合并。",
+    "guideline": "docs/materials/通知分类与竞赛匹配.md",
+    "guideline_sha256": "b6b2fa68423ecb06d802b80b68189296900253815cdd38993c6a5a6171f5dd20",
+    "partitions": [
+      {
+        "range_zero_based": [
+          0,
+          99
+        ],
+        "count": 100,
+        "sha256": "c839a36c534d55aca1ea4823f33fc652bb4c381800e82592459a260a79c9e738",
+        "mtime_utc": "2026-12-02T15:23:26.587460+00:00"
+      },
+      {
+        "range_zero_based": [
+          100,
+          199
+        ],
+        "count": 100,
+        "sha256": "ffcdd51540bfcadade905e18f27ca55aab335fc4f2992167c54f8bdb2dea384b",
+        "mtime_utc": "2026-12-02T15:24:02.810681+00:00"
+      }
+    ],
+    "per_row_input_sha256": "SHA-256(UTF-8(JSON([title,body], ensure_ascii=False, separators=(comma,colon))))",
+    "labels": {
+      "competition": 31,
+      "daily": 60,
+      "employment": 33,
+      "excluded": 48,
+      "further_study": 27,
+      "review": 1
+    }
+  },
+  "text_availability": {
+    "pdf": 14,
+    "html": 174,
+    "short": 7,
+    "short_with_assets": 5
+  },
+  "source_evidence": [
+    {
+      "index_zero_based": 61,
+      "id": "c96fef7af3f0013ad6b5",
+      "url": "https://bs.csu.edu.cn/info/1045/26376.htm",
+      "observation": "正文海报载有讲题、时间和会场，未载面向学生的参加说明。",
+      "image_urls": [
+        "https://bs.csu.edu.cn/__local/D/8C/C0/C951AF29BEE81A6751CF7C06E5B_E0BA3897_17DFE.png"
+      ]
+    },
+    {
+      "index_zero_based": 93,
+      "id": "ef1b0ab211c9674bc6bb",
+      "url": "https://art.csu.edu.cn/info/1060/4357.htm",
+      "observation": "学院招聘长图说明学科人才和教师系列岗位、学术业绩与支持条件。",
+      "image_urls": [
+        "https://art.csu.edu.cn/__local/1/F6/D2/CA12B8ED97B8AA5D458FEA4705D_9531168E_E98D1.jpg"
+      ]
+    },
+    {
+      "index_zero_based": 112,
+      "id": "93d72e1afd623a585732",
+      "url": "https://geo.csu.edu.cn/info/1043/1009.htm",
+      "observation": "原站正文只重复研究所招聘标题，未载招聘对象、岗位及附件。"
+    },
+    {
+      "index_zero_based": 119,
+      "id": "535cab552905afa912c9",
+      "url": "https://bs.csu.edu.cn/info/1045/26374.htm",
+      "observation": "公司金融及课题申报讲座海报载有会场和时间，未载学生参与说明。",
+      "image_urls": [
+        "https://bs.csu.edu.cn/__local/9/A0/3A/0B96772D50E3E8DBEEF08A65425_8433A49C_16C2D.png"
+      ]
+    },
+    {
+      "index_zero_based": 125,
+      "id": "d5e0a82be737237a6dca",
+      "url": "https://kxyjb.csu.edu.cn/info/1902/11446.htm",
+      "observation": "基础研究报告海报列出主讲人、时间及会场，未载学生参与说明。",
+      "image_urls": [
+        "https://kxyjb.csu.edu.cn/__local/2/2E/E9/62CF0294405806A33256D053CF2_08476071_28BC1.jpg"
+      ]
+    },
+    {
+      "index_zero_based": 131,
+      "id": "4288d4404d20df7f1b15",
+      "url": "https://soa.csu.edu.cn/info/1034/9646.htm",
+      "observation": "学院发布的企业海报明确校园招聘对象与实习岗位。",
+      "image_urls": [
+        "https://career.csu.edu.cn/attachment/jobcsu/ueditor/images/20260403/1775199967964443.png"
+      ]
+    },
+    {
+      "index_zero_based": 141,
+      "id": "1ad1b78deb07920a7629",
+      "url": "https://clj.csu.edu.cn/info/1028/4331.htm",
+      "observation": "原站招生信息栏目及附件名称表明此夏令营为优秀大学生招生项目；附件下载需要验证码，未读取。"
+    },
+    {
+      "index_zero_based": 199,
+      "id": "3f6698378a11aed4e7ca",
+      "url": "https://law.csu.edu.cn/info/1038/6182.htm",
+      "observation": "研究生招生信息栏目与邻近的申请考核制博士录取公告，佐证该页为博士招生事项。"
+    }
+  ],
+  "limitations": [
+    "分层配额并非校园自然流量比例；个别学院提供了大部分就业或国际交流条目。",
+    "标签反映原站所载学生事项。遇到图片、短文或含糊标题，标注者可阅原图或学校栏目佐证；模型输入限冻结的标题与正文。",
+    "冻结输入含原站公开正文、名字及可能未被规则遮去的号码，仅在本地保存。仓库参考保留可核对的标题、链接、理由和文本指纹。",
+    "历史去重按可取到的文本执行，无法保证发现多次改写的转载或仅在附件中的重复内容。"
+  ]
+}

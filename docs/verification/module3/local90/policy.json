@@ -1,0 +1,14 @@
+{
+  "title_bert_weight": 0.25,
+  "title_policy_weight": 0.0,
+  "body_bert_weight": 0.5,
+  "body_policy_weight": 0.0,
+  "body_title_weight": 0.0,
+  "route_on_disagreement": false,
+  "title_min_margin": 0.0,
+  "title_min_confidence": 0.7,
+  "title_policy_review_threshold": 0.2,
+  "excluded_multiplier": 2.0,
+  "admission_first": true,
+  "bias_title": true
+}

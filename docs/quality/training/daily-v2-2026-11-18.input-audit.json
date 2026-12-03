@@ -1,0 +1,41 @@
+{
+  "audited_at": "2026-11-17T18:22:23.562859+00:00",
+  "source_commit": "549653d920a5cb29ddddf29b86143e00d27249c5",
+  "independent_context": true,
+  "model_predictions_read": false,
+  "blocking_findings": [],
+  "counts": {
+    "total": 720,
+    "train": 360,
+    "validation": 120,
+    "test": 240,
+    "new": 420,
+    "test_schools": 12,
+    "blind_reviews": 86,
+    "blind_test_reviews": 48,
+    "embedded_sources": 35,
+    "publication_date_unknown": 6
+  },
+  "verified": [
+    "protocol/reference/review/prepared/code hashes",
+    "raw/body/embedded source hashes",
+    "school disjointness and oldtest60 development reuse",
+    "exact ID/URL/body/family uniqueness",
+    "11 near-similar pairs match freeze; zero cross-split",
+    "USTC four reviews reassigned to avoid prior annotation exposure",
+    "n129 corrected and removed; n151 replacement"
+  ],
+  "code_review": {
+    "findings_resolved": [
+      "unmanifested tokenizer sidecars rejected",
+      "loaded manifest pinned throughout training"
+    ],
+    "targeted_tests_passed": 28
+  },
+  "pretraining_engineering_verification": {
+    "passed": 1522,
+    "subtests": 45,
+    "real_ml_tests_enabled": true,
+    "full_log_local": ".runtime/small-classifier-v2-2026-11-18/pretraining-final-regression.log"
+  }
+}
