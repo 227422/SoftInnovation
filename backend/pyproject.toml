@@ -21,7 +21,9 @@ campus-backend = "campus_backend.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"campus_backend.classification" = ["data/competitions.json"]
 "campus_backend.catalog" = ["data/*.json"]
+"campus_backend.questionnaire" = ["data/catalog.json"]
 "campus_backend.sources" = ["data/runtime_registry.json"]
 "campus_backend.documents" = ["vision.swift"]
 

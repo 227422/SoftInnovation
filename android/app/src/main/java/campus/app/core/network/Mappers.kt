@@ -275,7 +275,7 @@ object Mappers {
     /** 列表项 / 详情共用的通知字段。 */
     fun noticeItem(o: JsonObject): NoticeItem? {
         val id = o.str("notice_id") ?: o.str("id") ?: return null
-        val category = Category.from(o.str("category"))
+        val category = appCategory(o)
         return NoticeItem(
             noticeId = id,
             title = o.str("title").orEmpty().ifBlank { "（无标题）" },
@@ -408,13 +408,9 @@ object Mappers {
     // 后端返回的是「分类 + 重要度 + 截止时间 + 附件」这套字段，没有 date_labels。
     // 这里只挑界面要用到的部分，其余不假装有值。
 
-    /** 后端八个分类归到界面的三档；奖助与科研保持原义，其余都算日常。 */
-    fun appCategory(o: JsonObject): Category = when (o.str("category")) {
-        "financial_aid" -> Category.FINANCIAL_AID
-        "research_innovation" -> Category.RESEARCH_INNOVATION
-        null -> Category.UNKNOWN
-        else -> Category.DAILY
-    }
+    /** 旧的合并分组可能横跨多个新类别，只有明确的学生主类才用于筛选。 */
+    fun appCategory(o: JsonObject): Category =
+        Category.from(if ("student_category" in o) o.str("student_category") else o.str("category"))
 
     /** 2026-03-04 → 03/04；无法识别就原样返回。 */
     private fun shortDate(raw: String): String =

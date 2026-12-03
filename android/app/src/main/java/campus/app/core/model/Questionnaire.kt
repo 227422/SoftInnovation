@@ -14,6 +14,10 @@ data class QuestionnaireAnswers(
 ) {
     fun selected(questionId: String): List<String> = answers[questionId].orEmpty()
 
+    /** “暂不需要”是关闭订阅的选项。 */
+    val subscribedCategoryCount: Int
+        get() = selected("q2").count { it != "q2_7" }
+
     /** 一个问题都没答、也没写签名：用来判断"首次进入时的全跳过"。 */
     fun isBlank(): Boolean = answers.values.all { it.isEmpty() } && signature.isNullOrBlank()
 }

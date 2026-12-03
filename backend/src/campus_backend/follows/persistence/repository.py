@@ -18,10 +18,6 @@ def _view(row):
             'followed_at': _iso(row.followed_at), 'version': row.version}
 
 
-def empty_view(notice_id, version=0):
-    return {'notice_id': notice_id, 'starred': False, 'followed_at': None, 'version': version}
-
-
 class SQLAlchemyFollowStore:
     def __init__(self, db: Session):
         self.db = db

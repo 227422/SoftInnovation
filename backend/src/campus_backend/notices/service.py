@@ -49,8 +49,7 @@ def _time(value,default):
         return default
 
 
-# ---------------------------------------------------------------- 分类归到三个模块
-# 后端只做两件事：抓取、归到三档。其余判断一律不参与排序与过滤。
+# 旧版客户端的 category 字段仍使用以下三档。学生主类另由模块三交付。
 MODULE_OF = {
     'research_innovation': 'research_innovation',
     'financial_aid': 'financial_aid',
@@ -70,7 +69,7 @@ def sort_key(result):
     return (-published, result['notice_id'])
 
 
-def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None):
+def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None,category=None):
     match,school_id,profile_version=profile_input(profile)
     results=[]
     last_updated=None
@@ -78,6 +77,8 @@ def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None):
         if only_ids is not None and row['notice_id'] not in only_ids:
             continue
         result,_=_personal(row,match,now)
+        if result['admission']['status'] != 'eligible' or (category and result['student_category'] != category):
+            continue
         results.append(result)
         if row['last_success_at'] and (last_updated is None or row['last_success_at']>last_updated):
             last_updated=row['last_success_at']
@@ -89,12 +90,20 @@ def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None):
             'coverage_url':'/v1/sources','collection_status_url':'/v1/collection/status'}
 
 
-def get_notice(store,sources,profile,notice_id,*,now):
-    match,school_id,version=profile_input(profile)
+def readable_notice(store, profile, notice_id, *, now):
+    match,school_id,_=profile_input(profile)
     row=store.get(notice_id)
     if row is None or row['school_id']!=school_id:
         raise AppError(404,'notice_not_found','未找到该通知')
     result,document=_personal(row,match,now)
+    if result['admission']['status'] != 'eligible':
+        raise AppError(404,'notice_not_found','未找到该通知')
+    return row, result, document
+
+
+def get_notice(store,sources,profile,notice_id,*,now):
+    row, result, document = readable_notice(store, profile, notice_id, now=now)
+    version = profile.version if profile else 0
     payload=document['payload']
     result.update({'content':payload.get('content',''), 'segments':payload.get('segments',[]),
                    'assets':[{k:v for k,v in asset.items() if k in ('asset_id','filename','media_type','url','status','error','role')}
@@ -118,6 +127,7 @@ def public_item(result):
         'source_url': result.get('source_url'),
         'published_at': result.get('published_at'),
         'category': module_of(raw_category),
+        'student_category': result['student_category'],
         'raw_category': raw_category,
         'deadline': (result.get('deadline') or {}).get('value'),
         'body_status': result.get('body_status'),

@@ -10,24 +10,18 @@ package campus.app.core.model
  * - 日期/收益/面向群体/文件状态标签由后端生成，前端只显示，不从中文文本反推日期或优先级。
  */
 
-/** 首版三类。[wire] 是列表查询参数取值。unknown 是"待确认"容器，不单独成 Tab。 */
+/** 学生通知主类。UNKNOWN 用于未获判定的历史数据。 */
 enum class Category(val label: String, val wire: String) {
-    RESEARCH_INNOVATION("科研、竞赛与创新", "research_innovation"),
-    FINANCIAL_AID("奖助与学生权益", "financial_aid"),
+    COMPETITION("竞赛", "competition"),
+    FURTHER_STUDY("升学留学", "further_study"),
+    EMPLOYMENT("实习就业", "employment"),
     DAILY("日常通知", "daily"),
-    UNKNOWN("待确认", "unknown"),
-    ;
+    UNKNOWN("待确认", "unknown");
 
     companion object {
-        /** 首页三个 Tab，不含 UNKNOWN。 */
-        val tabs: List<Category> = listOf(RESEARCH_INNOVATION, FINANCIAL_AID, DAILY)
+        val tabs = listOf(COMPETITION, FURTHER_STUDY, EMPLOYMENT, DAILY)
 
-        fun from(raw: String?): Category = when (raw?.trim()?.lowercase()) {
-            "research_innovation" -> RESEARCH_INNOVATION
-            "financial_aid" -> FINANCIAL_AID
-            "daily" -> DAILY
-            else -> UNKNOWN
-        }
+        fun from(raw: String?): Category = entries.firstOrNull { it.wire == raw } ?: UNKNOWN
     }
 }
 

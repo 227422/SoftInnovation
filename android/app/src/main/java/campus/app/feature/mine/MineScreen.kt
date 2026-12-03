@@ -65,7 +65,7 @@ fun MineScreen(
             is ApiResult.Success -> {
                 val answers = result.value.answers
                 val answered = answers.count { it.value.isNotEmpty() }
-                val categories = answers["q2"].orEmpty().size
+                val categories = result.value.subscribedCategoryCount
                 portraitLine = if (answered == 0) {
                     null
                 } else {

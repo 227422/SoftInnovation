@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "本科生个人画像、通知订阅与社区标签",
-  "source_note": "题干、选项、互斥项和标签倾向取自已定稿的个人画像。Q2 的「升学通知」对应主分类「升学留学」。竞赛方向使用后续确认的三类竞赛表；本文件的英文标识和答案传递格式用于模块交接。",
+  "source_note": "题干、选项、互斥项和标签倾向取自已定稿的个人画像。Q2 使用四类通知订阅，科研、奖助和其他校园事项归入日常通知。竞赛方向使用后续确认的三类竞赛表；本文件的英文标识和答案传递格式用于模块交接。",
   "intro": {
     "instructions": "告诉我们你的现状与兴趣，\n帮我们为你挑出合适的通知和话题。",
     "required_identity": ["school_id","college_id","major_id","grade"],
@@ -12,11 +12,9 @@
   "catalogs": {
     "notice_categories": {
       "competition": "竞赛",
-      "research": "科研",
       "further_study": "升学留学",
       "employment": "实习就业",
-      "aid": "奖助",
-      "daily": "日常"
+      "daily": "日常通知"
     },
     "competition_preferences": {
       "benefit": "投入产出",
@@ -62,7 +60,7 @@
       "q7": ["course","club","volunteer","social_practice","aid","campus_life"]
     },
     "answer_preference": "Q1 前两项只增加对解惑帖的偏好。没有任何选项会把用户认定为愿意回答求助；无标签偏好者仍可浏览一般社区内容。",
-    "notice_subscription": "只有 Q2 改变订阅。Q2 第七项为明确关闭全部个性化订阅。App 内的订阅不自动开启系统消息。",
+    "notice_subscription": "只有 Q2 改变订阅。单选「暂不需要」可关闭全部个性化订阅。App 内的订阅不自动开启系统消息。",
     "competition_preferences": "Q4 只在 Q2 已订阅竞赛时参与通知匹配。Q4 未作答或仅选第 4 项，两种答案保存为不同值，均不限制竞赛方向。第 1、2 项按竞赛表逐项匹配，第 3 项覆盖表内全部方向，多选取并集。所有结果仍须满足学生资格、时效和名单认定条件。",
     "signature": "签名只在个人主页展示，不改变任何订阅或推荐。"
   },
@@ -87,11 +85,9 @@
       "exclusive": ["q2_7"],
       "options": [
         {"id": "q2_1","label": "竞赛","text": "比赛报名、赛事安排等","effects": {"notice_categories": ["competition"]}},
-        {"id": "q2_2","label": "科研","text": "科研项目、实验室招募等","effects": {"notice_categories": ["research"]}},
-        {"id": "q2_3","label": "升学","text": "保研、考研、留学及相关交流机会","effects": {"notice_categories": ["further_study"]}},
+        {"id": "q2_3","label": "升学留学","text": "保研、考研、留学及相关交流机会","effects": {"notice_categories": ["further_study"]}},
         {"id": "q2_4","label": "实习就业","text": "实习、招聘、就业活动等","effects": {"notice_categories": ["employment"]}},
-        {"id": "q2_5","label": "奖助","text": "奖助申请、评优评奖、公示等","effects": {"notice_categories": ["aid"]}},
-        {"id": "q2_6","label": "日常","text": "教务、校园活动和生活服务等","effects": {"notice_categories": ["daily"]}},
+        {"id": "q2_6","label": "日常通知","text": "科研项目、实验室招募、奖助评优，以及教务、校园活动等其他通知","effects": {"notice_categories": ["daily"]}},
         {"id": "q2_7","label": "暂不需要","text": "暂不接收个性化通知推荐","effects": {}}
       ]
     },

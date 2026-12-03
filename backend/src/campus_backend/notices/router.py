@@ -1,7 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
+from campus_backend.classification.student_categories import StudentCategory
 from campus_backend.auth.dependencies import Principal, require_user
-from campus_backend.follows.persistence.repository import SQLAlchemyFollowStore, empty_view
+from campus_backend.follows.ports import FollowStore, empty_view
 from campus_backend.profile.ports import ProfileStore
 from campus_backend.providers import get_follow_store, get_notice_store, get_source_store, get_profile_store
 from campus_backend.sources.ports import SourceStore
@@ -23,16 +24,17 @@ def _attach_follow(payload, follows, user_id):
 @router.get('')
 def feed(request:Request,principal:Annotated[Principal,Depends(require_user)],
          notices:Annotated[NoticeStore,Depends(get_notice_store)],profiles:Annotated[ProfileStore,Depends(get_profile_store)],
-         follows:Annotated[SQLAlchemyFollowStore,Depends(get_follow_store)],
+         follows:Annotated[FollowStore,Depends(get_follow_store)],
+         category:StudentCategory | None=None,
          offset:Annotated[int,Query(ge=0)]=0,limit:Annotated[int,Query(ge=1,le=100)]=50):
-    page=list_notices(notices,profiles.get_profile(principal.user_id),now=request.app.state.clock(),offset=offset,limit=limit)
+    page=list_notices(notices,profiles.get_profile(principal.user_id),now=request.app.state.clock(),offset=offset,limit=limit,category=category)
     return public_page(_attach_follow(page,follows,principal.user_id))
 
 
 @router.get('/{notice_id}')
 def detail(notice_id:str,request:Request,principal:Annotated[Principal,Depends(require_user)],
            notices:Annotated[NoticeStore,Depends(get_notice_store)],sources:Annotated[SourceStore,Depends(get_source_store)],
-           follows:Annotated[SQLAlchemyFollowStore,Depends(get_follow_store)],
+           follows:Annotated[FollowStore,Depends(get_follow_store)],
            profiles:Annotated[ProfileStore,Depends(get_profile_store)]):
     payload=get_notice(notices,sources,profiles.get_profile(principal.user_id),notice_id,now=request.app.state.clock())
     return public_detail(_attach_follow(payload,follows,principal.user_id))

@@ -48,6 +48,17 @@ class ProjectDocsTests(unittest.TestCase):
         self.assertEqual(set(documented), actual)
         self.assertEqual(len(actual), 24)
 
+    def test_schedule_scope_is_consistent_across_documents(self):
+        overview = DOCUMENT.read_text()
+        brief = (ROOT / '项目板块划分简要.md').read_text()
+        guide = (ROOT / '工程各模块交付要求.md').read_text()
+        for text in (overview, brief):
+            self.assertIn('通知、社区、我的、个性化日程表', text)
+        for text in (overview, brief, guide):
+            self.assertIn('个性化日程表（预留）', text)
+            self.assertIn('与个人画像有关，目前与通知、社区没有依赖', text)
+        self.assertNotIn('## 8 ', guide)
+
     def test_current_document_local_links_resolve(self):
         for path in (DOCUMENT, ROOT / '项目板块划分简要.md'):
             for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
@@ -71,10 +82,10 @@ class ProjectDocsTests(unittest.TestCase):
         text = DOCUMENT.read_text()
         for requirement in (
             '中南大学计算机学院本科生', '由创作者自行输入', '写一个个性签名吧！',
-            '竞赛、科研、升学留学、实习就业、奖助、日常',
+            '竞赛、升学留学、实习就业、日常通知',
             '主表的逐项人工决定优先', 'C01', 'C11',
-            '当前列表没有执行这一排除标记', '后端没有读取 Q2/Q4',
-            '社区占位入口', '前 100 条', '不延长固定到期时间',
+            '当时的列表没有执行这一排除标记', '后端没有读取 Q2/Q4',
+            '社区占位入口', '服务端按四类筛选后再分页', '不延长固定到期时间',
             '资料和偏好写请求必须', '关注后端未像资料接口一样',
             '“纳入｜限技术赛道”须有当前赛道证据',
         ):

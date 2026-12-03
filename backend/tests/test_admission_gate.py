@@ -132,3 +132,30 @@ def test_summary_counts_states_and_gaps():
     report = summarize(rows)
     assert report['status'] == {'eligible': 1, 'review': 1, 'excluded': 1}
     assert report['gaps'] == {'no_body': 1}
+
+
+@pytest.mark.parametrize('title,subject,category', [
+    ('关于举办中南大学大学生软件创新大赛的通知', '学生可组队参赛。', 'competition'),
+    ('正大杯报名', '学生请按组委会要求报名。', 'competition'),
+    ('辩论赛报名', '面向在校本科生选拔辩手。', 'competition'),
+    ('推荐免试攻读硕士研究生申请安排', '申请材料含竞赛获奖证明。', 'further_study'),
+    ('学生交换项目遴选', '现接受学生申请交流名额。', 'further_study'),
+    ('毕业生校园招聘双选会', '请有意应聘的毕业生到场。', 'employment'),
+    ('通知公告', '本次校园招聘面向应届毕业生，请投递简历。', 'employment'),
+    ('实验室科研项目招募', '参加项目有助于升学或就业。', 'daily'),
+    ('奖学金评定公示', '竞赛获奖证书作为申请材料。', 'daily'),
+    ('调课通知', '请学生按新课表上课。', 'daily'),
+    ('数学建模竞赛志愿者招募', '请愿意提供赛务服务的学生报名。', 'daily'),
+])
+def test_admitted_document_publishes_one_student_category(title, subject, category):
+    content = subject + '请相关同学查阅本通知并核对个人信息，如对时间或要求有疑问，请在本周五下午五点前联系学院办公室。学院将通过官方网站公布后续安排。'
+    verdict = analyze_document(document(title, content), now=NOW)['payload']['verdict']
+    assert verdict['admission'] == 'eligible'
+    assert verdict['category'] == category
+    assert verdict['components']['category']
+    if title.startswith('关于举办中南'):
+        assert verdict['contest_id'] == 'A08'
+        assert verdict['competition_matches'] == ['benefit', 'professional', 'broad']
+    if title == '辩论赛报名':
+        assert verdict['contest_policy'] == 'unverified'
+        assert verdict['competition_matches'] == []

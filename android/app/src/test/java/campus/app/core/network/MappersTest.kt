@@ -31,6 +31,17 @@ import org.junit.Test
 class MappersTest {
 
     @Test
+    fun `学生主类优先于旧阅读分组并保留未知`() {
+        for (wire in listOf("competition", "further_study", "employment", "daily")) {
+            val row = JsonKit.parseObject("""{"notice_id":"one","category":"research_innovation","student_category":"$wire"}""")!!
+            assertEquals(wire, Mappers.appItem(row)!!.category.wire)
+            assertEquals(wire, Mappers.appDetail(row)!!.item.category.wire)
+        }
+        val unknown = JsonKit.parseObject("""{"notice_id":"unknown","category":"daily","student_category":null}""")!!
+        assertEquals(Category.UNKNOWN, Mappers.appItem(unknown)!!.category)
+    }
+
+    @Test
     fun `首页列表按契约解析并保留未知与待确认`() {
         val page = Mappers.noticePage(TestResources.json("feed-page.json"))
         assertEquals("undergrad-app/2", page.contractVersion)
@@ -162,7 +173,7 @@ class MappersTest {
                 """.trimIndent(),
             )!!,
         )
-        assertEquals(Category.UNKNOWN, page.items[0].category)
+        assertEquals(Category.COMPETITION, page.items[0].category)
         assertEquals(BodyStatus.UNKNOWN, page.items[0].bodyStatus)
         assertEquals(Category.UNKNOWN, page.items[1].category)
         assertTrue("契约 unknown 自动成为待确认", page.items[1].categoryPending)

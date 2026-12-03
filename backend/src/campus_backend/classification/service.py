@@ -9,6 +9,7 @@ from .audience_scope import evaluate_audience
 from .competitions import recognize
 from .lifecycle import BEIJING, as_moment, evaluate_visibility, extract_temporal_facts
 from .opening import evaluate_opening
+from .student_categories import CATEGORIES, CATEGORY_VERSION, student_category
 from .student_scope import apply_student_scope
 from .verdict import build_verdict
 
@@ -114,7 +115,14 @@ def personalize(document: dict, profile: dict | None, *, now=None, analysis=None
     # current official facts or inject private fields.
     result.update(evaluate_visibility(notice, result, now=moment))
     result['admission'] = assess_admission(document['payload'], scope=result.get('student_scope'))
-    if result['admission']['status'] != 'eligible':
+    admission = result['admission']['status']
+    verdict = (analysis['payload'].get('verdict') or {}) if analysis else {}
+    if (verdict.get('components', {}).get('category') == CATEGORY_VERSION
+            and verdict.get('admission') == admission == 'eligible' and verdict.get('category') in CATEGORIES):
+        result['student_category'] = verdict['category']
+    else:
+        result['student_category'] = student_category(document['payload'], admission)
+    if admission != 'eligible':
         # 待核与排除都不产生主动推送；是否在列表中出现仍由模块五按展示规则决定。
         result['routing'] = dict(result.get('routing') or {}, notify_eligible=False)
     return result

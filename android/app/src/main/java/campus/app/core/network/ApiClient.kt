@@ -183,12 +183,7 @@ class ApiClient(
         return call("PATCH", "/v2/me/questionnaire", body = body, csrf = true, idempotencyKey = idempotencyKey)
     }
 
-    // ---------------------------------------------------------------- v2 通知与关注（planned）
-
-    /**
-     * 首页列表。offset>0 必须带第一页 list_revision 作为 expected_revision。
-     * 该接口当前为 planned，服务端会返回 404 request_rejected。
-     */
+    /** 按学生通知主类筛选，offset 和 limit 针对筛选后的结果。 */
     suspend fun notices(
         categoryWire: String?,
         offset: Int = 0,

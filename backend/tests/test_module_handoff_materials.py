@@ -43,6 +43,25 @@ def test_questionnaire_option_ids_and_effects_resolve_in_shared_catalogs():
     assert CATALOG['intro']['preamble'] == '由创作者自行输入'
 
 
+def test_notice_subscription_choices_and_community_tags_have_separate_vocabularies():
+    labels = {'competition': '竞赛', 'further_study': '升学留学', 'employment': '实习就业', 'daily': '日常通知'}
+    assert CATALOG['catalogs']['notice_categories'] == labels
+    q2 = QUESTIONS['q2']
+    assert q2['mode'] == 'multiple'
+    assert q2['exclusive'] == ['q2_7']
+    assert [(opt['id'], opt['label'], opt['effects']) for opt in q2['options']] == [
+        ('q2_1', '竞赛', {'notice_categories': ['competition']}),
+        ('q2_3', '升学留学', {'notice_categories': ['further_study']}),
+        ('q2_4', '实习就业', {'notice_categories': ['employment']}),
+        ('q2_6', '日常通知', {'notice_categories': ['daily']}),
+        ('q2_7', '暂不需要', {}),
+    ]
+    assert set(CATALOG['catalogs']['topic_tags']) == {
+        'competition', 'research', 'postgrad_recommendation', 'postgrad_exam', 'study_abroad', 'employment',
+        'course', 'club', 'volunteer', 'social_practice', 'aid', 'campus_life',
+    }
+
+
 def test_profile_examples_use_real_identity_and_matching_questionnaire_selections():
     request, projection = example('A'), example('B')
     assert request['questionnaire_version'] == CATALOG['version']

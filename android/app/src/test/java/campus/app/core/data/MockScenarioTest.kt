@@ -46,20 +46,12 @@ class MockScenarioTest {
     }
 
     @Test
-    fun `三个 Tab 都有样例且数量符合场景定义`() {
+    fun `四个类别可浏览且竞赛与科研样例分开`() {
         val feed = root.obj("feed")!!
-        Category.tabs.forEach { category ->
-            val page = Mappers.noticePage(feed.obj(category.wire)!!)
-            assertTrue("${category.wire} 应有样例", page.items.isNotEmpty())
-            assertEquals(
-                when (category) {
-                    Category.RESEARCH_INNOVATION -> 5
-                    Category.FINANCIAL_AID -> 1
-                    else -> 2
-                },
-                page.items.size,
-            )
-        }
+        val notices = feed.keys.flatMap { Mappers.noticePage(feed.obj(it)!!).items }
+        assertEquals(listOf("competition", "further_study", "employment", "daily"), Category.tabs.map { it.wire })
+        assertEquals(listOf("sample-001", "sample-003"), notices.filter { it.category == Category.COMPETITION }.map { it.noticeId })
+        assertEquals(6, notices.count { it.category == Category.DAILY })
     }
 
     @Test
@@ -82,8 +74,8 @@ class MockScenarioTest {
     @Test
     fun `首版关键边界样例齐全`() {
         val feed = root.obj("feed")!!
-        val all = Category.tabs.flatMap { category ->
-            Mappers.noticePage(feed.obj(category.wire)!!).items
+        val all = feed.keys.flatMap { group ->
+            Mappers.noticePage(feed.obj(group)!!).items
         }
         assertTrue("需要一条仅标题", all.any { it.bodyStatus == BodyStatus.TITLE_ONLY })
         assertTrue("需要一条内容有更新", all.any { it.hasUpdate })

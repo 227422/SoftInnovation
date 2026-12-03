@@ -1,4 +1,6 @@
 """Questionnaire contract: partial saves, validation, replay and projections."""
+from itertools import combinations
+
 import pytest
 
 from campus_backend.questionnaire.catalog import load_questionnaire_catalog
@@ -47,11 +49,11 @@ def test_first_save_keeps_answers_and_signature(client):
 
 def test_omitted_questions_keep_their_answers_and_empty_list_clears(client):
     auth = account(client)
-    save(client, auth, body(answers={"q2": ["q2_1", "q2_5"]}), key="questionnaire-first-01")
+    save(client, auth, body(answers={"q2": ["q2_1", "q2_6"]}), key="questionnaire-first-01")
     only_signature = save(client, auth, {"questionnaire_version": 1, "expected_version": 1,
                                          "signature": "改个签名"}, key="questionnaire-second-01")
     assert only_signature.status_code == 200, only_signature.text
-    assert only_signature.json()["answers"]["q2"] == ["q2_1", "q2_5"]
+    assert only_signature.json()["answers"]["q2"] == ["q2_1", "q2_6"]
     cleared = save(client, auth, {"questionnaire_version": 1, "expected_version": 2,
                                   "answers": {"q2": []}}, key="questionnaire-third-01")
     assert cleared.status_code == 200, cleared.text
@@ -70,6 +72,8 @@ def test_signature_can_be_cleared_with_null(client):
 @pytest.mark.parametrize("answers", [
     {"q9": ["q9_1"]},
     {"q2": ["q2_99"]},
+    {"q2": ["q2_2"]},
+    {"q2": ["q2_5"]},
     {"q2": ["q2_1", "q2_1"]},
     {"q1": ["q1_1", "q1_3"]},
     {"q2": ["q2_1", "q2_7"]},
@@ -94,7 +98,7 @@ def test_version_conflict_and_idempotent_replay(client):
     auth = account(client)
     first = body(answers={"q2": ["q2_1"]})
     assert save(client, auth, first, key="questionnaire-key-aa").status_code == 200
-    conflict = save(client, auth, body(answers={"q2": ["q2_2"]}), key="questionnaire-key-bb")
+    conflict = save(client, auth, body(answers={"q2": ["q2_6"]}), key="questionnaire-key-bb")
     assert conflict.status_code == 409
     assert conflict.json()["error"]["code"] == "version_conflict"
 
@@ -133,6 +137,36 @@ def test_later_answers_replace_the_first_guess_per_group():
     assert kept == ["course", "employment"]
 
 
+def test_all_q2_subscriptions_leave_the_same_community_preferences(client):
+    auth = account(client)
+    identity = {"user_id": client.get("/v1/auth/session").json()["user"]["id"]}
+    catalog = load_questionnaire_catalog()
+    other_answers = {"q1": ["q1_1"], "q3": ["q3_3"], "q4": ["q4_2"],
+                     "q5": ["q5_1"], "q6": ["q6_2", "q6_3"], "q7": ["q7_5"]}
+    first = save(client, auth, body(answers=other_answers))
+    assert first.status_code == 200, first.text
+    saved = first.json()
+    community = project(catalog, saved["answers"], identity)["for_community"]
+    assert community["preferred_post_types"] == ["answer"]
+    assert set(community["topic_tags"]) == {"competition", "research", "postgrad_exam", "study_abroad", "aid"}
+
+    categories = {"q2_1": "competition", "q2_3": "further_study",
+                  "q2_4": "employment", "q2_6": "daily"}
+    selections = [selection for size in range(len(categories) + 1)
+                  for selection in combinations(categories, size)]
+    for index, selection in enumerate([*selections, ("q2_7",)]):
+        result = save(client, auth, body(answers={"q2": list(selection)}, expected_version=saved["version"]),
+                      key=f"questionnaire-combination-{index}")
+        assert result.status_code == 200, result.text
+        saved = result.json()
+        assert saved["answers"]["q2"] == list(selection)
+        output = project(catalog, saved["answers"], identity)
+        assert output["for_community"] == community
+        assert output["for_notices"]["notice_categories"] == [categories[key] for key in selection
+                                                              if key in categories]
+        assert output["for_notices"]["competition_preferences"] == ["professional"]
+
+
 def test_subscribing_nothing_leaves_categories_empty():
     catalog = load_questionnaire_catalog()
     projection = project(catalog, {**EMPTY_ANSWERS, "q2": ["q2_7"], "q4": ["q4_2"]}, {})
@@ -161,8 +195,10 @@ def test_catalog_is_the_single_source_and_matches_the_shared_material():
     from pathlib import Path
     from campus_backend.questionnaire.catalog import DATA
 
-    material = Path(__file__).resolve().parents[2] / 'docs/materials/问卷与社区标签.json'
-    assert json.loads(DATA.read_text(encoding='utf-8')) == json.loads(material.read_text(encoding='utf-8'))
+    root = Path(__file__).resolve().parents[2]
+    catalog = json.loads(DATA.read_text(encoding='utf-8'))
+    for file in ['docs/materials/问卷与社区标签.json', 'android/app/src/demo/assets/questionnaire/catalog.json']:
+        assert json.loads((root / file).read_text(encoding='utf-8')) == catalog
 
 
 def test_catalog_requires_a_session_and_returns_questions(client):
