@@ -131,3 +131,64 @@ def test_delivery_links_and_github_table_columns():
             parsed = urlsplit(target)
             if not parsed.scheme and parsed.path:
                 assert (doc.parent / unquote(parsed.path)).exists(), (doc, target)
+
+
+def test_questionnaire_target_rules_and_signature_metadata():
+    options = {o['id']: o for q in QUESTIONS.values() for o in q.get('options', [])}
+    assert options['q3_1']['effects'] == {'topic_tags': [
+        'postgrad_recommendation', 'postgrad_exam', 'study_abroad']}
+    assert options['q3_5']['effects'] == {}
+    assert options['q5_3']['effects'] == options['q6_5']['effects'] == {}
+    assert 'q6_5' in CATALOG['rules']['topic_override']
+    assert 'q5_3' in CATALOG['rules']['topic_override']
+    signature = QUESTIONS['q8']
+    assert signature['max_length'] == 60
+    assert signature['length_unit'] == 'unicode_code_point'
+    assert signature['trim_whitespace'] is True
+    assert signature['whitespace_rule'] == 'Unicode_White_Space'
+    assert signature['blank_as_null'] is True
+    assert CATALOG['intro']['required_identity'] == ['school_id', 'college_id', 'major_id', 'grade']
+    assert '422 profile_incomplete' in CATALOG['intro']['profile_gate']
+
+
+def test_identity_handoff_separates_grade_and_admission_year():
+    identity = example('B')['for_notices']
+    assert 1 <= identity['grade'] <= 8
+    assert 'admission_year' in identity
+    assert identity['admission_year'] is None or 1900 <= identity['admission_year'] <= 2100
+    for audience in example('D')['audience']:
+        assert set(audience) == {'school_id', 'college_ids', 'major_ids', 'grades', 'admission_years'}
+        assert all(1 <= grade <= 8 for grade in audience['grades'])
+        assert all(1900 <= year <= 2100 for year in audience['admission_years'])
+    guide = GUIDE.read_text()
+    assert 'admission_year:int|null' in guide
+    assert 'admission_year ↔ admission_years' in guide
+    assert 'App 订阅与浏览放行；系统强提醒暂缓不推' in guide
+
+
+def test_card_preserves_college_badge_and_q4_hint_without_read_lock():
+    ref, card = example('E')['items'][0], example('F')['items'][0]
+    assert ref['contest_badge'] == card['contest_badge']
+    badge = card['contest_badge']
+    assert set(badge) == {'college_id', 'contest_id', 'status', 'label'}
+    assert badge['college_id'] == example('B')['for_notices']['college_id']
+    assert badge['contest_id'] == example('D')['contest_id']
+    assert badge['label'] == {'confirmed': '本院已核实', 'unverified': '在册待核'}[badge['status']]
+    assert ref['q4_match'] is card['q4_match'] is True
+    assert card['read'] is False
+    assert 'read_version' not in card
+    assert card['follow_version'] == 0
+    read_row = next(line for line in GUIDE.read_text().splitlines() if line.startswith('| 标记已读或未读'))
+    assert '提交 `{read:bool}` → `{notice_id:string,read:bool}`' in read_row
+
+
+def test_community_fixture_includes_public_nickname_and_comment_count():
+    post = example('G')
+    assert post['nickname'] == '校园同学'
+    assert 'email' not in post
+    assert post['comment_count'] == 0
+    assert post['status'] == 'visible'
+    guide = GUIDE.read_text()
+    assert 'cursor,limit,topic_tag,post_type' in guide
+    assert 'author_id:string,nickname:string,signature:string|null' in guide
+    assert 'post_id:string,author_id:string,nickname:string,body:string' in guide

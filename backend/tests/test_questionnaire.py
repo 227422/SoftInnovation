@@ -208,3 +208,13 @@ def test_catalog_requires_a_session_and_returns_questions(client):
     assert payload['version'] == 1
     assert [item['id'] for item in payload['questions']] == [f'q{index}' for index in range(1, 9)]
     assert payload['intro']['preamble'] == '由创作者自行输入'
+
+
+def test_postgraduate_defaults_from_synced_catalog_and_specific_direction_override():
+    # Only the catalog change ships here; q6_5 behavior is a separately pending implementation.
+    catalog = load_questionnaire_catalog()
+    answers = {**EMPTY_ANSWERS, 'q3': ['q3_1', 'q3_5']}
+    assert project(catalog, answers, {})['for_community']['topic_tags'] == [
+        'postgrad_recommendation', 'postgrad_exam', 'study_abroad']
+    assert project(catalog, {**answers, 'q6': ['q6_2']}, {})['for_community']['topic_tags'] == ['postgrad_exam']
+    assert project(catalog, {**EMPTY_ANSWERS, 'q3': ['q3_2'], 'q5': ['q5_3']}, {})['for_community']['topic_tags'] == []

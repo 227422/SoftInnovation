@@ -5,7 +5,8 @@
   "intro": {
     "instructions": "告诉我们你的现状与兴趣，\n帮我们为你挑出合适的通知和话题。",
     "required_identity": ["school_id","college_id","major_id","grade"],
-    "identity_hint": "首版面向中南大学计算机学院。",
+    "identity_hint": "首版面向中南大学计算机学院。grade 为在读年级 1–8，admission_year 为可空入学年份，两者不自动互算。",
+    "profile_gate": "学校、学院、专业、年级未填完时，保存新版问卷及访问个人通知订阅流返回 422 profile_incomplete，安卓引导完善资料。",
     "preamble_title": "写在前面",
     "preamble": "由创作者自行输入"
   },
@@ -48,12 +49,12 @@
   "input": {
     "answers": "q1 至 q7 用问题 ID 作为键，值为选项 ID 数组；单选也用数组。q8 单列为 signature。",
     "initial_skip": "首次省略的题没有答案。首次跳过 Q2 不建立订阅。",
-    "edit_skip": "编辑时省略字段表示保留已保存的值；提交空数组清除该题，恢复为未作答。signature 提交 null 清除签名。",
+    "edit_skip": "编辑时省略字段表示保留已保存的值；提交空数组清除该题，恢复为未作答。signature 提交 null 或去首尾空白后为空时清除签名。",
     "invalid": "提交未知题目、错误选项、重复值、超出单选限制或互斥项与其他项并存时，拒绝整次写入。"
   },
   "rules": {
     "effects": "每项 effects 只列本项会增加的值。空对象表示不增加倾向。多题或多选得到的同名值只保留一次。",
-    "topic_override": "在当前已保存的全部答案上计算。Q3 提供初步倾向；若 Q5、Q6 或 Q7 有有效作答，以它在对应组中选出的标签替换该组的初步倾向。没有作答的题不覆盖。",
+    "topic_override": "在当前已保存的全部答案上计算。Q3 提供初步倾向；Q5、Q7 有有效作答时替换对应组，Q5 选 q5_3 明确清空 research。Q6 仅选具体方向 q6_1–q6_4 时替换升学就业组；仅选 q6_5 没想好时保留 Q3 初步倾向。没有作答的题不覆盖。Q3 的 q3_5 兴趣保持无映射。",
     "topic_override_groups": {
       "q5": ["research"],
       "q6": ["postgrad_recommendation","postgrad_exam","study_abroad","employment"],
@@ -61,8 +62,8 @@
     },
     "answer_preference": "Q1 前两项只增加对解惑帖的偏好。没有任何选项会把用户认定为愿意回答求助；无标签偏好者仍可浏览一般社区内容。",
     "notice_subscription": "只有 Q2 改变订阅。单选「暂不需要」可关闭全部个性化订阅。App 内的订阅不自动开启系统消息。",
-    "competition_preferences": "Q4 只在 Q2 已订阅竞赛时参与通知匹配。Q4 未作答或仅选第 4 项，两种答案保存为不同值，均不限制竞赛方向。第 1、2 项按竞赛表逐项匹配，第 3 项覆盖表内全部方向，多选取并集。所有结果仍须满足学生资格、时效和名单认定条件。",
-    "signature": "签名只在个人主页展示，不改变任何订阅或推荐。"
+    "competition_preferences": "Q4 不自动隐藏竞赛或限制 App 列表准入，只用于本院方向高亮和用户主动筛选；Q2 决定是否订阅竞赛。Q4 未作答或仅选第 4 项均不限方向，q4_match=false。前三项按本院竞赛表和赛道证据匹配，多选取并集。表外赛事仍可进入列表；认定角标区分本院已核实与在册待核。基础列表不跨页硬置顶，筛选后仍按稳定时间游标排序；系统强提醒另按严格资格、认定和时效校验。",
+    "signature": "签名只在个人主页展示，不改变任何订阅或推荐。去首尾 Unicode White_Space 空白后最多 60 个 Unicode 码点，不按字节或 UTF-16 单元计数；纯空白自动转 null 清空，超限返回 422。"
   },
   "questions": [
     {
@@ -83,6 +84,7 @@
       "mode": "multiple",
       "required": false,
       "exclusive": ["q2_7"],
+      "id_note": "历史跳号保留 q2_1、q2_3、q2_4、q2_6、q2_7；q2_2、q2_5 已停用，不重编号、不复用。",
       "options": [
         {"id": "q2_1","label": "竞赛","text": "比赛报名、赛事安排等","effects": {"notice_categories": ["competition"]}},
         {"id": "q2_3","label": "升学留学","text": "保研、考研、留学及相关交流机会","effects": {"notice_categories": ["further_study"]}},
@@ -98,7 +100,7 @@
       "required": false,
       "exclusive": ["q3_6"],
       "options": [
-        {"id": "q3_1","label": "读研","text": "争取合适的升学机会","effects": {}},
+        {"id": "q3_1","label": "读研","text": "争取合适的升学机会","effects": {"topic_tags": ["postgrad_recommendation","postgrad_exam","study_abroad"]}},
         {"id": "q3_2","label": "科研","text": "接触科研，在感兴趣的领域深入探索","effects": {"topic_tags": ["research"]}},
         {"id": "q3_3","label": "就业","text": "学好专业知识，积累就业所需的能力和经历","effects": {"topic_tags": ["course","employment"]}},
         {"id": "q3_4","label": "社团","text": "结识朋友，参与社团和集体活动","effects": {"topic_tags": ["club"]}},
@@ -164,6 +166,11 @@
       "mode": "text",
       "required": false,
       "field": "signature",
+      "max_length": 60,
+      "length_unit": "unicode_code_point",
+      "trim_whitespace": true,
+      "whitespace_rule": "Unicode_White_Space",
+      "blank_as_null": true,
       "hint": "可以写你的爱好、最近想尝试的事，或者一句喜欢的话。",
       "example": "正在学编程，想找人一起做个小项目。"
     }
