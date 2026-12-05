@@ -1,0 +1,4 @@
+# 语料、模型清单与评测数据按字节校验，禁止换行符转换
+*.json -text
+*.jsonl -text
+*.onnx -text

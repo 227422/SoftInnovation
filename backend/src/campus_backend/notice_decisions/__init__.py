@@ -27,7 +27,11 @@ def participation_window(payload, now):
 
 
 def topic_backend(backend=None):
-    name = backend or os.environ.get('CAMPUS_NOTICE_TOPICS', 'rules')
+    name = backend or os.environ.get('CAMPUS_NOTICE_TOPICS')
+    if not name:
+        # 未显式配置时：装了本地模型包就用模型，没装才退回规则判定。
+        from .local_onnx import default_package
+        name = 'local_onnx' if default_package() else 'rules'
     if name not in ('rules', 'local_onnx', 'cascade'):
         raise ValueError('CAMPUS_NOTICE_TOPICS 应为 rules、local_onnx 或 cascade')
     return name
