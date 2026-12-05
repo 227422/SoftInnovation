@@ -17,12 +17,12 @@
    - 主题配色由默认紫调整为校园蓝白主题（适配深浅色模式）；零新增图标依赖（使用轻量 `AppIcons`）。
 3. **模块 1 前端收口与离线包兼容**
    - 新增 `SignatureRules`（按后端同款 25 个 Unicode White_Space 去首尾空白、Unicode 码点限 60、纯空白转 `null`、不截断 emoji 代理对、不归一化组合字符）；超限提示并禁提交。
-   - 新增 `QuestionnaireDraftStore`（按环境+账号+代次隔离）：保存问卷遇 `422 profile_incomplete` 保留草稿并引导去 `ProfileSetupScreen`，保存学籍后自动返回问卷恢复草稿；首次登录资料页提供「暂不填写，先逛逛全部通知」入口直达 `browse`。
+   - 新增 `QuestionnaireDraftStore`（按环境+账号持久化隔离）：保存问卷遇 `422 profile_incomplete` 保留草稿并引导去 `ProfileSetupScreen`，保存学籍后自动返回问卷恢复草稿；首次登录资料页提供「暂不填写，先逛逛全部通知」入口直达 `browse`。
    - `OfflineNoticeRepository` 与 `MockData` 同步适配 v2 三视图、发布时间排序、游标分页、同态关注、幂等已读和 60 码点签名校验。
 
-## 互审修复记录（基于 Codex 对 `eb0d4ad` 与 `4223553` 的两轮只读审查）
+## 现行边界处理
 
-已逐项闭合全部确认缺陷并补齐回归单测：
+下列处理已写入代码；安卓编译、单测和真机验证仍待具备工具链的环境实跑：
 1. `AuthGeneration` 世代类型统一为 `Int`，修正单测中的 `authGen.next()` 调用，消除编译阻塞；
 2. `HomeScreen.loadMore()` 回包（含失败分支）改为读取最新 UI 状态后再合并，避免覆盖翻页期间的关注变更；
 3. `HomeScreen.toggleFollow()` 按回调时当前实际视图（`rememberUpdatedState`）决定是否移除条目，杜绝跨视图切换后误删「全部/订阅」条目；
@@ -30,15 +30,18 @@
 5. `HomeScreen` 仅在 `items.isEmpty() && nextCursor == null` 时展示空态，清空当前页但仍有后续游标时保留加载入口；
 6. `QuestionnaireDraftStore` 持久化至 `KeyValueStore`（按环境+账号隔离，提交/退出即清），且 `FakeSessionRepository` 同步持久化演示会话（主动退出时清除），旋转屏幕重建后 `dev` 与 `demo` 均保持登录并保留草稿；
 7. `OfflineNoticeRepository` 接通样例学籍门禁与问卷 Q2 类别映射，使实际 `demo` 装配可执行 422 学籍门禁与 Q2 订阅筛选；
-8. `QuestionnaireScreen` 响应 `SessionState.Failed` 停止加载并展示错误，点击「重试」时先触发 `session.restore()` 再恢复题库与草稿，避免断网/503 旋转屏幕后永久转圈。
+8. `QuestionnaireScreen` 响应 `SessionState.Failed` 并提供重试。公共 `SessionRepositoryImpl.restore()` 在仓库独立的 `SupervisorJob` 作用域执行恢复，同一认证世代复用在途请求；页面只等待状态落地，退出页面取消等待不会丢弃 200/401/503 结果。任务自身异常或取消时，仅在任务仍有效、世代未变且状态仍为 `Loading` 时回退 `Failed`。终态提交与在途任务清理位于同一临界区，立即重试不会误复用已失败的旧任务；状态提交、兜底及任务清理完成后才释放正常等待者，保留既有 `runTest` 同步断言语义。
+9. `ApiClient` 保留原有无参恢复方法，另以内部重载接收仓库捕获的世代，避免后台调度后借用新登录的世代；过时请求在发出前拒绝，已发出请求沿用既有 Cookie 世代保护。HTTP 接口不变，`QuestionnaireScreen`、`AuthScreen` 和 `AppRoot` 无需分别打补丁。
 
 ## 静态核查与环境说明
 
-- **静态核查已通过**：全部改动与新增 Kotlin 文件通过界定符平衡检查、全仓 `AuthGeneration`/`QuestionnaireDraftStore` 类型与调用核查、`when` 详尽分支检查及 `git diff --check`；`tools/test_project_docs.py` 8/8 通过。
-- **诚实说明（构建与单测待在配置好 Android 工具链的环境实跑）**：当前 Mac 未安装 JDK、Android Studio、Android SDK 与 `~/.gradle`（遵守 `AGENTS.md` 红线，未私自下载大体积工具链）。仓库 `android/gradle/gradle-daemon-jvm.properties` 指定 `toolchainVersion=25`，需在具备匹配 Gradle JVM 工具链（或调整对应 daemon JVM 配置）与 Android SDK 的机器上运行以下复验命令：
+- **本次已执行检查**：`/usr/bin/python3 -m unittest tools/test_project_docs.py -v` 8/8 通过，`git diff --check` 通过。3 个改动 Kotlin 文件（`SessionRepositoryImpl.kt`、`ApiClient.kt`、`SessionRecoveryTest.kt`）的界定符、字符串与注释结构检查通过；人工核对导入、类型与调用签名、`when` 分支、协程取消和世代提交边界，未发现静态可见阻塞。未运行 Kotlin 编译器，这些检查不能代替编译和单测。
+- **精准回归已编写、尚未执行**：`SessionRecoveryTest` 新增 11 个用例，以响应闸门和有界等待覆盖首次 503 后取消重试等待者再返回 200/401/503、同世代请求合并、登录/注册/退出后的迟到恢复、任务异常与自身取消兜底、异常后重试，以及过时世代不发送 HTTP；不使用 `Thread.sleep`。保留既有正常恢复的 `runTest` 用例。
+- **环境限制**：本机没有可用 Java Runtime，本次未运行 Gradle，也未下载 JDK、Android SDK、依赖或新建虚拟环境。仓库 daemon 配置指定 `toolchainVersion=25`；以下命令供具备对应工具链与 Android SDK 的机器复验：
 
 ```sh
 cd android
-./gradlew :app:testDevDebugUnitTest :app:testDemoDebugUnitTest
+./gradlew :app:testDevDebugUnitTest --tests campus.app.core.session.SessionRecoveryTest --tests campus.app.core.session.AuthGenerationCookieJarTest
+./gradlew :app:testDemoDebugUnitTest --tests campus.app.core.session.SessionRecoveryTest --tests campus.app.core.session.AuthGenerationCookieJarTest
 ./gradlew :app:assembleDevDebug :app:assembleDemoDebug
 ```

@@ -284,6 +284,10 @@ class ApiClient(
     suspend fun restoreSession(): ApiResult<SessionView> =
         session().map { Mappers.session(it) }
 
+    /** 仓库后台恢复沿用创建任务时的世代，不能在 IO 调度后借用新登录的世代。 */
+    internal suspend fun restoreSession(expectedGeneration: Int): ApiResult<SessionView> =
+        call("GET", "/v1/auth/session", expectedGeneration = expectedGeneration).map { Mappers.session(it) }
+
     suspend fun refreshSession(): ApiResult<SessionView> =
         refresh().map { Mappers.session(it) }
 
@@ -326,8 +330,12 @@ class ApiClient(
         csrf: Boolean = false,
         idempotencyKey: String? = null,
         withBody: Boolean = body != null,
+        expectedGeneration: Int? = null,
     ): ApiResult<JsonObject> = withContext(Dispatchers.IO) {
-        val generation = authGeneration.current()
+        val generation = expectedGeneration ?: authGeneration.current()
+        if (generation != authGeneration.current()) {
+            return@withContext ApiResult.Failure(ApiError.SessionInvalid)
+        }
         var lastFailure: ApiError? = null
 
         for (base in orderedBases()) {
