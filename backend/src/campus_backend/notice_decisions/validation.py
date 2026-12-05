@@ -20,6 +20,8 @@ class Audience(WireValue):
     college_ids: list[Text]
     major_ids: list[Text]
     grades: list[Annotated[int, Field(ge=1, le=8)]]
+    # Accept older correction callers; always emit the new dimension on output.
+    admission_years: list[Annotated[int, Field(ge=1900, le=2100)]] = Field(default_factory=list)
 
     @model_validator(mode='after')
     def known_catalog_ids(self) -> Self:

@@ -13,10 +13,10 @@ from functools import lru_cache
 from pathlib import Path
 
 from .simple_audiences import target_groups
+from campus_backend.notice_decisions.audience import admission_year_values, grade_values
 
 CATALOG_FILE = Path(__file__).resolve().parents[1] / 'catalog' / 'data' / 'csu.json'
-RULES_VERSION = '1.0'
-_YEAR = re.compile(r'(20\d{2})\s*[级届]')
+RULES_VERSION = '1.1'
 _DECLARED_IN_TITLE = re.compile(r'面向|针对|仅限|全体|全校|对象|范围|招生|招募|参赛要求')
 _UNRESTRICTED = re.compile(r'全校|全体(?:在校)?(?:本科|研究生|本专科)?学生|所有(?:在校)?学生|在校学生均可')
 _CLAUSE = re.compile(r'[。；;\n]')
@@ -72,7 +72,8 @@ def evaluate_audience(notice, *, school_id=None):
     groups = _clause_groups(notice)
     if not groups:
         if _UNRESTRICTED.search(notice.get('content') or '') or _UNRESTRICTED.search(notice.get('title') or ''):
-            return {'audience': [{'school_id': school_id, 'college_ids': [], 'major_ids': [], 'grades': []}],
+            return {'audience': [{'school_id': school_id, 'college_ids': [], 'major_ids': [], 'grades': [],
+                                 'admission_years': []}],
                     'groups': [], 'reason': '原文写明全校学生均可参加',
                     'warnings': [], 'rules_version': RULES_VERSION}
         return {'audience': None, 'groups': [], 'reason': '未找到明确的适用对象声明',
@@ -95,17 +96,23 @@ def evaluate_audience(notice, *, school_id=None):
             if mapped:
                 major_ids.append(mapped)
                 major_name = group.audience
-        grades = [int(year) for year in _YEAR.findall(group.audience or '')]
+        population = group.audience or ''
+        if re.search(r'\d{4}\s*届|毕业生|应届|往届', population):
+            return {'audience': None, 'groups': detail, 'rules_version': RULES_VERSION,
+                    'reason': '毕业届次不能当作入学年份或在读年级', 'warnings': warnings}
+        grades = grade_values(population)
+        admission_years = admission_year_values(population)
         detail.append({'audience': group.audience, 'college': group.college, 'major': major_name})
         audience.append({'school_id': school_id, 'college_ids': college_ids,
-                         'major_ids': major_ids, 'grades': grades})
+                         'major_ids': major_ids, 'grades': grades, 'admission_years': admission_years})
     unique = []
     for row in audience:
         if row not in unique:
             unique.append(row)
     # 有具体约束时，泛称的"全体本科生"这类组不再并列：组之间是"任意一组即可"，
     # 留着它会把学院/年级限制整体放宽成全校。
-    if any(row['college_ids'] or row['major_ids'] or row['grades'] for row in unique):
-        unique = [row for row in unique if row['college_ids'] or row['major_ids'] or row['grades']]
+    dimensions = ('college_ids', 'major_ids', 'grades', 'admission_years')
+    if any(any(row[key] for key in dimensions) for row in unique):
+        unique = [row for row in unique if any(row[key] for key in dimensions)]
     return {'audience': unique, 'groups': detail, 'reason': '按原文对象声明解析',
             'warnings': list(dict.fromkeys(warnings)), 'rules_version': RULES_VERSION}

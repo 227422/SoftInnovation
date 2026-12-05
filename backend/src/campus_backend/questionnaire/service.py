@@ -3,6 +3,7 @@ import hashlib
 import json
 
 from campus_backend.core.errors import AppError
+from campus_backend.profile.service import require_complete_profile
 
 from .catalog import QuestionnaireCatalog
 from .ports import QuestionnaireReplay, QuestionnaireStore
@@ -55,6 +56,7 @@ def save_questionnaire(store: QuestionnaireStore, catalog: QuestionnaireCatalog,
     request_hash = hashlib.sha256(
         json.dumps(body, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     with store.transaction() as tx:
+        require_complete_profile(tx.get_profile(user_id))
         replay = tx.get_replay(user_id, key)
         if replay is not None:
             if replay.request_hash != request_hash:
@@ -85,10 +87,12 @@ def save_questionnaire(store: QuestionnaireStore, catalog: QuestionnaireCatalog,
 
 
 def public_author(store: QuestionnaireStore, author_id: str) -> dict:
-    """社区个人主页用的公开投影：只有作者编号与签名，不含任何其他答案。
+    """社区个人主页用的公开投影：只有作者编号、公开昵称与签名，不含邮箱或其他答案。
 
     文档把 `public_author` 定义为模块交接（不是 HTTP 接口），所以这里只提供函数，
     等社区建起来时由它的服务层调用。
     """
     current = store.get_questionnaire(author_id)
-    return {'author_id': author_id, 'signature': current.signature if current is not None else None}
+    nickname = store.get_public_nickname(author_id)
+    return {'author_id': author_id, 'nickname': nickname if nickname and nickname.strip() else '校园同学',
+            'signature': current.signature if current is not None else None}

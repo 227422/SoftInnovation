@@ -1,7 +1,7 @@
 """Atomic source snapshot + downstream job writes; old results cannot become current."""
 from datetime import datetime, timedelta, timezone
 from time import monotonic
-from sqlalchemy import select
+from sqlalchemy import select, literal_column
 from campus_backend.classification.collected_facts import (
     validate_collected_raw_reference,
     validate_collected_rule_facts,
@@ -168,6 +168,49 @@ class SQLAlchemyNoticeStore:
                 stmt = stmt.limit(limit)
             rows = db.scalars(stmt)
             return [self._record(db,row) for row in rows]
+
+    def subscription_snapshot(self, school_id, *, boundary):
+        """Freeze committed available version membership with one SQLite SELECT.
+
+        Version rowids are internal to the signed cursor. Ranges keep a contiguous
+        snapshot compact without creating a cursor table or holding a transaction.
+        """
+        with self.factory() as db, storage_errors():
+            records = db.execute(select(literal_column('notice_versions.rowid'), NoticeVersion).join(
+                Notice, (Notice.id == NoticeVersion.notice_id) &
+                (Notice.current_version == NoticeVersion.content_version)
+            ).where(Notice.school_id == school_id, Notice.first_seen_at <= boundary,
+                    NoticeVersion.processed_at <= boundary)).all()
+            available = [(key, version) for key, version in records if version.document]
+            ranges = []
+            for key in sorted(key for key, _ in available):
+                if ranges and key == ranges[-1][1] + 1:
+                    ranges[-1][1] = key
+                else:
+                    ranges.append([key, key])
+            rows = [{'notice_id': version.notice_id,
+                     'pagination_published_at': version.raw['payload'].get('published_at')}
+                    for _, version in available]
+            return rows, ranges
+
+    def subscription_rows(self, school_id, *, snapshot):
+        """Read immutable raw sorting keys; availability/eligibility stay live."""
+        if not snapshot:
+            return []
+        with self.factory() as db, storage_errors():
+            rowid = literal_column('notice_versions.rowid')
+            # Use a bounded number of bind parameters even for sparse snapshots.
+            rows, index = [], 0
+            records = db.execute(select(rowid, NoticeVersion).join(
+                Notice, Notice.id == NoticeVersion.notice_id
+            ).where(Notice.school_id == school_id, rowid <= snapshot[-1][1]).order_by(rowid))
+            for key, version in records:
+                while index < len(snapshot) and key > snapshot[index][1]:
+                    index += 1
+                if index < len(snapshot) and snapshot[index][0] <= key:
+                    rows.append({'notice_id': version.notice_id,
+                                 'pagination_published_at': version.raw['payload'].get('published_at')})
+            return rows
 
     def refresh_candidates(self, source_id):
         with self.factory() as db, storage_errors():

@@ -27,6 +27,10 @@ class SQLAlchemyAuthStore:
     def __init__(self, db: Session):
         self.db = db
 
+    def get_public_nickname(self, user_id: str) -> str | None:
+        with storage_errors():
+            return self.db.scalar(select(User.nickname).where(User.id == user_id))
+
     def get_user_by_email(self, email: str) -> UserRecord | None:
         with storage_errors():
             user = self.db.scalar(select(User).where(User.email == email))
@@ -60,7 +64,7 @@ class SQLAlchemyAuthStore:
         with write_transaction(self.db):
             if self.db.scalar(select(User.id).where(User.email == user.email)) is not None:
                 return False
-            self.db.add(User(**asdict(user)))
+            self.db.execute(insert(User).values(**asdict(user)))
             self.db.flush()
             self.db.add(AuthSession(**asdict(session)))
         return True

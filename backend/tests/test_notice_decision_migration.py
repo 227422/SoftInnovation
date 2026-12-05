@@ -11,7 +11,7 @@ from campus_backend.database import migration_config
 def test_0009_preserves_published_notices_questionnaires_and_follows(tmp_path):
     path = tmp_path / 'pre-migration.db'
     config = migration_config(Settings(database_url=f'sqlite:///{path}'))
-    assert ScriptDirectory.from_config(config).get_heads() == ['0009_notice_decisions']
+    assert ScriptDirectory.from_config(config).get_revision('0009_notice_decisions').down_revision == '0008_profile_region'
     command.upgrade(config, '0008_profile_region')
     tables = ('users', 'student_questionnaires', 'notice_follows', 'notices', 'notice_versions', 'collector_jobs')
 
@@ -30,7 +30,7 @@ def test_0009_preserves_published_notices_questionnaires_and_follows(tmp_path):
         db.execute("""INSERT INTO collector_jobs(id,kind,source_id,payload,state,due_at,attempts,updated_at)
                       VALUES ('document:n:v1','document','source','{}','done',1,1,1)""")
         before = snapshot(db)
-    command.upgrade(config, 'head')
+    command.upgrade(config, '0009_notice_decisions')
     with sqlite3.connect(path) as db:
         assert db.execute('SELECT version_num FROM alembic_version').fetchone() == ('0009_notice_decisions',)
         assert snapshot(db) == before

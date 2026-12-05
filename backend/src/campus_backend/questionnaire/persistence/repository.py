@@ -4,6 +4,9 @@ from typing import Iterator
 
 from sqlalchemy.orm import Session
 
+from campus_backend.auth.persistence.repository import SQLAlchemyAuthStore
+from campus_backend.profile.persistence.repository import SQLAlchemyProfileStore
+
 from campus_backend.core.persistence import storage_errors, write_transaction
 
 from ..ports import QuestionnaireReplay, QuestionnaireTransaction
@@ -14,6 +17,9 @@ from .models import QuestionnaireIdempotency, StudentQuestionnaire
 class _SQLAlchemyQuestionnaireTransaction:
     def __init__(self, db: Session):
         self.db = db
+
+    def get_profile(self, user_id: str):
+        return SQLAlchemyProfileStore(self.db).get_profile(user_id)
 
     def get_replay(self, user_id: str, key: str) -> QuestionnaireReplay | None:
         row = self.db.get(QuestionnaireIdempotency, (user_id, key))
@@ -43,6 +49,9 @@ class _SQLAlchemyQuestionnaireTransaction:
 class SQLAlchemyQuestionnaireStore:
     def __init__(self, db: Session):
         self.db = db
+
+    def get_public_nickname(self, user_id: str) -> str | None:
+        return SQLAlchemyAuthStore(self.db).get_public_nickname(user_id)
 
     def get_questionnaire(self, user_id: str) -> QuestionnaireView | None:
         with storage_errors():

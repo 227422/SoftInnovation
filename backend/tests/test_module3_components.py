@@ -67,18 +67,31 @@ def test_conflicting_registration_dates_stay_unknown():
 def test_audience_maps_college_name_to_catalog_id():
     result = evaluate_audience(notice(content='面向计算机学院本科生，报名截止12月5日。'))
     assert result['audience'] == [{'school_id': 'csu', 'college_ids': ['csu-college-70de3a80ef24d4d4'],
-                                   'major_ids': [], 'grades': []}]
+                                   'major_ids': [], 'grades': [], 'admission_years': []}]
 
 
-def test_audience_keeps_cohort_year_as_grade():
+def test_audience_keeps_cohort_year_separate_from_grade():
     result = evaluate_audience(notice(content='本通知面向计算机学院2024级本科生。'))
-    assert result['audience'][0]['grades'] == [2024]
+    assert result['audience'][0]['grades'] == []
+    assert result['audience'][0]['admission_years'] == [2024]
+
+
+def test_legacy_audience_path_keeps_current_grade():
+    result = evaluate_audience(notice(content='本通知面向计算机学院大三本科生。'))
+    assert result['audience'][0]['grades'] == [3]
+    assert result['audience'][0]['admission_years'] == []
+
+
+def test_legacy_audience_path_does_not_guess_graduation_year():
+    result = evaluate_audience(notice(content='本通知面向计算机学院2024届本科毕业生。'))
+    assert result['audience'] is None
 
 
 def test_unrestricted_school_wide_uses_empty_arrays():
     """官网明说全校学生都能参加时，空数组才名副其实。"""
     result = evaluate_audience(notice(content='全校本科生均可参加。'))
-    assert result['audience'] == [{'school_id': 'csu', 'college_ids': [], 'major_ids': [], 'grades': []}]
+    assert result['audience'] == [{'school_id': 'csu', 'college_ids': [], 'major_ids': [], 'grades': [],
+                                   'admission_years': []}]
 
 
 def test_missing_declaration_returns_null_not_school_wide():

@@ -192,3 +192,10 @@ def test_community_fixture_includes_public_nickname_and_comment_count():
     assert 'cursor,limit,topic_tag,post_type' in guide
     assert 'author_id:string,nickname:string,signature:string|null' in guide
     assert 'post_id:string,author_id:string,nickname:string,body:string' in guide
+
+
+def test_notice_ref_and_card_preserve_explicit_deadline_from_decision():
+    decision, ref, card = example('D'), example('E')['items'][0], example('F')['items'][0]
+    for field in ('open_state', 'closes_at'):
+        assert decision[field] == ref[field] == card[field]
+    assert card['closes_at'] == '2026-12-03T17:00:00+08:00'

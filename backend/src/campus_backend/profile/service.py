@@ -2,6 +2,7 @@
 import hashlib
 import json
 from dataclasses import asdict
+from collections.abc import Mapping
 
 from campus_backend.catalog.regions import load_region_catalog
 from campus_backend.catalog.service import validate_selection
@@ -10,6 +11,15 @@ from campus_backend.core.storage import StorageConflict
 
 from .ports import IdempotencyRecord, ProfileRecord, ProfileStore
 from .schemas import ProfileUpdate
+
+
+def require_complete_profile(profile):
+    """Shared questionnaire/subscription gate; admission year remains optional."""
+    fields = ('school_id', 'college_id', 'major_id', 'grade')
+    read = profile.get if isinstance(profile, Mapping) else lambda name: getattr(profile, name, None)
+    if any(not read(name) for name in fields):
+        raise AppError(422, 'profile_incomplete', '请先完善学校、学院、专业和在读年级')
+    return profile
 
 
 def get_profile(store: ProfileStore, user_id: str) -> dict:

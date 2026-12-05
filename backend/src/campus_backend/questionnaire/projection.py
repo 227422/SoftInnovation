@@ -30,7 +30,8 @@ def project(catalog: QuestionnaireCatalog, answers: dict[str, list[str]], identi
     tags = list(dict.fromkeys(_effects(catalog, answers, 'topic_tags')))
     # A later answer replaces the guess Q3 made for that group; skipping it keeps Q3's.
     for question_id, group in OVERRIDE_GROUPS.items():
-        if not answers.get(question_id):
+        if not answers.get(question_id) or (question_id == 'q6' and not
+                set(answers[question_id]).intersection(('q6_1', 'q6_2', 'q6_3', 'q6_4'))):
             continue
         replacements = list(dict.fromkeys(_effects(catalog, {question_id: answers[question_id]}, 'topic_tags')))
         tags = [tag for tag in tags if tag not in group]
@@ -43,6 +44,7 @@ def project(catalog: QuestionnaireCatalog, answers: dict[str, list[str]], identi
             'college_id': identity.get('college_id'),
             'major_id': identity.get('major_id'),
             'grade': identity.get('grade'),
+            'admission_year': identity.get('admission_year'),
             'notice_categories': notice_categories,
             'competition_preferences': competition_preferences,
         },

@@ -11,6 +11,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(512), nullable=False)
     created_at: Mapped[int] = mapped_column(Integer, nullable=False)
+    nickname: Mapped[str | None] = mapped_column(String(255), nullable=True, deferred=True)
 
 
 class AuthSession(Base):

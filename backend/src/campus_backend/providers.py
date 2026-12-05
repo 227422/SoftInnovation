@@ -112,3 +112,12 @@ def build_fact_worker(run_dir, *, replay=None, transport=None, clock=None):
             process_concurrency_limit=PROCESS_CONCURRENCY_LIMIT,
         )
     return FactWorker(LocalFactRunStore(run_dir), model, method, **({'clock': clock} if clock is not None else {}))
+
+
+def get_subscription_service(request: Request, db: Session = Depends(get_db)):
+    """Module 5 can inject this service; this module does not expose a v2 route yet."""
+    from .notice_decisions.persistence.repository import DecisionStore
+    from .subscriptions.service import SubscriptionService
+    return SubscriptionService(get_profile_store(db), get_questionnaire_store(db),
+                               get_notice_store(request), DecisionStore(request.app.state.session_factory),
+                               clock=request.app.state.clock)

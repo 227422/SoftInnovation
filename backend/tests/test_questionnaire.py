@@ -5,10 +5,20 @@ import pytest
 
 from campus_backend.questionnaire.catalog import load_questionnaire_catalog
 from campus_backend.questionnaire.projection import project
-from test_profile import account
+from test_profile import account as register_account
 
 PATH = "/v2/me/questionnaire"
 EMPTY_ANSWERS = {f"q{index}": [] for index in range(1, 8)}
+
+
+def account(client):
+    auth = register_account(client)
+    response = client.patch('/v1/me/profile', json={
+        'school_id': 'csu', 'college_id': 'csu-college-70de3a80ef24d4d4',
+        'major_id': 'csu-college-70de3a80ef24d4d4-080901-59318b4c25', 'grade': 2, 'expected_version': 0,
+    }, headers={'X-CSRF-Token': auth['csrf_token'], 'Idempotency-Key': 'questionnaire-profile'})
+    assert response.status_code == 200, response.text
+    return auth
 
 
 def save(client, auth, payload, key="questionnaire-save-0001"):
@@ -175,7 +185,7 @@ def test_subscribing_nothing_leaves_categories_empty():
     assert projection["for_notices"]["competition_preferences"] == ["professional"]
 
 
-def test_public_author_exposes_only_the_signature(client, db):
+def test_public_author_exposes_only_public_fields(client, db):
     from campus_backend.questionnaire.persistence.repository import SQLAlchemyQuestionnaireStore
     from campus_backend.questionnaire.service import public_author
 
@@ -185,9 +195,9 @@ def test_public_author_exposes_only_the_signature(client, db):
     store = SQLAlchemyQuestionnaireStore(db)
     user_id = client.get("/v1/auth/session").json()["user"]["id"]
     card = public_author(store, user_id)
-    assert card == {"author_id": user_id, "signature": "只想让你看到这句"}
+    assert card == {"author_id": user_id, "nickname": "校园同学", "signature": "只想让你看到这句"}
     assert public_author(store, "someone-without-questionnaire") == {
-        "author_id": "someone-without-questionnaire", "signature": None}
+        "author_id": "someone-without-questionnaire", "nickname": "校园同学", "signature": None}
 
 
 def test_catalog_is_the_single_source_and_matches_the_shared_material():
@@ -211,7 +221,6 @@ def test_catalog_requires_a_session_and_returns_questions(client):
 
 
 def test_postgraduate_defaults_from_synced_catalog_and_specific_direction_override():
-    # Only the catalog change ships here; q6_5 behavior is a separately pending implementation.
     catalog = load_questionnaire_catalog()
     answers = {**EMPTY_ANSWERS, 'q3': ['q3_1', 'q3_5']}
     assert project(catalog, answers, {})['for_community']['topic_tags'] == [

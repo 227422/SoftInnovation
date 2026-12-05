@@ -98,6 +98,23 @@ class DecisionStore:
                 return _automatic(db, source.document, _legacy_topic(source.document), now=now)
             return _present(row, source.document, now)
 
+    def subscription_context(self, notice_id, *, now):
+        """Read one coherent available version plus live policy and edition binding."""
+        with self.factory() as db, storage_errors():
+            notice = db.get(Notice, notice_id)
+            if not notice or not notice.current_version:
+                return None
+            key = (notice_id, notice.current_version)
+            source = db.get(NoticeVersion, key)
+            if source is None or not source.document:
+                return None
+            row = db.get(DecisionRow, key)
+            decision = (_present(row, source.document, now) if row else
+                        _automatic(db, source.document, _legacy_topic(source.document), now=now))
+            return dict(decision=decision, document=source.document,
+                        latest_version=notice.latest_version, edition=row.edition if row else None,
+                        policies=_policies(db, decision['contest_id']) if decision['contest_id'] else [])
+
     def correct(self, request, *, actor, now, edition=None):
         value = Replacement.model_validate(request['replacement']).model_dump()
         key = request['notice_id'], request['content_version']

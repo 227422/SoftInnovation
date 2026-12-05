@@ -5,6 +5,7 @@ from functools import cache
 
 from campus_notice.deadlines import BEIJING, extract_deadline
 from campus_backend.catalog.seed import load_seed
+from .audience import ADMISSION_YEAR, GRADE, admission_year_values, grade_values
 
 
 @cache
@@ -13,7 +14,6 @@ def _directory():
     return ({c["name"]: c["id"] for c in catalog["colleges"]}, catalog["majors"])
 
 
-_GRADE = re.compile(r'大([一二三四五六八])|([一二三四五六八1-8])年级')
 _STUDENTS = re.compile(r'(?:全日制|在校|在读|全体|所有|普通)*'
                        r'(?:本科学生|本科生|大学生|学生|同学)')
 _TARGET = re.compile(r'面向|仅限|只限|限于|(?:报名|参赛|招募|申请|参与|参加)?对象[为是：:]')
@@ -23,7 +23,7 @@ _RESTRICTIONS = re.compile(
     r'(?:报名|参赛|申请|资格)条件[：:]|详见附件.{0,10}(?:资格|对象)|'
     r'(?:报名|参赛|申请)(?:资格|对象).{0,8}(?:见|参照)附件|'
     r'(?:仅面向|限报)|(?:须|需)(?:已|获得|符合|通过|具备)|(?:仅|只)(?:允许|接受)|'
-    r'\d{4}[级届]|应届|往届|毕业班|本科毕业生|研究生专场|'
+    r'\d{4}届|应届|往届|毕业班|本科毕业生|研究生专场|'
     r'(?:报名|参赛|申请|资格|选拔|遴选)条件|(?:参赛|报名|申请)资格.{0,12}附件|'
     r'(?:资格|条件|要求).{0,8}(?:另行|详见附件)|(?:应|需要|必须)(?:具有|具备|通过|取得)|'
     r'方可(?:参加|申请|报名|参赛)|仅有.{0,20}(?:可|能)|成绩排名|不得跨|不能跨'
@@ -52,7 +52,7 @@ _DEPARTMENT_WINDOW = re.compile(
 _UNRESOLVED_END = re.compile(r'(?:截止|截至).{0,16}(?:待定|另行|待通知|待明确|见附件|尚未|暂未)')
 
 
-def _parse_group(phrase, school_id):
+def _parse_group(phrase, school_id, *, partial=False):
     """Only consume an entire positive identity expression. Leftover qualifiers matter."""
     phrase = phrase.strip()
     all_school = bool(re.match(r'(?:中南大学|本校|我校|全校)', phrase))
@@ -61,6 +61,8 @@ def _parse_group(phrase, school_id):
     college_ids, major_ids = [], []
     for name, cid in colleges.items():
         if phrase.startswith(name):
+            if partial and re.match(r'(?:以外|之外|除外)', phrase[len(name):]):
+                break
             college_ids.append(cid)
             phrase = phrase[len(name):]
             break
@@ -68,17 +70,33 @@ def _parse_group(phrase, school_id):
         name, phrase = phrase.split('专业', 1)
         matches = [m for m in majors if m["name"] == name and
                    (not college_ids or m["college_id"] in college_ids)]
-        if len(matches) != 1:
+        if len(matches) != 1 or partial and re.match(r'(?:以外|之外|除外)', phrase):
+            if not partial:
+                return None
+            # A failed major parse must not turn later words into constraints.
+            phrase = ''
+        else:
+            major_ids.append(matches[0]["id"])
+    if partial:
+        # Only read positive tokens at the front. "非2024级" and qualifiers
+        # buried inside unknown prose are not affirmative admission constraints.
+        positive = ''
+        remaining = phrase
+        while match := (GRADE.match(remaining) or ADMISSION_YEAR.match(remaining)):
+            positive += match[0]
+            remaining = remaining[match.end():].lstrip(' 、及和与')
+        grades, admission_years = grade_values(positive), admission_year_values(positive)
+    else:
+        grades, admission_years = grade_values(phrase), admission_year_values(phrase)
+    phrase = ADMISSION_YEAR.sub('', GRADE.sub('', phrase)).strip('、及和与')
+    if not (all_school or college_ids or major_ids or grades or admission_years) or not _STUDENTS.fullmatch(phrase):
+        if not partial:
             return None
-        major_ids.append(matches[0]["id"])
-    grades = []
-    for grade in _GRADE.finditer(phrase):
-        value = grade[1] or grade[2]
-        grades.append(int(value) if value.isdigit() else '零一二三四五六七八'.index(value))
-    phrase = _GRADE.sub('', phrase).strip('、及和与')
-    if not (all_school or college_ids or major_ids or grades) or not _STUDENTS.fullmatch(phrase):
-        return None
-    return dict(school_id=school_id, college_ids=college_ids, major_ids=major_ids, grades=sorted(set(grades)))
+    result = dict(school_id=school_id, college_ids=college_ids, major_ids=major_ids,
+                  grades=grades, admission_years=admission_years)
+    if partial:
+        result['_identity_unknown'] = True
+    return result
 
 
 def _intersect(previous, declared):
@@ -89,7 +107,7 @@ def _intersect(previous, declared):
     for left in previous:
         for right in declared:
             group = {'school_id': left['school_id']}
-            for field in ('college_ids', 'major_ids', 'grades'):
+            for field in ('college_ids', 'major_ids', 'grades', 'admission_years'):
                 first, second = left[field], right[field]
                 if first and second:
                     common = sorted(set(first).intersection(second))
@@ -99,12 +117,14 @@ def _intersect(previous, declared):
                 else:
                     group[field] = first or second
             else:
+                if left.get('_identity_unknown') or right.get('_identity_unknown'):
+                    group['_identity_unknown'] = True
                 if group not in combined:
                     combined.append(group)
     return combined
 
 
-def audience_for(payload, lines):
+def _audience_for(payload, lines, *, partial=False):
     groups, refs = [], []
     school_id = payload.get('school_id')
     if school_id != 'csu':
@@ -113,10 +133,13 @@ def audience_for(payload, lines):
         for clause in re.split(r'[，,。；;！？!?\n]', text):
             matches = list(_TARGET.finditer(clause))
             ref = [location] if location else []
-            if _RESTRICTIONS.search(_TARGET.sub('', clause)) or len(matches) > 1:
+            if not partial and (_RESTRICTIONS.search(_TARGET.sub('', clause)) or len(matches) > 1):
                 return None, ref
+            alternate = partial and bool(re.match(r'^\s*(?:或者|或)', clause))
             if matches:
                 phrase = clause[matches[0].end():].strip(' ：:')
+            elif alternate:
+                phrase = re.sub(r'^\s*(?:或者|或)', '', clause).strip()
             elif re.search(r'(?:均可|皆可)(?:参加|报名|申请)$', clause):
                 phrase = clause.strip()
             else:
@@ -124,17 +147,33 @@ def audience_for(payload, lines):
             phrase = re.sub(r'(?:均可|皆可|可以|可)?(?:参加|报名|申请)(?:本次活动)?$', '', phrase)
             declared = []
             for option in re.split(r'或者|或', phrase):
-                group = _parse_group(option, school_id)
+                if partial:
+                    option = re.sub(r'^\s*(?:' + _TARGET.pattern + ')', '', option).strip(' ：:')
+                group = _parse_group(option, school_id, partial=partial)
                 if group is None:
                     return None, ref
                 if group not in declared:
                     declared.append(group)
-            groups = _intersect(groups, declared)
+            groups = groups + declared if alternate else _intersect(groups, declared)
             if not groups:
-                return None, ref
+                return ([] if partial else None), ref
             if location and location not in refs:
                 refs.append(location)
     return groups or None, refs
+
+
+def audience_for(payload, lines):
+    """Public Decision scope: incomplete declarations remain null."""
+    return _audience_for(payload, lines)
+
+
+def partial_audience_for(payload, lines):
+    """Internal-only restrictions for a null Decision, always partly unknown.
+
+    Shared parsing preserves known exclusions and every OR branch. These groups
+    carry a private uncertainty marker and must never be serialized as Decision.
+    """
+    return _audience_for(payload, lines, partial=True)[0]
 
 
 def _date_point(raw, payload, now):
