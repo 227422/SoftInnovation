@@ -67,6 +67,7 @@ venv.bak/
 htmlcov/
 
 # ---------- 本项目运行时数据（每次启动都会变，绝不能进仓库）----------
+/.runtime/
 backend/.runtime/
 *.db
 *.db-journal

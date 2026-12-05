@@ -1,0 +1,243 @@
+{
+  "model_sha256": "718f93250b873e9862e355e7d9ea85dcc408690ab4eb5355c444cb66b6c7bd2b",
+  "split_manifest_sha256": "0ea543365dee969104ec55bb7ef3a3ddbd40c54bc4504cbb7d8c92975618e852",
+  "package_bytes": 153657994,
+  "provider": "CPUExecutionProvider",
+  "backend": "local_onnx",
+  "api_calls": 0,
+  "rule_topic_decisions": 0,
+  "policies": {
+    "accuracy": {
+      "total": 450,
+      "direct": 0,
+      "correct": 0,
+      "reviews": 450,
+      "coverage": 0.0,
+      "direct_accuracy": null,
+      "direct_accuracy_wilson95": null,
+      "coverage_wilson95": [
+        8.600201116685293e-19,
+        0.008464318862970662
+      ],
+      "per_class": {
+        "excluded": {
+          "total": 106,
+          "direct": 0,
+          "correct": 0,
+          "reviews": 106,
+          "coverage": 0.0,
+          "direct_accuracy": null,
+          "direct_accuracy_wilson95": null,
+          "coverage_wilson95": [
+            0.0,
+            0.034972758573472214
+          ]
+        },
+        "competition": {
+          "total": 68,
+          "direct": 0,
+          "correct": 0,
+          "reviews": 68,
+          "coverage": 0.0,
+          "direct_accuracy": null,
+          "direct_accuracy_wilson95": null,
+          "coverage_wilson95": [
+            0.0,
+            0.053471336520070537
+          ]
+        },
+        "further_study": {
+          "total": 37,
+          "direct": 0,
+          "correct": 0,
+          "reviews": 37,
+          "coverage": 0.0,
+          "direct_accuracy": null,
+          "direct_accuracy_wilson95": null,
+          "coverage_wilson95": [
+            0.0,
+            0.0940578258372025
+          ]
+        },
+        "employment": {
+          "total": 14,
+          "direct": 0,
+          "correct": 0,
+          "reviews": 14,
+          "coverage": 0.0,
+          "direct_accuracy": null,
+          "direct_accuracy_wilson95": null,
+          "coverage_wilson95": [
+            2.1779500349382702e-17,
+            0.2153108027376358
+          ]
+        },
+        "daily": {
+          "total": 225,
+          "direct": 0,
+          "correct": 0,
+          "reviews": 225,
+          "coverage": 0.0,
+          "direct_accuracy": null,
+          "direct_accuracy_wilson95": null,
+          "coverage_wilson95": [
+            1.7056034518666756e-18,
+            0.016786551005620234
+          ]
+        }
+      },
+      "seconds": 38.687793000019155,
+      "thresholds": {
+        "probability": 0.0,
+        "margin": 1.0,
+        "total": 1612,
+        "direct": 0,
+        "correct": 0,
+        "coverage": 0.0,
+        "direct_accuracy": null,
+        "direct_accuracy_wilson95": null,
+        "released": 0,
+        "released_admission_correct": 0,
+        "released_admission_wilson95": null,
+        "target_met": false,
+        "reason": "fixed_grid_has_no_candidate",
+        "candidate_grid": [
+          0.0,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          0.85,
+          0.9,
+          0.95
+        ]
+      },
+      "accuracy_target_met": false,
+      "coverage_target_met": false
+    },
+    "coverage": {
+      "total": 450,
+      "direct": 352,
+      "correct": 330,
+      "reviews": 98,
+      "coverage": 0.7822222222222223,
+      "direct_accuracy": 0.9375,
+      "direct_accuracy_wilson95": [
+        0.9071869464975658,
+        0.9583670589877785
+      ],
+      "coverage_wilson95": [
+        0.7417859540352804,
+        0.817880852650954
+      ],
+      "per_class": {
+        "excluded": {
+          "total": 106,
+          "direct": 65,
+          "correct": 52,
+          "reviews": 41,
+          "coverage": 0.6132075471698113,
+          "direct_accuracy": 0.8,
+          "direct_accuracy_wilson95": [
+            0.6872986736183407,
+            0.8792204075879453
+          ],
+          "coverage_wilson95": [
+            0.5180855693317342,
+            0.7004111645761588
+          ]
+        },
+        "competition": {
+          "total": 68,
+          "direct": 53,
+          "correct": 51,
+          "reviews": 15,
+          "coverage": 0.7794117647058824,
+          "direct_accuracy": 0.9622641509433962,
+          "direct_accuracy_wilson95": [
+            0.8724571280258164,
+            0.9895897127241731
+          ],
+          "coverage_wilson95": [
+            0.6674326122885068,
+            0.8615098761267479
+          ]
+        },
+        "further_study": {
+          "total": 37,
+          "direct": 32,
+          "correct": 32,
+          "reviews": 5,
+          "coverage": 0.8648648648648649,
+          "direct_accuracy": 1.0,
+          "direct_accuracy_wilson95": [
+            0.8928208017449293,
+            1.0
+          ],
+          "coverage_wilson95": [
+            0.7202258821599022,
+            0.9408670557426799
+          ]
+        },
+        "employment": {
+          "total": 14,
+          "direct": 6,
+          "correct": 4,
+          "reviews": 8,
+          "coverage": 0.42857142857142855,
+          "direct_accuracy": 0.6666666666666666,
+          "direct_accuracy_wilson95": [
+            0.299993315138392,
+            0.9032285888942195
+          ],
+          "coverage_wilson95": [
+            0.2138079890447412,
+            0.6740935542034925
+          ]
+        },
+        "daily": {
+          "total": 225,
+          "direct": 196,
+          "correct": 191,
+          "reviews": 29,
+          "coverage": 0.8711111111111111,
+          "direct_accuracy": 0.9744897959183674,
+          "direct_accuracy_wilson95": [
+            0.9416823647208152,
+            0.9890554366224323
+          ],
+          "coverage_wilson95": [
+            0.8210232005152788,
+            0.9087396705161053
+          ]
+        }
+      },
+      "seconds": 37.106375582981855,
+      "thresholds": {
+        "probability": 0.0,
+        "margin": 0.8,
+        "total": 1612,
+        "direct": 1161,
+        "correct": 1081,
+        "coverage": 0.7202233250620348,
+        "direct_accuracy": 0.9310938845822567,
+        "direct_accuracy_wilson95": [
+          0.9150570060979167,
+          0.9442874071868147
+        ],
+        "released": 863,
+        "released_admission_correct": 835,
+        "released_admission_wilson95": [
+          0.9535076546785097,
+          0.9774584312051695
+        ],
+        "target_met": true
+      },
+      "accuracy_target_met": false,
+      "coverage_target_met": true
+    }
+  }
+}

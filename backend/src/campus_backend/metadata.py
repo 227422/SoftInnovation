@@ -10,4 +10,6 @@ from .notices.persistence import models as notices_models
 from .follows.persistence import models as follows_models
 from .questionnaire.persistence import models as questionnaire_models
 
+from .notice_decisions.persistence import models as notice_decision_models
+
 metadata = Base.metadata

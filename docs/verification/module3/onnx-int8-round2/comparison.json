@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "total": 450,
+    "direct": 332,
+    "correct": 315,
+    "reviews": 118,
+    "direct_accuracy": 0.9487951807228916,
+    "coverage": 0.7377777777777778
+  },
+  "round2": {
+    "accuracy": {
+      "total": 450,
+      "direct": 0,
+      "correct": 0,
+      "reviews": 450,
+      "direct_accuracy": null,
+      "coverage": 0.0
+    },
+    "coverage": {
+      "total": 450,
+      "direct": 352,
+      "correct": 330,
+      "reviews": 98,
+      "direct_accuracy": 0.9375,
+      "coverage": 0.7822222222222223
+    }
+  },
+  "coverage_policy_accuracy_change_percentage_points": -1.1295180722891596,
+  "coverage_policy_coverage_change_percentage_points": 4.444444444444451,
+  "baseline_errors": {
+    "false_admissions": 7,
+    "false_exclusions": 6,
+    "wrong_topics": 4
+  },
+  "round2_errors": {
+    "false_admissions": 13,
+    "false_exclusions": 4,
+    "wrong_topics": 5
+  },
+  "joint_target_met": false,
+  "training_stopped": true,
+  "third_round_started": false,
+  "note": "Both policies were frozen from OOF before this historical-development regression replay; no validation-driven threshold adjustment. Disabled accuracy policy has undefined accuracy, not zero-percent accuracy.",
+  "fixed_route_perfect_api_ceiling": {
+    "correct_if_all_98_reviews_correct": 428,
+    "total": 450,
+    "accuracy": 0.9511111111111111,
+    "measured_api_result": false,
+    "scope": "This frozen coverage route and this 450-row regression set only; direct errors are not sent to fallback."
+  }
+}

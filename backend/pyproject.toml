@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["fastapi==0.162.0", "starlette==0.52.1", "uvicorn==0.54.0", "SQLAlchemy==2.1.6", "alembic==1.20.1", "pwdlib[argon2]==0.3.1", "email-validator==2.3.0", "httpx==0.28.1", "beautifulsoup4==4.15.0", "pypdf==6.21.4", "python-docx==1.2.0", "openpyxl==3.1.5", "xlrd==2.0.2", "olefile==0.47", "Pillow==13.0.0", "campus-notice-classifier==1.0.0"]
 
 [project.optional-dependencies]
+notice-onnx = ["onnxruntime==1.32.0", "numpy==2.5.5", "tokenizers==0.22.2", "huggingface-hub==0.36.2"]
 test = ["pytest==9.2.0", "jsonschema==4.26.0", "xlwt==1.3.0"]
 # 正文在 PDF/图片里的通知需要这两项：RapidOCR 负责识别，PyMuPDF 负责把扫描页渲染成图片。
 ocr = ["rapidocr-onnxruntime==1.2.3", "pymupdf==2.2"]

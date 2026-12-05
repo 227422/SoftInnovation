@@ -1,0 +1,25 @@
+{
+  "calibration_scanned": 2,
+  "cases": [
+    {
+      "api_calls": 0,
+      "branch": "local_direct",
+      "id": "68148bf1276ceecf4223"
+    },
+    {
+      "branch": "api_fallback",
+      "failure_admission": "review",
+      "id": "e57dccedcf187e061162",
+      "success_category": "employment"
+    }
+  ],
+  "external_requests": 0,
+  "mock_requests": 2,
+  "model_sha256": "718f93250b873e9862e355e7d9ea85dcc408690ab4eb5355c444cb66b6c7bd2b",
+  "package": ".runtime/module3-onnx-round2/final/package",
+  "policy": "coverage",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "threshold_fits": 0
+}

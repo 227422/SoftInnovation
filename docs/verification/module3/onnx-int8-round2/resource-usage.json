@@ -1,0 +1,16 @@
+{
+  "limit_bytes": 2000000000,
+  "observed_peak_added_bytes": 973687083,
+  "current_added_bytes": 564787105,
+  "task_directory_peak_bytes": 973687083,
+  "external_runtime_added_bytes": 0,
+  "sampling_interval_seconds": 2,
+  "new_download_bytes": 0,
+  "new_dependencies": [],
+  "new_virtual_environments": 0,
+  "fit_count": 4,
+  "all_oof_scratch_cleaned": true,
+  "all_passed_fp32_intermediates_removed": true,
+  "scope": "Additional files relative to this round baseline; existing base and round-one artifacts retained. Pre-write reservations accompany sampled monitoring.",
+  "measured_at": "2026-12-05T00:31:50.698052+08:00"
+}

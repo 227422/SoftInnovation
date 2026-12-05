@@ -1,0 +1,69 @@
+{
+  "related_pytest": {
+    "passed": 485,
+    "skipped": 3,
+    "warnings": 1,
+    "command": "PYTHONPATH=backend/src .venv/bin/python -B -m pytest -q backend/tests/test_notice_decision*.py backend/tests/test_notice_local_onnx.py backend/tests/test_notice_bert_training.py backend/tests/test_notice_bert_round2.py backend/tests/test_notice_cascade.py backend/tests/test_notice_cascade_package.py"
+  },
+  "skips_resolved_by": {
+    "torch_small_checks": {
+      "checks_passed": 2,
+      "scope": "synthetic tensor loss and tiny random BERT parameter groups; no pretrained fit",
+      "torch": "2.15.0",
+      "mps_available": true,
+      "new_dependencies": 0
+    },
+    "real_package_mock": {
+      "passed": 1,
+      "command": "PYTHONPATH=backend/src CAMPUS_TEST_ONNX_PACKAGE=.runtime/module3-onnx-round2/final/package .venv/bin/python -B -m pytest backend/tests/test_notice_cascade_package.py -q -s --tb=short"
+    }
+  },
+  "cascade_mock_cases_within_suite": 87,
+  "review": {
+    "cascade": "passed",
+    "model_tools": "passed",
+    "freeze_recovery_p2": "fixed_and_reviewed",
+    "real_package_mock_test": "passed"
+  },
+  "warning": "Existing Starlette/AnyIO BlockingPortal deprecation",
+  "tested_source_sha256": {
+    "backend/src/campus_backend/notice_decisions/__init__.py": "98e039426ab77d342042004897143c978ec56015c9a7c215ec0b2461a52e594b",
+    "backend/src/campus_backend/notice_decisions/__main__.py": "31281a8b32ca1323d74449c887b361bd0ef1a6144c86147c61df811f3df73d67",
+    "backend/src/campus_backend/notice_decisions/bert_evaluation.py": "203ffa8c35324539d24178addebd04678317173b70fab7a99eefa7dc9ab794d9",
+    "backend/src/campus_backend/notice_decisions/bert_round2.py": "b4697b6ebdfb767259aec7749f1a3a06bb1d2f1feb91136ed7528ee7c86ababb",
+    "backend/src/campus_backend/notice_decisions/bert_training.py": "3891125c632e3cced8f40716863c175d9a08cc06cc1f1dd3caad837abe9a046a",
+    "backend/src/campus_backend/notice_decisions/cascade.py": "8904234f6e032509d8329a4ac19ff02fae2f0f7bed94938e0d92e2c1c399b0ee",
+    "backend/src/campus_backend/notice_decisions/categories.py": "c62b3a49f9b404174e64577cfba873a0ee74408afc87aa2313501791b11e2d95",
+    "backend/src/campus_backend/notice_decisions/contests.py": "5de89ebdbe374de9c6f6493976c747ce5e2640f98022a4581a311b5c19a39c58",
+    "backend/src/campus_backend/notice_decisions/eligibility.py": "152551aac4ca6e183b0148b9e08b3ccc9b2bb7c845b981ab2d6d00e56e8215bb",
+    "backend/src/campus_backend/notice_decisions/hosted.py": "528c40696a9c81c0735713c6aabd5807b41f0c9326a90a146ab9d82179153a39",
+    "backend/src/campus_backend/notice_decisions/local_onnx.py": "5fd6f89ec2f12d195821710b42bebe172d8c6a42e5b9e3707c91f5fb8cdff202",
+    "backend/src/campus_backend/notice_decisions/persistence/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/src/campus_backend/notice_decisions/persistence/models.py": "d2b8f14c3535bcca3c62d319b73cbf1b64bf1809d1b0f23a4794b06979bf35a4",
+    "backend/src/campus_backend/notice_decisions/persistence/repository.py": "99a91ca2c649afbebe07aaaa723b512c4a1410e752d04205f307c85a8c11de11",
+    "backend/src/campus_backend/notice_decisions/student_actions.py": "2930c64bf6b70c996cecad4aa5acda8dfc0f86cc383140ddf6bedd8541af5df9",
+    "backend/src/campus_backend/notice_decisions/topics.py": "c8d5375a353733dae5147dc64696ebf97e06e7aba0b9883961fe7656c19db5b2",
+    "backend/src/campus_backend/notice_decisions/validation.py": "842e7e2612bd67157d50ec1d198092a1f66bb53ec9ce16556f8bf666b64edf2c",
+    "backend/tests/test_notice_bert_round2.py": "1aafc697b44ebc07680cd52ce80f78c181c3eb5b8d8c34fdbe267161cff90e5c",
+    "backend/tests/test_notice_bert_training.py": "f454e13e4466589e6388d4781d37b35aa6b37d27568f24908ffc3eac100a1cf9",
+    "backend/tests/test_notice_cascade.py": "a0663ac352285f9643554c2b659f0a7a7b2a461015f7262ef09ba15d552370a3",
+    "backend/tests/test_notice_cascade_package.py": "a6e6633e437b7c9f20bcf5ee8d23282e61d1a200be4720f85eaa3e7400cc1194",
+    "backend/tests/test_notice_decision_cli.py": "ae92c135c4578ea50f990a70810930e9971b8d0bc086735a9bf2171ab48a8fcd",
+    "backend/tests/test_notice_decision_contests.py": "dca3d58b72a44eb09d6aa17c9b1d5ab6199c10156315e4f8998c8ae11484b715",
+    "backend/tests/test_notice_decision_eligibility.py": "2550669885d5331e4da7fb95ac0e774a61f9aefbf6748528b804c72a33baba3e",
+    "backend/tests/test_notice_decision_evaluation.py": "b12987f7e114e50798118d841acfe065545e245e2cfbc1c8efd0be9cd2c69e8b",
+    "backend/tests/test_notice_decision_hosted.py": "51b5a777ac856be5904b7a1570cec78f83017adfad4dc0d58a39bd0e9e98b9cc",
+    "backend/tests/test_notice_decision_policy_upgrade.py": "0fdeec53a2c5e090e9bf1fa71ba13397e94868f087ef05d4beea9ee56f4562f6",
+    "backend/tests/test_notice_decision_public_handoff.py": "5b211a5a6341d10f6023dda96dcccfbf9f935fccf48d433e5c7ae308c6545198",
+    "backend/tests/test_notice_decision_store.py": "8351cb98cb2dfb58d98b0d9a6501624ab8478827fcc769d81c3ead61a2aee5ad",
+    "backend/tests/test_notice_decision_topics.py": "40a77d705707b29c6aa0d47a916c56940cefa5ab2906e6bcbbc2106a04c90ccb",
+    "backend/tests/test_notice_decisions.py": "b440cc3b1eb4d90db7dfd3c857f604a980f1b23bcb800a6fa490c1cbb0ce6af8",
+    "backend/tests/test_notice_local_onnx.py": "233e873130371e9bdcfcc7d57c4904f4be60b9239c585ab7b877246ddaa79bd7"
+  },
+  "historical_holdout_hashes_unchanged": true,
+  "corpus_unchanged": true,
+  "credentials_and_runtime_gitignored": true,
+  "external_api_requests": 0,
+  "new_download_bytes": 0,
+  "new_dependencies": []
+}

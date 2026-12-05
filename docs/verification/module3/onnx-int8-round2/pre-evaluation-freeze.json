@@ -1,0 +1,152 @@
+{
+  "package_bytes": 153657994,
+  "temperature": 1.0,
+  "model_sha256": "718f93250b873e9862e355e7d9ea85dcc408690ab4eb5355c444cb66b6c7bd2b",
+  "frozen_manifest_sha256": "eda8baf70c6d0ff27cddfaf1b71228aab0370c49c2c86947455d207872c0f9d0",
+  "frozen_policy_file_sha256": "7c00a9d73746dba267875d5c143adc4ae75d5700b079650052337fd06ae6ee12",
+  "fit_count": 4,
+  "policies": {
+    "accuracy": {
+      "probability": 0.0,
+      "margin": 1.0,
+      "total": 1612,
+      "direct": 0,
+      "correct": 0,
+      "coverage": 0.0,
+      "direct_accuracy": null,
+      "direct_accuracy_wilson95": null,
+      "released": 0,
+      "released_admission_correct": 0,
+      "released_admission_wilson95": null,
+      "target_met": false,
+      "reason": "fixed_grid_has_no_candidate",
+      "candidate_grid": [
+        0.0,
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ]
+    },
+    "coverage": {
+      "probability": 0.0,
+      "margin": 0.8,
+      "total": 1612,
+      "direct": 1161,
+      "correct": 1081,
+      "coverage": 0.7202233250620348,
+      "direct_accuracy": 0.9310938845822567,
+      "direct_accuracy_wilson95": [
+        0.9150570060979167,
+        0.9442874071868147
+      ],
+      "released": 863,
+      "released_admission_correct": 835,
+      "released_admission_wilson95": [
+        0.9535076546785097,
+        0.9774584312051695
+      ],
+      "target_met": true
+    }
+  },
+  "calibration_recheck": {
+    "accuracy": {
+      "probability": 0.0,
+      "margin": 1.0,
+      "total": 101,
+      "direct": 0,
+      "correct": 0,
+      "coverage": 0.0,
+      "direct_accuracy": null,
+      "direct_accuracy_wilson95": null,
+      "released": 0,
+      "released_admission_correct": 0,
+      "released_admission_wilson95": null,
+      "accuracy_target_met": false,
+      "coverage_target_met": false,
+      "joint_target_met": false,
+      "oof_target_met": false
+    },
+    "coverage": {
+      "probability": 0.0,
+      "margin": 0.8,
+      "total": 101,
+      "direct": 77,
+      "correct": 74,
+      "coverage": 0.7623762376237624,
+      "direct_accuracy": 0.961038961038961,
+      "direct_accuracy_wilson95": [
+        0.8916001812736711,
+        0.986662049959409
+      ],
+      "released": 62,
+      "released_admission_correct": 60,
+      "released_admission_wilson95": [
+        0.8897953040501456,
+        0.9911086285001834
+      ],
+      "accuracy_target_met": false,
+      "coverage_target_met": true,
+      "joint_target_met": false,
+      "oof_target_met": true
+    }
+  },
+  "export_checks": {
+    "samples": 32,
+    "fp32_max_abs_logit_error": 7.152557373046875e-06,
+    "fp32_allclose_atol": 0.0001,
+    "fp32_allclose_rtol": 0.0001,
+    "int8_top1_agreement": 1.0,
+    "int8_max_abs_logit_error": 0.37360382080078125,
+    "int8_mean_abs_logit_error": 0.04519982574274763,
+    "required_int8_agreement": 0.9,
+    "allowed_int8_mean_error": 0.2,
+    "allowed_int8_max_error": 1.0,
+    "quantized_layers": 74,
+    "opset": 17,
+    "per_channel": true,
+    "weight_type": "QInt8",
+    "MatMulConstBOnly": true,
+    "provider": "CPUExecutionProvider",
+    "calibration_ids": [
+      "68148bf1276ceecf4223",
+      "e57dccedcf187e061162",
+      "6056a643c7151e3f4ccb",
+      "d033de78c663f954faba",
+      "6f39a63011154a2e101c",
+      "318da8fd205c2b125d33",
+      "cf66a5a552725606d5e2",
+      "397de9834d680171dcec",
+      "e4bec7726caf3c5940b0",
+      "5751783a7db34dcfd090",
+      "f6e974039531f62c284e",
+      "62af1e64e15b03eac413",
+      "ac2529dfe17a4a0dc788",
+      "76acb372a018fe8d2519",
+      "49ad81cc99d612ad2b96",
+      "68e3735a8380210692fd",
+      "5ec8c7710457c538b606",
+      "4c3184b19721d6c610a2",
+      "a739e6f050ca6118fc35",
+      "2c9b748a12ef07926ed8",
+      "7e892cc38b5a7e5d5631",
+      "3a8d3498025332dbacc3",
+      "2b381ac04eca1a8a03ca",
+      "16f677fb25e28643b84c",
+      "778e189ae42d4e15ada6",
+      "b2df27590a2aa5c2ca2e",
+      "d3658f348dfc79474e9f",
+      "797495a0a7da5eb989f2",
+      "b3eb021479b620400b9d",
+      "32c7d37a64a9eb1a1de2",
+      "4f9ecdf0a5d7401b7bd4",
+      "54e5adcb2f5914160ed2"
+    ]
+  }
+}

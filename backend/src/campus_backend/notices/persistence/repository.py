@@ -1,5 +1,6 @@
 """Atomic source snapshot + downstream job writes; old results cannot become current."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from time import monotonic
 from sqlalchemy import select
 from campus_backend.classification.collected_facts import (
     validate_collected_raw_reference,
@@ -8,6 +9,9 @@ from campus_backend.classification.collected_facts import (
 from campus_backend.core.artifacts import validate_artifact
 from campus_backend.core.persistence import storage_errors, write_transaction
 from campus_backend.collection.persistence.repository import enqueue_in, owns_lease, stamp
+from campus_backend.notice_decisions import infer_topics, topic_backend
+from campus_backend.notice_decisions.persistence.models import DecisionRow
+from campus_backend.notice_decisions.persistence.repository import publish_decision
 from .models import Notice, NoticeSource, NoticeVersion
 
 
@@ -77,8 +81,19 @@ class SQLAlchemyNoticeStore:
             job['id'] != f'document:{notice_id}:{content_version}' or job['kind'] != 'document'
         ):
             return False
+        started = monotonic()
+        # CPU/API work runs outside the write transaction. Check ownership and
+        # version again after inference before publishing either artifact.
+        with self.factory() as db, storage_errors():
+            notice = db.get(Notice, notice_id)
+            if not owns_lease(db, job, now) or notice is None or notice.latest_version != content_version:
+                return False
+            if facts is not None:
+                validate_collected_raw_reference(document, db.get(NoticeVersion, (notice_id, content_version)).raw)
+        method = topic_backend()
+        topic = infer_topics([document], backend=method)[0]
         with self.factory() as db, write_transaction(db):
-            if not owns_lease(db, job, now):
+            if not owns_lease(db, job, now + timedelta(seconds=monotonic() - started)):
                 return False
             row = db.get(Notice, notice_id)
             if row is None or row.latest_version != content_version:
@@ -101,6 +116,7 @@ class SQLAlchemyNoticeStore:
                     if not preserved:
                         row.fetch_status,row.fetch_error='stale','部分文件暂不可读，保留上一版本成功内容；新版本待核对'
                         return False
+            publish_decision(db, document, topic=topic, method=method)
             version.document, version.analysis, version.processed_at = document, analysis, stamp(now)
             row.current_version, row.title = row.latest_version, version.raw['payload']['title']
             row.fetch_status, row.fetch_error = document['payload'].get('body_status','title_only'), None
@@ -129,7 +145,8 @@ class SQLAlchemyNoticeStore:
 
     def _record(self, db, row):
         current = db.get(NoticeVersion, (row.id, row.current_version or row.latest_version))
-        return {'notice_id':row.id, 'school_id':row.school_id, 'source_id':row.source_id,
+        snapshot = db.get(DecisionRow, (row.id, row.current_version)) if row.current_version else None
+        return {'decision':snapshot.decision if snapshot else None, 'notice_id':row.id, 'school_id':row.school_id, 'source_id':row.source_id,
                 'source_ids':list(db.scalars(select(NoticeSource.source_id).where(NoticeSource.notice_id==row.id))),
                 'source_url':row.source_url, 'title':row.title, 'first_seen_at':iso(row.first_seen_at),
                 'last_seen_at':iso(row.last_seen_at), 'last_success_at':iso(row.last_success_at),

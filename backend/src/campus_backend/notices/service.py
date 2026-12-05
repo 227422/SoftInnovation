@@ -24,7 +24,8 @@ def _personal(row,profile,now):
                               status='title_only',now=now)
     if row.get('admitted_at'):
         document['payload']['first_seen_at']=row['admitted_at']
-    result=personalize(document,profile,now=now,analysis=row.get('analysis'))
+    result=personalize(document,profile,now=now,analysis=row.get('analysis'),
+                       decision=row.get('decision'))
     if row['current_version'] and row['current_version']!=row['latest_version']:
         result['uncertainties'].append('官网原件已变化，当前仍为上一成功版本；最新内容处理中，请核对官方原文')
         result['routing']['notify_eligible']=False

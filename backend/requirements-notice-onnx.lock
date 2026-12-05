@@ -1,0 +1,16 @@
+# Additional CPU inference dependencies; install after the backend dependencies.
+# No torch, transformers, MLX or GPU runtime is needed by the deployed classifier.
+onnxruntime==1.32.0
+numpy==2.5.5
+tokenizers==0.22.2
+protobuf==7.36.2
+flatbuffers==25.12.19
+huggingface-hub==0.36.2
+filelock==4.2.11
+fsspec==2026.9.0
+PyYAML==6.0.3
+requests==2.34.2
+tqdm==4.70.1
+hf-xet==1.8.0
+charset-normalizer==3.5.2
+urllib3==2.8.0

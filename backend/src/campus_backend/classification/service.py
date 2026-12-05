@@ -100,7 +100,7 @@ def analyze_document(document: dict, *, now=None, enhancer=None) -> dict:
                          status='complete', input_refs=[_reference(document)], producer=PRODUCER, now=moment)
 
 
-def personalize(document: dict, profile: dict | None, *, now=None, analysis=None) -> dict:
+def personalize(document: dict, profile: dict | None, *, now=None, analysis=None, decision=None) -> dict:
     """Return one unchanged classifier result plus current collector lifecycle."""
     notice = _notice(document)
     moment = as_moment(now) if now is not None else datetime.now(BEIJING)
@@ -114,14 +114,22 @@ def personalize(document: dict, profile: dict | None, *, now=None, analysis=None
     # a shared analysis is a provenance/version check, not authority to replace
     # current official facts or inject private fields.
     result.update(evaluate_visibility(notice, result, now=moment))
-    result['admission'] = assess_admission(document['payload'], scope=result.get('student_scope'))
-    admission = result['admission']['status']
-    verdict = (analysis['payload'].get('verdict') or {}) if analysis else {}
-    if (verdict.get('components', {}).get('category') == CATEGORY_VERSION
-            and verdict.get('admission') == admission == 'eligible' and verdict.get('category') in CATEGORIES):
-        result['student_category'] = verdict['category']
+    if decision is not None:
+        if (decision['notice_id'], decision['content_version']) != (document['notice_id'], document['content_version']):
+            raise ValueError('分类快照与原文版本不匹配')
+        admission = decision['admission']
+        result['admission'] = {'status': admission, 'reason': decision['reason'], 'evidence': decision['evidence']}
+        result['student_category'] = decision['category']
     else:
-        result['student_category'] = student_category(document['payload'], admission)
+        # Pre-0009 documents retain their existing read behavior until republished.
+        result['admission'] = assess_admission(document['payload'], scope=result.get('student_scope'))
+        admission = result['admission']['status']
+        verdict = (analysis['payload'].get('verdict') or {}) if analysis else {}
+        if (verdict.get('components', {}).get('category') == CATEGORY_VERSION
+                and verdict.get('admission') == admission == 'eligible' and verdict.get('category') in CATEGORIES):
+            result['student_category'] = verdict['category']
+        else:
+            result['student_category'] = student_category(document['payload'], admission)
     if admission != 'eligible':
         # 待核与排除都不产生主动推送；是否在列表中出现仍由模块五按展示规则决定。
         result['routing'] = dict(result.get('routing') or {}, notify_eligible=False)
