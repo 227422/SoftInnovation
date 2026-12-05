@@ -1,0 +1,101 @@
+{
+  "notice_id": "14f2a1248fc0806753768f7103ab315849b7861d",
+  "title": "中南大学计算机学院院关于举办2026年暑期招生宣讲开放日的通知",
+  "source": "计算机学院—通知公告",
+  "source_url": "https://cse.csu.edu.cn/info/1040/11379.htm",
+  "published_at": "2026-07-09",
+  "category": "development",
+  "raw_category": "development",
+  "deadline": {
+    "status": "known",
+    "value": "2026-07-20",
+    "precision": "date",
+    "source": "content",
+    "evidence": "2026年7月20日前完成对报名学生的报名审查",
+    "year_inferred": false,
+    "candidates": [
+      {
+        "value": "2026-07-10",
+        "role": "unknown",
+        "evidence": "报名时间：2026年7月10日—7月18日",
+        "source": "content",
+        "precision": "date",
+        "year_inferred": false
+      },
+      {
+        "value": "2026-07-18",
+        "role": "unknown",
+        "evidence": "报名时间：2026年7月10日—7月18日",
+        "source": "content",
+        "precision": "date",
+        "year_inferred": true
+      },
+      {
+        "value": "2026-07-24",
+        "role": "unknown",
+        "evidence": "举办时间：2026年7月24日",
+        "source": "content",
+        "precision": "date",
+        "year_inferred": false
+      },
+      {
+        "value": "2026-07-20",
+        "role": "student",
+        "evidence": "2026年7月20日前完成对报名学生的报名审查",
+        "source": "content",
+        "precision": "date",
+        "year_inferred": false
+      },
+      {
+        "value": null,
+        "role": "unknown",
+        "evidence": "1.时间安排：7月24日上午9:00-12：00",
+        "source": "content",
+        "precision": null,
+        "year_inferred": true,
+        "warning": "上午／下午等时段表达暂不解析，需确认准确时分"
+      },
+      {
+        "value": null,
+        "role": "unknown",
+        "evidence": "1.时间安排：7月24日下午15:00-17：00",
+        "source": "content",
+        "precision": null,
+        "year_inferred": true,
+        "warning": "上午／下午等时段表达暂不解析，需确认准确时分"
+      }
+    ],
+    "warnings": [
+      "上午／下午等时段表达暂不解析，需确认准确时分"
+    ]
+  },
+  "body_status": "full",
+  "follow": {
+    "notice_id": "14f2a1248fc0806753768f7103ab315849b7861d",
+    "starred": false,
+    "followed_at": null,
+    "version": 0
+  },
+  "student_category": "further_study",
+  "content": "为促进各高校优秀大学生之间的交流，计算机学院决定举办2026年暑期招生宣讲开放日活动（以下简称开放日活动），现将开放日活动相关事项通知如下。\n一、活动宗旨\n开放日活动旨在搭建学院与学生交流互动平台，活动期间学员有机会了解学院基本情况、师资力量、科研研究、人才培养和研究生招生政策，与相关专业教授进行交流，促进师生之间的相互了解，感受学校良好的教学科研氛围。\n二、申请条件\n（一）热爱祖国，拥护中国共产党的领导，愿为祖国建设服务；\n（二）遵纪守法，品行端正，无任何考试作弊和剽窃他人学术成果记录；\n（三）经教育部批准具有推免资格高校的2027届优秀本科生；\n（四）学习成绩优异，综合素质高，有志于从事科学研究工作，有较强的研究能力。\n三、申请专业\n081200 计算机科学与技术\n085400 电子信息\n990300 低空技术与工程\n四、报名时间与方式\n报名时间：2026年7月10日—7月18日。\n报名方式：线上报名，登录“中南大学2026年优秀大学生暑期招生宣讲开放日”网站报名，报名链接：https://yjszsgl.csu.edu.cn/zsglxly/tmsgl/default.aspx。\n五、活动时间与方式\n举办时间：2026年7月24日。\n举办方式：线上举办。\n六、资格审查\n2026年7月20日前完成对报名学生的报名审查，学生可通过报名网站点击“申请状态查询”，如状态为“申请信息院系审核合格”即为取得报名资格。申请状态显示为“申请信息院系审核合格”的学生填写【WPS表单】「2026年开放日宣讲学生申报材料收集」https://f.wps.cn/ksform/h/write/o7OroiYc/。提交材料如下【按下列顺序将所有材料整理成一个PDF文档】：\n（一）本人身份证和学生证；\n（二）网上报名《申请表》一份；\n（三）个人自述：含个人简历、参加本次开放日活动的原因、目的和期望等；\n（四）学习成绩单及成绩排名证明（由所在学校或院系教务部门加盖公章）；\n（五）大学英语四级或六级考试成绩单；\n（六）学术成果（包括公开发表论文、出版著作、获得专利、获得学术科技奖项、承担课题或者其他具有学术水平的工作成果）；\n（七）获得的各类荣誉、表彰、奖励证书等；\n（八）CCF-CSP认证成绩单。\n七、具体活动安排\n（一）宣讲活动\n1.时间安排：7月24日上午9:00-12：00\n2.地点：线上进行（具体安排另行通知）\n3.会议议程：\n（1）学院宣讲。介绍学院基本情况、科研情况、招生政策解读和人才培养情况等。\n（2）团队宣讲。介绍团队的科研、招生和人才培养情况。\n（二）师生互动\n1.时间安排：7月24日下午15:00-17：00\n2.地点：腾讯会议线上交流（另行通知）\n深入了解教师的科研、招生和人才培养情况。\n八、其他说明\n申请人应提供真实、准确的材料。凡在报名等各环节中弄虚作假者，一经查实，取消参加开放日活动资格。\n九、联系方式\n联系人：雷老师\n联系电话：0731-88879609\n联系邮箱：cseyb@csu.edu.cn\n联系地址：湖南省长沙市岳麓区中南大学潇湘校区\n计算机学院研究生招生QQ群：235547302",
+  "access_reason": null,
+  "sources": [
+    {
+      "name": "计算机学院—通知公告",
+      "url": "https://cse.csu.edu.cn/info/1040/11379.htm"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "eba006cdd9c8f47bb348a9505ed5e23e0d47aa0d1cefe4d929193f97a3cf0de8",
+      "path": "eb/eba006cdd9c8f47bb348a9505ed5e23e0d47aa0d1cefe4d929193f97a3cf0de8",
+      "sha256": "eba006cdd9c8f47bb348a9505ed5e23e0d47aa0d1cefe4d929193f97a3cf0de8",
+      "media_type": "text/html",
+      "filename": "original.html",
+      "url": "https://cse.csu.edu.cn/info/1040/11379.htm",
+      "size": 56525,
+      "status": "complete",
+      "role": "original_html"
+    }
+  ]
+}
