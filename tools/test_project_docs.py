@@ -26,7 +26,7 @@ class ProjectDocsTests(unittest.TestCase):
                       and node.func.attr == 'include_router'}
         files = [src / 'app.py']
         for node in app.body:
-            if isinstance(node, ast.ImportFrom) and node.module and node.module.endswith('.router'):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.endswith(('.router', '.v2_router')):
                 if any((name.asname or name.name) in registered for name in node.names):
                     files.append(src.joinpath(*node.module.split('.')).with_suffix('.py'))
         actual = set()
@@ -46,7 +46,7 @@ class ProjectDocsTests(unittest.TestCase):
         documented = re.findall(r'^\| (GET|POST|PATCH|PUT|DELETE) \| `([^`]+)`', DOCUMENT.read_text(), re.M)
         self.assertEqual(len(documented), len(set(documented)), 'duplicate route in document')
         self.assertEqual(set(documented), actual)
-        self.assertEqual(len(actual), 24)
+        self.assertEqual(len(actual), 27)
 
     def test_schedule_scope_is_consistent_across_documents(self):
         overview = DOCUMENT.read_text()

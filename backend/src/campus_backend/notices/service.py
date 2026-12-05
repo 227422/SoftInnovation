@@ -7,6 +7,7 @@ from campus_backend.classification.lifecycle import deadline_moment
 from campus_backend.core.artifacts import make_artifact
 from campus_backend.core.errors import AppError
 from campus_backend.sources.service import public_source
+from campus_backend.subscriptions.query import notice_identity, student_visible
 
 
 def profile_input(profile):
@@ -70,15 +71,35 @@ def sort_key(result):
     return (-published, result['notice_id'])
 
 
-def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None,category=None):
+def _current_row(row, decisions, now):
+    if decisions is None:
+        return row
+    context = decisions.subscription_context(row['notice_id'], now=now)
+    if context is None:
+        return None
+    version = context['decision']['content_version']
+    return row | {'document': context['document'], 'decision': context['decision'],
+                  'current_version': version, 'latest_version': context['latest_version'],
+                  'analysis': row['analysis'] if row['current_version'] == version else None}
+
+
+def _visible(row, result, profile, document):
+    decision = row.get('decision') or {'admission': result['admission']['status'], 'audience': None}
+    return student_visible(decision, notice_identity(profile), document['payload'])
+
+
+def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None,category=None,decisions=None):
     match,school_id,profile_version=profile_input(profile)
     results=[]
     last_updated=None
     for row in store.list(school_id):
         if only_ids is not None and row['notice_id'] not in only_ids:
             continue
-        result,_=_personal(row,match,now)
-        if result['admission']['status'] != 'eligible' or (category and result['student_category'] != category):
+        row = _current_row(row, decisions, now)
+        if row is None:
+            continue
+        result,document=_personal(row,match,now)
+        if not _visible(row,result,profile,document) or (category and result['student_category'] != category):
             continue
         results.append(result)
         if row['last_success_at'] and (last_updated is None or row['last_success_at']>last_updated):
@@ -91,19 +112,22 @@ def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None,category=No
             'coverage_url':'/v1/sources','collection_status_url':'/v1/collection/status'}
 
 
-def readable_notice(store, profile, notice_id, *, now):
+def readable_notice(store, profile, notice_id, *, now, decisions=None):
     match,school_id,_=profile_input(profile)
     row=store.get(notice_id)
     if row is None or row['school_id']!=school_id:
         raise AppError(404,'notice_not_found','未找到该通知')
+    row = _current_row(row, decisions, now)
+    if row is None:
+        raise AppError(404,'notice_not_found','未找到该通知')
     result,document=_personal(row,match,now)
-    if result['admission']['status'] != 'eligible':
+    if not _visible(row,result,profile,document):
         raise AppError(404,'notice_not_found','未找到该通知')
     return row, result, document
 
 
-def get_notice(store,sources,profile,notice_id,*,now):
-    row, result, document = readable_notice(store, profile, notice_id, now=now)
+def get_notice(store,sources,profile,notice_id,*,now,decisions=None):
+    row, result, document = readable_notice(store, profile, notice_id, now=now, decisions=decisions)
     version = profile.version if profile else 0
     payload=document['payload']
     result.update({'content':payload.get('content',''), 'segments':payload.get('segments',[]),

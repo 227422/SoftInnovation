@@ -41,17 +41,31 @@ class SQLAlchemyFollowStore:
             )
             return [row.notice_id for row in rows]
 
-    def set(self, user_id: str, notice_id: str, starred: bool, expected_version, now: float):
+    def followed(self, user_id: str) -> dict:
+        """One coherent active-state snapshot for both page membership and cards."""
+        with storage_errors():
+            rows = self.db.scalars(select(NoticeFollow).where(
+                NoticeFollow.user_id == user_id, NoticeFollow.starred.is_(True)))
+            return {row.notice_id: _view(row) for row in rows}
+
+    def set(self, user_id: str, notice_id: str, starred: bool, expected_version, now: float,
+            *, check_visible=None):
         """Returns the new state, or None when expected_version no longer matches."""
         with write_transaction(self.db):
+            if check_visible is not None:
+                check_visible()
             row = self.db.get(NoticeFollow, (user_id, notice_id))
             current = row.version if row is not None else 0
             if expected_version is not None and int(expected_version) != current:
                 return None
             if row is None:
-                row = NoticeFollow(user_id=user_id, notice_id=notice_id, starred=starred, version=1,
-                                   followed_at=now if starred else None, updated_at=now)
+                if not starred:
+                    return {'notice_id': notice_id, 'starred': False, 'followed_at': None, 'version': 0}
+                row = NoticeFollow(user_id=user_id, notice_id=notice_id, starred=True, version=1,
+                                   followed_at=now, updated_at=now)
                 self.db.add(row)
+            elif row.starred == starred:
+                return _view(row)
             else:
                 row.starred = starred
                 if starred and row.followed_at is None:

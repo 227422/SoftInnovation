@@ -34,7 +34,7 @@ def test_clean_migration_is_repeatable_and_seed_complete(tmp_path):
         assert connection.scalar(text('select count(*) from catalog_schools')) == 1
         assert connection.scalar(text('select count(*) from catalog_colleges')) == 31
         assert connection.scalar(text('select count(*) from catalog_majors')) == 101
-        assert connection.scalar(text('select version_num from alembic_version')) == '0006_notice_follows'
+        assert connection.scalar(text('select version_num from alembic_version')) == '0011_notice_reads'
         assert {'auth_sessions', 'student_preferences', 'preferences_idempotency'} <= set(
             inspect(connection).get_table_names()
         )

@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, Float, ForeignKey, String, Text
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, String, Text, false
 from sqlalchemy.orm import Mapped, mapped_column
 from campus_backend.core.db import Base
 
@@ -36,3 +36,11 @@ class NoticeSource(Base):
     __tablename__ = 'notice_sources'
     notice_id: Mapped[str] = mapped_column(ForeignKey('notices.id'), primary_key=True)
     source_id: Mapped[str] = mapped_column(String(160), primary_key=True)
+
+
+class NoticeRead(Base):
+    __tablename__ = 'notice_reads'
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey('users.id'), primary_key=True)
+    notice_id: Mapped[str] = mapped_column(String(80), ForeignKey('notices.id'), primary_key=True)
+    read: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    updated_at: Mapped[float] = mapped_column(Float)

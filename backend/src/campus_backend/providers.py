@@ -115,9 +115,25 @@ def build_fact_worker(run_dir, *, replay=None, transport=None, clock=None):
 
 
 def get_subscription_service(request: Request, db: Session = Depends(get_db)):
-    """Module 5 can inject this service; this module does not expose a v2 route yet."""
+    """Module 5 injects the shared subscription service without changing its handoff."""
     from .notice_decisions.persistence.repository import DecisionStore
     from .subscriptions.service import SubscriptionService
     return SubscriptionService(get_profile_store(db), get_questionnaire_store(db),
                                get_notice_store(request), DecisionStore(request.app.state.session_factory),
                                clock=request.app.state.clock)
+
+
+def get_decision_store(request: Request):
+    from .notice_decisions.persistence.repository import DecisionStore
+    return DecisionStore(request.app.state.session_factory)
+
+
+def get_read_store(db: Session = Depends(get_db)):
+    from .notices.persistence.read_repository import SQLAlchemyReadStore
+    return SQLAlchemyReadStore(db)
+
+
+def get_notice_reader(subscriptions=Depends(get_subscription_service),
+                      follows=Depends(get_follow_store), reads=Depends(get_read_store)):
+    from .notices.v2_service import NoticeReader
+    return NoticeReader(subscriptions, follows, reads)
