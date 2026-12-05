@@ -9,10 +9,13 @@ sealed interface Screen {
     data object Auth : Screen
 
     /**
-     * 身份资料。[onboarding] 为 true 表示注册后的首次填写，
-     * 保存或跳过后进入画像问卷；从「我的」进来修改时只改身份。
+     * 身份资料。[onboarding] 为 true 表示注册后的首次填写，保存后进入画像问卷，也可跳过直接浏览全部通知；
+     * [returnToQuestionnaire] 为 true 表示由问卷 422 profile_incomplete 引导而来，保存或返回时回到原问卷并保留草稿。
      */
-    data class ProfileSetup(val onboarding: Boolean = false) : Screen
+    data class ProfileSetup(
+        val onboarding: Boolean = false,
+        val returnToQuestionnaire: Boolean = false,
+    ) : Screen
 
     /** 问卷前的介绍页：名词解释，按钮「开始刻画」进入问卷。 */
     data class Intro(val onboarding: Boolean = true) : Screen

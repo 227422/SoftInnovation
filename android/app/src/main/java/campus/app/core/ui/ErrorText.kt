@@ -18,6 +18,9 @@ fun ApiError.describe(): String = when (this) {
     ApiError.VersionConflict -> "内容已被其他设备更新，请重新读取后再保存"
     ApiError.KeyPayloadConflict -> "这次提交与之前的记录不一致，请重新操作"
     ApiError.FeedChanged -> "列表已变化，正在重新读取第一页"
+    ApiError.ListChanged -> "订阅或筛选条件已变化，请重新读取首屏"
+    ApiError.ProfileIncomplete -> "请先完善学校、学院、专业和年级资料"
+    ApiError.InvalidCursor -> "分页标识已失效，请重新读取首屏"
     is ApiError.Validation -> if (fields.isEmpty()) {
         "输入内容不符合要求：$message"
     } else {

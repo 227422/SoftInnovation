@@ -10,6 +10,72 @@ package campus.app.core.model
  * - 日期/收益/面向群体/文件状态标签由后端生成，前端只显示，不从中文文本反推日期或优先级。
  */
 
+/** 通知列表三视图：默认订阅、全部适用、我的关注。 */
+enum class NoticeView(val label: String, val wire: String) {
+    SUBSCRIBED("订阅", "subscribed"),
+    BROWSE("全部", "browse"),
+    FOLLOWING("关注", "following"),
+    ;
+
+    companion object {
+        fun from(raw: String?): NoticeView? =
+            entries.firstOrNull { it.wire == raw?.trim()?.lowercase() }
+    }
+}
+
+/** 竞赛本院认定角标状态。表外或他院在册不产生角标（null）。 */
+enum class ContestBadgeStatus(val label: String, val wire: String) {
+    CONFIRMED("本院已核实", "confirmed"),
+    UNVERIFIED("在册待核", "unverified"),
+    ;
+
+    companion object {
+        fun from(raw: String?): ContestBadgeStatus? =
+            entries.firstOrNull { it.wire == raw?.trim()?.lowercase() }
+    }
+}
+
+data class ContestBadge(
+    val collegeId: String,
+    val contestId: String,
+    val status: ContestBadgeStatus,
+    val label: String,
+)
+
+/** 通知参与开放状态：严格以服务端判定为准，客户端不得凭本机时间自行推算。 */
+enum class OpenState(val label: String, val wire: String) {
+    OPEN("进行中", "open"),
+    CLOSED("已截止", "closed"),
+    UNKNOWN("时期待确认", "unknown"),
+    ;
+
+    companion object {
+        fun from(raw: String?): OpenState? =
+            entries.firstOrNull { it.wire == raw?.trim()?.lowercase() }
+    }
+}
+
+/** v2 通知列表查询条件。非竞赛分类时自动清除隐藏的竞赛二级筛选。 */
+data class NoticeQuery(
+    val view: NoticeView = NoticeView.SUBSCRIBED,
+    val category: Category? = null,
+    val q4MatchOnly: Boolean = false,
+    val contestBadge: ContestBadgeStatus? = null,
+) {
+    fun normalized(): NoticeQuery =
+        if (category == Category.COMPETITION) {
+            this
+        } else {
+            copy(q4MatchOnly = false, contestBadge = null)
+        }
+}
+
+/** 已读目标状态响应（无版本号）。 */
+data class ReadState(
+    val noticeId: String,
+    val read: Boolean,
+)
+
 /** 学生通知主类。UNKNOWN 用于未获判定的历史数据。 */
 enum class Category(val label: String, val wire: String) {
     COMPETITION("竞赛", "competition"),
@@ -316,7 +382,7 @@ enum class BodyStatus(val label: String) {
 
     companion object {
         fun from(raw: String?): BodyStatus = when (raw?.trim()?.lowercase()) {
-            "full" -> FULL
+            "full", "complete" -> FULL
             "partial" -> PARTIAL
             "title_only" -> TITLE_ONLY
             "unavailable" -> UNAVAILABLE
@@ -396,6 +462,7 @@ data class NoticeItem(
     val noticeId: String,
     val title: String,
     val sourceName: String? = null,
+    val sourceUrl: String? = null,
     val category: Category = Category.UNKNOWN,
     val categoryPending: Boolean = false,
     val publishedAt: String? = null,
@@ -408,8 +475,14 @@ data class NoticeItem(
     val match: MatchInfo = MatchInfo(),
     val lifecycle: Lifecycle = Lifecycle(),
     val follow: FollowState = FollowState(),
+    val read: Boolean = false,
+    val contestBadge: ContestBadge? = null,
+    val q4Match: Boolean = false,
+    val openState: OpenState = OpenState.UNKNOWN,
+    val closesAt: String? = null,
     val contentVersion: String? = null,
     val latestVersion: String? = null,
+    val updating: Boolean = false,
     val evaluationContext: EvaluationContext = EvaluationContext(),
     val bodyStatus: BodyStatus = BodyStatus.UNKNOWN,
     val accessReason: AccessReason = AccessReason.NONE,
@@ -418,7 +491,7 @@ data class NoticeItem(
 ) {
     /** 展示依据落后于已取得的最新原件时提示"有更新"。 */
     val hasUpdate: Boolean
-        get() = contentVersion != null && latestVersion != null && contentVersion != latestVersion
+        get() = updating || (contentVersion != null && latestVersion != null && contentVersion != latestVersion)
 
     val hasPendingBenefit: Boolean
         get() = benefitLabels.any { it.verification == BenefitVerificationState.PENDING }
@@ -440,6 +513,7 @@ data class NoticeItem(
 /** 一类通知的一页结果；首页和关注页共用同一结构。 */
 data class NoticePage(
     val items: List<NoticeItem> = emptyList(),
+    val nextCursor: String? = null,
     val total: Int = 0,
     val offset: Int = 0,
     val limit: Int = 0,
@@ -470,6 +544,7 @@ data class PolicyRef(
 /** 附件状态。附件失败不覆盖已取得正文。 */
 enum class AttachmentStatus(val label: String, val wire: String) {
     AVAILABLE("可打开", "available"),
+    UNAVAILABLE("暂不可用", "unavailable"),
     RESTRICTED("受限", "restricted"),
     FAILED("读取失败", "failed"),
     PENDING("处理中", "pending"),
@@ -479,6 +554,7 @@ enum class AttachmentStatus(val label: String, val wire: String) {
     companion object {
         fun from(raw: String?): AttachmentStatus = when (raw?.trim()?.lowercase()) {
             "available" -> AVAILABLE
+            "unavailable" -> UNAVAILABLE
             "restricted" -> RESTRICTED
             "failed" -> FAILED
             "pending" -> PENDING
@@ -525,6 +601,7 @@ data class EvidenceRef(
 data class NoticeDetail(
     val item: NoticeItem,
     val body: String? = null,
+    val accessReasonText: String? = null,
     val segments: List<BodySegment> = emptyList(),
     val sourceUrl: String? = null,
     val sources: List<NoticeSource> = emptyList(),

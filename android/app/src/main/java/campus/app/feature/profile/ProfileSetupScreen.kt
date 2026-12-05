@@ -111,6 +111,8 @@ private fun validationText(error: ApiError.Validation): String {
 fun ProfileSetupScreen(
     continueLabel: String = "下一步",
     onContinue: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    onSkipToBrowse: (() -> Unit)? = null,
 ) {
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
@@ -582,7 +584,16 @@ fun ProfileSetupScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = { TopAppBar(title = { Text("设置我的身份") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("设置我的身份") },
+                navigationIcon = {
+                    if (onBack != null) {
+                        TextButton(onClick = onBack) { Text("返回") }
+                    }
+                },
+            )
+        },
     ) { padding ->
         if (initialLoading) {
             Column(modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -728,6 +739,16 @@ fun ProfileSetupScreen(
                         Text("保存中…")
                     } else {
                         Text(continueLabel)
+                    }
+                }
+                if (onSkipToBrowse != null) {
+                    Spacer(Modifier.height(6.dp))
+                    TextButton(
+                        onClick = onSkipToBrowse,
+                        enabled = !saving,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("暂不填写，先逛逛全部通知")
                     }
                 }
                 Spacer(Modifier.height(16.dp))

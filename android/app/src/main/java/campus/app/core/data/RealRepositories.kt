@@ -5,21 +5,26 @@ import campus.app.core.model.Category
 import campus.app.core.model.FollowState
 import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticePage
+import campus.app.core.model.NoticeQuery
+import campus.app.core.model.NoticeView
 import campus.app.core.model.PreferenceKind
 import campus.app.core.model.Preferences
-import campus.app.core.model.QuestionnaireSave
-import campus.app.core.data.QuestionnaireCatalogLoader
-import campus.app.core.network.QuestionnaireMappers
 import campus.app.core.model.ProfileEdit
 import campus.app.core.model.ProfileResponse
+import campus.app.core.model.QuestionnaireSave
+import campus.app.core.model.ReadState
 import campus.app.core.network.ApiClient
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 import campus.app.core.network.ContractStatus
 import campus.app.core.network.JsonKit
 import campus.app.core.network.Mappers
+import campus.app.core.network.QuestionnaireMappers
 import campus.app.core.network.map
+import campus.app.core.session.AuthGeneration
 import campus.app.core.storage.KeyValueStore
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -28,7 +33,10 @@ import java.util.UUID
  * 真实资料/偏好实现（Env = LOCAL / REAL）。
  * 已实现接口按契约使用正文 expected_version；重试时由界面复用同一个幂等键。
  */
-class RealProfileRepository(private val api: ApiClient) : ProfileRepository {
+class RealProfileRepository(
+    private val api: ApiClient,
+    private val onIdentityOrPreferenceChanged: () -> Unit = {},
+) : ProfileRepository {
 
     override suspend fun schools(prefix: String?) = api.catalogSchools(prefix)
 
@@ -44,7 +52,9 @@ class RealProfileRepository(private val api: ApiClient) : ProfileRepository {
     override suspend fun load() = api.myProfile()
 
     override suspend fun save(edit: ProfileEdit, idempotencyKey: String): ApiResult<ProfileResponse> =
-        api.saveProfile(edit, idempotencyKey).map { Mappers.profileResponse(it) }
+        api.saveProfile(edit, idempotencyKey).map { Mappers.profileResponse(it) }.also {
+            if (it is ApiResult.Success) onIdentityOrPreferenceChanged()
+        }
 
     override suspend fun loadPreferences() = api.myPreferences()
 
@@ -75,20 +85,28 @@ class RealProfileRepository(private val api: ApiClient) : ProfileRepository {
             signatureSpecified = save.signatureSpecified,
             expectedVersion = save.expectedVersion,
             idempotencyKey = idempotencyKey,
-        ).map { QuestionnaireMappers.answers(it) }
+        ).map { QuestionnaireMappers.answers(it) }.also {
+            if (it is ApiResult.Success) onIdentityOrPreferenceChanged()
+        }
 
     override fun newIdempotencyKey(): String = UUID.randomUUID().toString()
 }
 
-/** 阅读接口按学生主类筛选后分页，缓存分别按查询保存。 */
-private const val NOTICE_CACHE_VERSION = "student-categories-v1"
-
+/**
+ * 真实 v2 通知仓库：
+ * - 所有请求发前锁定 (userId, authGeneration, readEpoch)，响应写回前再次核对，彻底阻止切号迟到响应污染缓存；
+ * - 有效网络 GET 将高版本关注状态持久化到 FollowStore，避免回退离线缓存时倒退；
+ * - 详情返回 404 时主动清除详情与受影响列表缓存；学籍或问卷保存后主动清空该账号 v2 列表缓存；
+ * - 422 profile_incomplete、409 list_changed、422 invalid_cursor 绝不回退旧缓存。
+ */
 class RealNoticeRepository(
     private val api: ApiClient,
     private val store: KeyValueStore,
     private val envNamespace: String,
     private val userIdProvider: () -> String?,
     private val followStore: FollowStore,
+    private val authGeneration: AuthGeneration = AuthGeneration(),
+    private val readCoordinator: ReadStateCoordinator = ReadStateCoordinator(),
 ) : NoticeRepository {
 
     override val feedFeature: ContractFeature
@@ -105,24 +123,54 @@ class RealNoticeRepository(
             name = "我的关注",
         )
 
-    override suspend fun feed(category: Category?, offset: Int, limit: Int): PageResult {
+    override suspend fun page(query: NoticeQuery, cursor: String?, limit: Int): PageResult {
         if (!ContractStatus.NOTICE_FEED_IMPLEMENTED) {
             return PageResult.Failed(ApiError.ContractPending("S3", "通知列表"))
         }
-        return when (val result = api.notices(category?.wire, offset, limit)) {
+        val norm = query.normalized()
+        val reqUser = currentUserId()
+        val reqGen = authGeneration.current()
+        val fetchEpoch = readCoordinator.currentEpoch()
+
+        val result = api.noticesV2(
+            viewWire = norm.view.wire,
+            categoryWire = norm.category?.wire,
+            cursor = cursor,
+            limit = limit,
+            q4MatchOnly = norm.q4MatchOnly,
+            contestBadgeWire = norm.contestBadge?.wire,
+        )
+
+        // 切号或退出后迟到的响应：不写任何缓存或状态，直接作废。
+        if (!sameSession(reqUser, reqGen)) {
+            return PageResult.Failed(ApiError.SessionInvalid)
+        }
+
+        return when (result) {
             is ApiResult.Success -> {
                 val raw = result.value
-                if (offset == 0) {
-                    store.putString(cacheKey(category), raw.toString())
-                    store.putString(syncKey(category), now())
+                val parsed = Mappers.noticePageV2(raw)
+                    ?: return PageResult.Failed(
+                        ApiError.Unknown("bad_page", "通知列表数据结构不符合预期", null),
+                    )
+                if (cursor == null) {
+                    val key = CacheKey.listV2(envNamespace, reqUser, norm)
+                    store.putString(key, raw.toString())
+                    store.putString(CacheKey.syncListV2(envNamespace, reqUser, norm), now())
+                    rememberListKey(reqUser, key)
                 }
-                PageResult.Fresh(followStore.mergePage(Mappers.appPage(raw)))
+                val withFollows = followStore.recordPageFor(reqUser, parsed)
+                val reconciled = readCoordinator.reconcilePage(reqUser, reqGen, withFollows, fetchEpoch)
+                PageResult.Fresh(reconciled)
             }
 
             is ApiResult.Failure -> {
-                if (offset == 0 && isRetryableFailure(result.error)) {
-                    cachedFeed(category)?.let { page ->
-                        PageResult.Cached(page.copy(items = page.items.take(limit), limit = limit), store.getString(syncKey(category)))
+                if (cursor == null && isRetryableFailure(result.error)) {
+                    cachedPageFor(reqUser, reqGen, norm)?.let { cached ->
+                        PageResult.Cached(
+                            page = cached.copy(items = cached.items.take(limit)),
+                            cachedAt = store.getString(CacheKey.syncListV2(envNamespace, reqUser, norm)),
+                        )
                     } ?: PageResult.Failed(result.error)
                 } else {
                     PageResult.Failed(result.error)
@@ -131,53 +179,62 @@ class RealNoticeRepository(
         }
     }
 
-    override suspend fun follows(offset: Int, limit: Int): PageResult {
-        if (!ContractStatus.FOLLOWS_IMPLEMENTED) {
-            return PageResult.Failed(ApiError.ContractPending("S4", "我的关注"))
-        }
-        return when (val result = api.follows(offset, limit)) {
-            is ApiResult.Success -> {
-                val raw = result.value
-                val page = Mappers.appPage(raw)
-                if (offset == 0) {
-                    store.putString(followsCacheKey(), raw.toString())
-                    store.putString(followsSyncKey(), now())
-                }
-                PageResult.Fresh(followStore.mergePage(page))
-            }
+    override suspend fun feed(category: Category?, offset: Int, limit: Int): PageResult =
+        page(NoticeQuery(view = NoticeView.BROWSE, category = category), cursor = null, limit = limit)
 
-            is ApiResult.Failure -> {
-                if (offset == 0 && isRetryableFailure(result.error)) {
-                    cachedFollows()?.let { page ->
-                        PageResult.Cached(page, store.getString(followsSyncKey()))
-                    } ?: PageResult.Failed(result.error)
-                } else {
-                    PageResult.Failed(result.error)
-                }
-            }
-        }
-    }
+    override suspend fun follows(offset: Int, limit: Int): PageResult =
+        page(NoticeQuery(view = NoticeView.FOLLOWING), cursor = null, limit = limit)
 
     override suspend fun detail(noticeId: String): DetailResult {
         if (!ContractStatus.NOTICE_DETAIL_IMPLEMENTED) {
             return DetailResult.Failed(ApiError.ContractPending("S3", "通知详情"))
         }
-        return when (val result = api.noticeDetail(noticeId)) {
+        val reqUser = currentUserId()
+        val reqGen = authGeneration.current()
+        val fetchEpoch = readCoordinator.currentEpoch()
+
+        val result = api.noticeDetailV2(noticeId)
+
+        if (!sameSession(reqUser, reqGen)) {
+            return DetailResult.Failed(ApiError.SessionInvalid)
+        }
+
+        return when (result) {
             is ApiResult.Success -> {
                 val raw = result.value
-                val detail = Mappers.appDetail(raw)
+                val parsed = Mappers.noticeDetailV2(raw)
                     ?: return DetailResult.Failed(
                         ApiError.Unknown("bad_detail", "详情结构不完整", null),
                     )
-                store.putString(detailKey(noticeId), raw.toString())
-                store.putString(detailSyncKey(noticeId), now())
-                DetailResult.Fresh(mergeFollow(detail))
+                store.putString(CacheKey.detailV2(envNamespace, reqUser, noticeId), raw.toString())
+                store.putString(CacheKey.syncDetailV2(envNamespace, reqUser, noticeId), now())
+                val mergedFollow = followStore.recordFor(reqUser, parsed.item.follow)
+                val mergedRead = readCoordinator.reconcileFetch(
+                    userId = reqUser,
+                    generation = reqGen,
+                    noticeId = noticeId,
+                    serverRead = parsed.item.read,
+                    fetchEpoch = fetchEpoch,
+                )
+                DetailResult.Fresh(
+                    parsed.copy(
+                        item = parsed.item.copy(follow = mergedFollow, read = mergedRead),
+                    ),
+                )
             }
 
             is ApiResult.Failure -> {
+                if (result.error == ApiError.NoticeNotFound) {
+                    // 明确 404：立即清除该通知详情缓存与当前账号列表缓存，防止断网后复现已确认不可见通知。
+                    invalidateNoticeOnNotFound(reqUser, noticeId)
+                    return DetailResult.Failed(result.error)
+                }
                 if (isRetryableFailure(result.error)) {
-                    cachedDetail(noticeId)?.let { detail ->
-                        DetailResult.Cached(detail, store.getString(detailSyncKey(noticeId)))
+                    cachedDetailFor(reqUser, reqGen, noticeId)?.let { cached ->
+                        DetailResult.Cached(
+                            detail = cached,
+                            cachedAt = store.getString(CacheKey.syncDetailV2(envNamespace, reqUser, noticeId)),
+                        )
                     } ?: DetailResult.Failed(result.error)
                 } else {
                     DetailResult.Failed(result.error)
@@ -195,56 +252,146 @@ class RealNoticeRepository(
         if (!ContractStatus.FOLLOW_WRITE_IMPLEMENTED) {
             return ApiResult.Failure(ApiError.ContractPending("S4", "关注"))
         }
-        return when (val result = api.putFollow(noticeId, starred, expectedVersion, idempotencyKey)) {
-            is ApiResult.Success -> ApiResult.Success(followStore.record(Mappers.follow(result.value, noticeId)))
-            is ApiResult.Failure -> result
+        val reqUser = currentUserId()
+        val reqGen = authGeneration.current()
+        val result = api.putFollow(noticeId, starred, expectedVersion, idempotencyKey)
+        if (!sameSession(reqUser, reqGen)) {
+            return ApiResult.Failure(ApiError.SessionInvalid)
+        }
+        return when (result) {
+            is ApiResult.Success -> {
+                val recorded = followStore.recordFor(reqUser, Mappers.follow(result.value, noticeId))
+                // 关注成员变更后清除 following 列表缓存，避免离线展示已取消关注的条目。
+                invalidateViewCaches(reqUser, NoticeView.FOLLOWING)
+                ApiResult.Success(recorded)
+            }
+
+            is ApiResult.Failure -> {
+                if (result.error == ApiError.NoticeNotFound) {
+                    invalidateNoticeOnNotFound(reqUser, noticeId)
+                }
+                result
+            }
         }
     }
 
-    override fun cachedFeed(category: Category?): NoticePage? {
-        val raw = store.getString(cacheKey(category)) ?: return null
-        val obj = JsonKit.parseObject(raw) ?: return null
-        return followStore.mergePage(Mappers.appPage(obj))
+    override suspend fun setRead(noticeId: String, read: Boolean): ApiResult<ReadState> {
+        val reqUser = currentUserId()
+        val reqGen = authGeneration.current()
+        return readCoordinator.write(
+            userId = reqUser,
+            expectedGeneration = reqGen,
+            currentUser = { currentUserId() },
+            currentGeneration = { authGeneration.current() },
+            noticeId = noticeId,
+            targetRead = read,
+            networkCall = {
+                api.putNoticeRead(noticeId, read).map { Mappers.readStateV2(it) }
+            },
+        ).also { outcome ->
+            if (outcome is ApiResult.Failure && outcome.error == ApiError.NoticeNotFound && sameSession(reqUser, reqGen)) {
+                invalidateNoticeOnNotFound(reqUser, noticeId)
+            }
+        }
     }
 
-    override fun cachedDetail(noticeId: String): NoticeDetail? {
-        val raw = store.getString(detailKey(noticeId)) ?: return null
-        val obj = JsonKit.parseObject(raw) ?: return null
-        return Mappers.appDetail(obj)?.let { mergeFollow(it) }
+    override fun cachedPage(query: NoticeQuery): NoticePage? =
+        cachedPageFor(currentUserId(), authGeneration.current(), query.normalized())
+
+    override fun cachedFeed(category: Category?): NoticePage? =
+        cachedPage(NoticeQuery(view = NoticeView.BROWSE, category = category))
+
+    override fun cachedDetail(noticeId: String): NoticeDetail? =
+        cachedDetailFor(currentUserId(), authGeneration.current(), noticeId)
+
+    override fun invalidateListCaches() {
+        clearAllListCaches(currentUserId())
     }
 
     override fun newIdempotencyKey(): String = UUID.randomUUID().toString()
 
-    // ------------------------------------------------------------ 内部
+    // ------------------------------------------------------------ 内部保护与缓存管理
+
+    private fun sameSession(reqUser: String, reqGen: Long): Boolean =
+        currentUserId() == reqUser && authGeneration.current() == reqGen
 
     private fun isRetryableFailure(error: ApiError): Boolean =
         error.isNetworkFailure || error is ApiError.ServiceUnavailable
 
-    private fun mergeFollow(detail: NoticeDetail): NoticeDetail =
-        detail.copy(item = detail.item.copy(follow = followStore.merge(detail.item.follow)))
-
-    private fun cachedFollows(): NoticePage? {
-        val raw = store.getString(followsCacheKey()) ?: return null
+    private fun cachedPageFor(userId: String, generation: Long, query: NoticeQuery): NoticePage? {
+        val raw = store.getString(CacheKey.listV2(envNamespace, userId, query)) ?: return null
         val obj = JsonKit.parseObject(raw) ?: return null
-        return followStore.mergePage(Mappers.appPage(obj))
+        val parsed = Mappers.noticePageV2(obj) ?: return null
+        val mergedFollows = followStore.mergePageFor(userId, parsed)
+        val filtered = if (query.view == NoticeView.FOLLOWING) {
+            mergedFollows.copy(items = mergedFollows.items.filter { it.follow.starred })
+        } else {
+            mergedFollows
+        }
+        return readCoordinator.applyKnownPage(userId, generation, filtered)
     }
 
-    private fun cacheKey(category: Category?): String =
-        CacheKey.list(envNamespace, userId(), category?.wire ?: "all", NOTICE_CACHE_VERSION)
+    private fun cachedDetailFor(userId: String, generation: Long, noticeId: String): NoticeDetail? {
+        val raw = store.getString(CacheKey.detailV2(envNamespace, userId, noticeId)) ?: return null
+        val obj = JsonKit.parseObject(raw) ?: return null
+        val parsed = Mappers.noticeDetailV2(obj) ?: return null
+        val mergedFollow = followStore.mergeFor(userId, parsed.item.follow)
+        val itemWithRead = readCoordinator.applyKnown(
+            userId,
+            generation,
+            parsed.item.copy(follow = mergedFollow),
+        )
+        return parsed.copy(item = itemWithRead)
+    }
 
-    private fun syncKey(category: Category?): String = "sync|${cacheKey(category)}"
+    private fun invalidateNoticeOnNotFound(userId: String, noticeId: String) {
+        store.remove(CacheKey.detailV2(envNamespace, userId, noticeId))
+        store.remove(CacheKey.syncDetailV2(envNamespace, userId, noticeId))
+        clearAllListCaches(userId)
+    }
 
-    private fun followsCacheKey(): String = CacheKey.follows(envNamespace, userId()) + "|$NOTICE_CACHE_VERSION"
+    private fun rememberListKey(userId: String, key: String) {
+        val indexKey = CacheKey.listIndexV2(envNamespace, userId)
+        val current = readKeyIndex(indexKey)
+        if (key in current) return
+        val updated = current + key
+        store.putString(indexKey, JsonArray(updated.map { JsonPrimitive(it) }).toString())
+    }
 
-    private fun followsSyncKey(): String = "sync|${followsCacheKey()}"
+    private fun invalidateViewCaches(userId: String, view: NoticeView) {
+        val indexKey = CacheKey.listIndexV2(envNamespace, userId)
+        val current = readKeyIndex(indexKey)
+        if (current.isEmpty()) return
+        val marker = "|${view.wire}|"
+        val kept = mutableListOf<String>()
+        for (key in current) {
+            if (marker in key) {
+                store.remove(key)
+                store.remove("sync|$key")
+            } else {
+                kept.add(key)
+            }
+        }
+        store.putString(indexKey, JsonArray(kept.map { JsonPrimitive(it) }).toString())
+    }
 
-    private fun detailKey(noticeId: String): String =
-        CacheKey.detail(envNamespace, userId(), noticeId, null, NOTICE_CACHE_VERSION)
+    private fun clearAllListCaches(userId: String) {
+        val indexKey = CacheKey.listIndexV2(envNamespace, userId)
+        val current = readKeyIndex(indexKey)
+        for (key in current) {
+            store.remove(key)
+            store.remove("sync|$key")
+        }
+        store.remove(indexKey)
+    }
 
-    private fun detailSyncKey(noticeId: String): String =
-        CacheKey.syncDetail(envNamespace, userId(), noticeId)
+    private fun readKeyIndex(indexKey: String): List<String> {
+        val raw = store.getString(indexKey) ?: return emptyList()
+        val array = JsonKit.parseElement(raw) as? JsonArray ?: return emptyList()
+        return array.mapNotNull { (it as? JsonPrimitive)?.content }
+    }
 
-    private fun userId(): String = userIdProvider() ?: "anonymous"
+    private fun currentUserId(): String = userIdProvider() ?: "anonymous"
 
     private fun now(): String = OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 }

@@ -107,4 +107,27 @@ class ErrorDecoderTest {
         assertNotEquals(session, network)
         assertTrue(pending.contains("尚未上线"))
     }
+
+    @Test
+    fun `v2 新增错误码 profile_incomplete list_changed invalid_cursor 单独识别不被吞没`() {
+        val incomplete = ErrorDecoder.fromHttp(422, "profile_incomplete", "请先完善学籍资料")
+        assertTrue(incomplete is ApiError.ProfileIncomplete)
+        assertFalse(incomplete is ApiError.Validation)
+        assertFalse(incomplete.isRetryable)
+
+        val changed = ErrorDecoder.fromHttp(409, "list_changed", "订阅或筛选条件已变化")
+        assertTrue(changed is ApiError.ListChanged)
+        assertFalse(changed is ApiError.VersionConflict)
+        assertTrue(changed.isConflict)
+        assertTrue(changed.requiresPageReset)
+
+        val badCursor = ErrorDecoder.fromHttp(422, "invalid_cursor", "分页标识无效")
+        assertTrue(badCursor is ApiError.InvalidCursor)
+        assertFalse(badCursor is ApiError.Validation)
+        assertTrue(badCursor.requiresPageReset)
+
+        assertTrue(incomplete.describe().contains("学籍") || incomplete.describe().contains("年级"))
+        assertTrue(changed.describe().contains("首屏"))
+        assertTrue(badCursor.describe().contains("首屏"))
+    }
 }

@@ -23,8 +23,10 @@ class FollowStore(
     private val userIdProvider: () -> String?,
 ) {
 
-    fun known(noticeId: String): FollowState? {
-        val raw = store.getString(key(noticeId)) ?: return null
+    fun known(noticeId: String): FollowState? = knownFor(currentUserId(), noticeId)
+
+    fun knownFor(userId: String, noticeId: String): FollowState? {
+        val raw = store.getString(keyFor(userId, noticeId)) ?: return null
         val obj = JsonKit.parseObject(raw) ?: return null
         return FollowState(
             noticeId = obj.str("notice_id") ?: noticeId,
@@ -35,11 +37,14 @@ class FollowStore(
     }
 
     /** 合并并持久化；返回合并后的权威状态。 */
-    fun record(incoming: FollowState): FollowState {
+    fun record(incoming: FollowState): FollowState = recordFor(currentUserId(), incoming)
+
+    /** 绑定显式账号合并并持久化，防止账号切换后迟到响应写入错误分区。 */
+    fun recordFor(userId: String, incoming: FollowState): FollowState {
         if (incoming.noticeId.isBlank()) return incoming
-        val merged = merge(incoming)
+        val merged = mergeFor(userId, incoming)
         store.putString(
-            key(merged.noticeId),
+            keyFor(userId, merged.noticeId),
             buildJsonObject {
                 put("notice_id", merged.noticeId)
                 put("starred", merged.starred)
@@ -54,8 +59,10 @@ class FollowStore(
         return merged
     }
 
-    fun merge(incoming: FollowState): FollowState {
-        val known = known(incoming.noticeId) ?: return incoming
+    fun merge(incoming: FollowState): FollowState = mergeFor(currentUserId(), incoming)
+
+    fun mergeFor(userId: String, incoming: FollowState): FollowState {
+        val known = knownFor(userId, incoming.noticeId) ?: return incoming
         return when {
             incoming.version > known.version -> incoming
             incoming.version < known.version -> known
@@ -65,14 +72,28 @@ class FollowStore(
         }
     }
 
-    /** 只把列表项里的关注状态换成合并后的权威值。 */
-    fun mergePage(page: campus.app.core.model.NoticePage): campus.app.core.model.NoticePage =
+    /** 有效网络 GET 返回的列表：持久化最新已知高版本，避免切回旧缓存时恢复过期关注状态。 */
+    fun recordPageFor(userId: String, page: campus.app.core.model.NoticePage): campus.app.core.model.NoticePage =
         page.copy(
             items = page.items.map { item ->
-                item.copy(follow = merge(item.follow))
+                item.copy(follow = recordFor(userId, item.follow))
             },
         )
 
-    private fun key(noticeId: String): String =
-        CacheKey.followState(envNamespace, userIdProvider() ?: "anonymous", noticeId)
+    /** 只读缓存合并：不写盘，只用已持久化高版本覆盖旧缓存项。 */
+    fun mergePageFor(userId: String, page: campus.app.core.model.NoticePage): campus.app.core.model.NoticePage =
+        page.copy(
+            items = page.items.map { item ->
+                item.copy(follow = mergeFor(userId, item.follow))
+            },
+        )
+
+    /** 只把列表项里的关注状态换成合并后的权威值。 */
+    fun mergePage(page: campus.app.core.model.NoticePage): campus.app.core.model.NoticePage =
+        mergePageFor(currentUserId(), page)
+
+    private fun currentUserId(): String = userIdProvider() ?: "anonymous"
+
+    private fun keyFor(userId: String, noticeId: String): String =
+        CacheKey.followState(envNamespace, userId, noticeId)
 }

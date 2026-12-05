@@ -44,6 +44,15 @@ sealed interface ApiError {
     /** 409 feed_changed：列表已变化，应重新请求第一页并替换分页结果。 */
     data object FeedChanged : ApiError
 
+    /** 409 list_changed：v2 游标绑定条件（账号/视图/身份/筛选）已变化，应清空游标重拉首屏。 */
+    data object ListChanged : ApiError
+
+    /** 422 profile_incomplete：学籍四项未填写完整，须完善后再保存问卷或查看个人订阅流。 */
+    data object ProfileIncomplete : ApiError
+
+    /** 422 invalid_cursor：分页游标非法或已失效，应清空游标重拉首屏。 */
+    data object InvalidCursor : ApiError
+
     /** 422 validation_error：字段不合法。保留输入，标出无效字段。 */
     data class Validation(val message: String, val fields: List<String> = emptyList()) : ApiError
 
@@ -94,7 +103,11 @@ sealed interface ApiError {
 
     /** 是否属于版本/幂等冲突，需要重新读取后再提交。 */
     val isConflict: Boolean
-        get() = this === VersionConflict || this === KeyPayloadConflict || this === FeedChanged
+        get() = this === VersionConflict || this === KeyPayloadConflict || this === FeedChanged || this === ListChanged
+
+    /** 是否属于分页游标失效，应清空游标并重取首屏。 */
+    val requiresPageReset: Boolean
+        get() = this === ListChanged || this === InvalidCursor || this === FeedChanged
 }
 
 /**
@@ -128,9 +141,12 @@ object ErrorDecoder {
             status == 409 && normalized == "version_conflict" -> ApiError.VersionConflict
             status == 409 && normalized == "key_payload_conflict" -> ApiError.KeyPayloadConflict
             status == 409 && normalized == "feed_changed" -> ApiError.FeedChanged
+            status == 409 && normalized == "list_changed" -> ApiError.ListChanged
             status == 409 -> ApiError.VersionConflict
             status == 413 -> ApiError.PayloadTooLarge
             status == 415 -> ApiError.JsonRequired
+            status == 422 && normalized == "profile_incomplete" -> ApiError.ProfileIncomplete
+            status == 422 && normalized == "invalid_cursor" -> ApiError.InvalidCursor
             status == 422 && normalized == "major_not_available" -> ApiError.MajorNotAvailable
             status == 422 -> ApiError.Validation(message ?: "输入内容不符合要求", fields)
             status == 429 -> ApiError.RateLimited

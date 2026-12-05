@@ -187,6 +187,11 @@ class RealServerIntegrationTest {
         )
         println("[IT] refresh ok")
 
+        // 9.5 登录态下读取 v2 通知列表应成功返回（items 与 next_cursor 符合契约）
+        val loggedInFeed = h.api.noticesV2("browse")
+        assertTrue("登录态 v2 通知列表应成功：$loggedInFeed", loggedInFeed is ApiResult.Success)
+        println("[IT] v2 browse feed ok while logged in")
+
         // 10. 退出：204，本地 Cookie/CSRF 清理，之后会话失效
         h.session.logout()
         assertTrue(h.cookieJar.isEmpty())
@@ -199,11 +204,11 @@ class RealServerIntegrationTest {
         )
         println("[IT] logout ok")
 
-        // 11. 历史真实响应：计划中的 v2 路由返回 request_rejected，不得被当作会话失效
-        val v2 = h.api.notices("daily")
-        assertTrue(v2 is ApiResult.Failure)
-        assertNotEquals(ApiError.SessionInvalid, (v2 as ApiResult.Failure).error)
-        println("[IT] v2 planned route classified as ${v2.error}")
+        // 11. 退出后请求需要鉴权的 v2 通知列表必须返回 401 SessionInvalid
+        val afterLogoutFeed = h.api.noticesV2("browse")
+        assertTrue(afterLogoutFeed is ApiResult.Failure)
+        assertEquals(ApiError.SessionInvalid, (afterLogoutFeed as ApiResult.Failure).error)
+        println("[IT] v2 route rejected after logout as ${afterLogoutFeed.error}")
     }
 
     @Test

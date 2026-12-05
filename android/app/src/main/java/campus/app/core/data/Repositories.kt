@@ -6,6 +6,7 @@ import campus.app.core.model.FollowState
 import campus.app.core.model.GradeOption
 import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticePage
+import campus.app.core.model.NoticeQuery
 import campus.app.core.model.PreferenceKind
 import campus.app.core.model.Preferences
 import campus.app.core.model.ProfileEdit
@@ -14,6 +15,7 @@ import campus.app.core.model.ProvinceOption
 import campus.app.core.model.QuestionnaireAnswers
 import campus.app.core.model.QuestionnaireCatalog
 import campus.app.core.model.QuestionnaireSave
+import campus.app.core.model.ReadState
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 
@@ -88,6 +90,9 @@ interface NoticeRepository {
     val feedFeature: ContractFeature
     val followFeature: ContractFeature
 
+    /** v2 三视图游标分页读取：支持订阅、全部、关注及分类/竞赛筛选。 */
+    suspend fun page(query: NoticeQuery, cursor: String? = null, limit: Int = 20): PageResult
+
     suspend fun feed(category: Category?, offset: Int = 0, limit: Int = 20): PageResult
 
     suspend fun detail(noticeId: String): DetailResult
@@ -102,10 +107,21 @@ interface NoticeRepository {
         idempotencyKey: String,
     ): ApiResult<FollowState>
 
+    /** 标记已读或未读：纯幂等目标状态写入，无版本锁。 */
+    suspend fun setRead(
+        noticeId: String,
+        read: Boolean,
+    ): ApiResult<ReadState>
+
     /** 只读缓存，不发请求。用于断网时先出内容。 */
+    fun cachedPage(query: NoticeQuery): NoticePage?
+
     fun cachedFeed(category: Category?): NoticePage?
 
     fun cachedDetail(noticeId: String): NoticeDetail?
+
+    /** 当学籍或问卷偏好修改后主动失效相关列表缓存。 */
+    fun invalidateListCaches() = Unit
 
     fun newIdempotencyKey(): String
 }

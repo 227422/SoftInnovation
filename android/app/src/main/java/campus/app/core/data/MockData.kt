@@ -8,6 +8,9 @@ import campus.app.core.model.GradeOption
 import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticeItem
 import campus.app.core.model.NoticePage
+import campus.app.core.model.NoticeQuery
+import campus.app.core.model.NoticeView
+import campus.app.core.model.OpenState
 import campus.app.core.model.PreferenceKind
 import campus.app.core.model.ProvinceOption
 import campus.app.core.model.Preferences
@@ -17,6 +20,8 @@ import campus.app.core.model.QuestionnaireSave
 import campus.app.core.model.Profile
 import campus.app.core.model.ProfileEdit
 import campus.app.core.model.ProfileResponse
+import campus.app.core.model.ReadState
+import campus.app.core.model.SignatureRules
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 import campus.app.core.network.JsonKit
@@ -78,6 +83,7 @@ class MockScenario private constructor(
 
     /** 关注状态（内存）：初始值取自样例详情里的 follow 字段。 */
     private val followStates: MutableMap<String, FollowState> = mutableMapOf()
+    private val readStates: MutableMap<String, Boolean> = mutableMapOf()
 
     init {
         detailsRoot.forEach { (id, json) ->
@@ -167,15 +173,29 @@ class MockScenario private constructor(
     fun loadQuestionnaire(): ApiResult<QuestionnaireAnswers> = ApiResult.Success(questionnaire)
 
     fun saveQuestionnaire(save: QuestionnaireSave): ApiResult<QuestionnaireAnswers> {
+        if (!profileValue.completed) {
+            return ApiResult.Failure(ApiError.ProfileIncomplete)
+        }
         if (save.expectedVersion != questionnaire.version) {
             return ApiResult.Failure(ApiError.VersionConflict)
+        }
+        val nextSignature = if (save.signatureSpecified) {
+            val validation = SignatureRules.validate(save.signature)
+            if (!validation.valid) {
+                return ApiResult.Failure(
+                    ApiError.Validation("签名最多 ${validation.maxCodePoints} 个 Unicode 码点", listOf("signature")),
+                )
+            }
+            validation.normalized
+        } else {
+            questionnaire.signature
         }
         val merged = questionnaire.answers.toMutableMap()
         save.answers.forEach { (questionId, optionIds) -> merged[questionId] = optionIds }
         questionnaire = QuestionnaireAnswers(
             questionnaireVersion = save.questionnaireVersion,
             answers = merged,
-            signature = if (save.signatureSpecified) save.signature else questionnaire.signature,
+            signature = nextSignature,
             version = questionnaire.version + 1,
         )
         return ApiResult.Success(questionnaire)
@@ -240,8 +260,17 @@ class MockScenario private constructor(
         return ApiResult.Success(next)
     }
 
+    fun setRead(noticeId: String, read: Boolean): ApiResult<ReadState> {
+        if (noticeId !in detailsRoot) return ApiResult.Failure(ApiError.NoticeNotFound)
+        readStates[noticeId] = read
+        return ApiResult.Success(ReadState(noticeId = noticeId, read = read))
+    }
+
     private fun withFollow(item: NoticeItem): NoticeItem =
-        item.copy(follow = followStates[item.noticeId] ?: item.follow)
+        item.copy(
+            follow = followStates[item.noticeId] ?: item.follow,
+            read = readStates[item.noticeId] ?: item.read,
+        )
 
     companion object {
         private const val ASSET = "mock/scenario.json"
@@ -317,6 +346,39 @@ class MockNoticeRepository(private val scenario: MockScenario) : NoticeRepositor
     override val followFeature: ContractFeature
         get() = ContractFeature(available = true, phase = "MOCK", name = "我的关注")
 
+    override suspend fun page(query: NoticeQuery, cursor: String?, limit: Int): PageResult {
+        val norm = query.normalized()
+        if (norm.view == NoticeView.SUBSCRIBED) {
+            val profile = (scenario.loadProfile() as? ApiResult.Success)?.value
+            if (profile?.completed != true) return PageResult.Failed(ApiError.ProfileIncomplete)
+        }
+        val offset = when {
+            cursor == null -> 0
+            cursor.startsWith("mock:") -> cursor.removePrefix("mock:").toIntOrNull()?.takeIf { it >= 0 }
+                ?: return PageResult.Failed(ApiError.InvalidCursor)
+            else -> return PageResult.Failed(ApiError.InvalidCursor)
+        }
+        val base = when (norm.view) {
+            NoticeView.FOLLOWING -> (scenario.follows() as? ApiResult.Success)?.value?.items.orEmpty()
+            NoticeView.SUBSCRIBED -> mockPage(norm.category).items.filter { it.openState != OpenState.CLOSED }
+            NoticeView.BROWSE -> mockPage(norm.category).items
+        }
+            .filter { item -> norm.category == null || item.category == norm.category }
+            .filter { item -> !norm.q4MatchOnly || item.q4Match }
+            .filter { item -> norm.contestBadge == null || item.contestBadge?.status == norm.contestBadge }
+        val slice = base.drop(offset).take(limit)
+        val nextOffset = offset + slice.size
+        return PageResult.Fresh(
+            NoticePage(
+                items = slice,
+                nextCursor = if (nextOffset < base.size) "mock:$nextOffset" else null,
+                total = base.size,
+                offset = offset,
+                limit = limit,
+            ),
+        )
+    }
+
     override suspend fun feed(category: Category?, offset: Int, limit: Int): PageResult {
         val page = mockPage(category)
         val items = page.items.drop(offset).take(limit)
@@ -346,6 +408,11 @@ class MockNoticeRepository(private val scenario: MockScenario) : NoticeRepositor
         expectedVersion: Long,
         idempotencyKey: String,
     ): ApiResult<FollowState> = scenario.setFollow(noticeId, starred, expectedVersion)
+
+    override suspend fun setRead(noticeId: String, read: Boolean): ApiResult<ReadState> =
+        scenario.setRead(noticeId, read)
+
+    override fun cachedPage(query: NoticeQuery): NoticePage? = null
 
     override fun cachedFeed(category: Category?): NoticePage? = null
 

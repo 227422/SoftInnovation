@@ -1,6 +1,10 @@
 package campus.app.core.model
 
+import campus.app.core.data.QuestionnaireDraftStore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuestionnaireAnswersTest {
@@ -13,5 +17,80 @@ class QuestionnaireAnswersTest {
         assertEquals(0, count("q2_7"))
         assertEquals(2, count("q2_3", "q2_6"))
         assertEquals(4, count("q2_1", "q2_3", "q2_4", "q2_6"))
+    }
+
+    @Test
+    fun `签名按 Unicode 码点限长 60，支持补充平面 emoji 且不归一化组合字符`() {
+        val sixtyAscii = "a".repeat(60)
+        assertTrue(SignatureRules.validate(sixtyAscii).valid)
+        assertEquals(60, SignatureRules.validate(sixtyAscii).codePoints)
+
+        val sixtyOneAscii = "a".repeat(61)
+        assertFalse(SignatureRules.validate(sixtyOneAscii).valid)
+        assertEquals(61, SignatureRules.validate(sixtyOneAscii).codePoints)
+
+        // 每个 🚀 在 UTF-16 中占 2 个 char（length=120），但码点数为 60，必须合法
+        val sixtyEmoji = "\uD83D\uDE80".repeat(60)
+        assertEquals(120, sixtyEmoji.length)
+        val emojiOk = SignatureRules.validate(sixtyEmoji)
+        assertTrue(emojiOk.valid)
+        assertEquals(60, emojiOk.codePoints)
+        assertEquals(sixtyEmoji, emojiOk.normalized)
+
+        val sixtyOneEmoji = "\uD83D\uDE80".repeat(61)
+        val emojiTooLong = SignatureRules.validate(sixtyOneEmoji)
+        assertFalse(emojiTooLong.valid)
+        assertEquals(61, emojiTooLong.codePoints)
+
+        // 组合字符 e + U+0301 按 2 个码点计数，不做 NFC 归一化
+        val decomposed = "e\u0301"
+        val combinedRes = SignatureRules.validate(decomposed)
+        assertTrue(combinedRes.valid)
+        assertEquals(2, combinedRes.codePoints)
+        assertEquals(decomposed, combinedRes.normalized)
+    }
+
+    @Test
+    fun `签名严格按 25 个 Unicode White_Space 去首尾空白且保留内部空白与控制符`() {
+        // 首尾全角空格、NBSP、换行、制表符全部去掉；内部双空格保留
+        val raw = "\u3000\u00A0\t  中南  计算机 \u2003\u2028\n"
+        val result = SignatureRules.validate(raw)
+        assertTrue(result.valid)
+        assertEquals("中南  计算机", result.normalized)
+        assertEquals(7, result.codePoints)
+
+        // 纯契约空白自动转 null
+        val blankOnly = " \t\n\r\u0085\u00A0\u1680\u2000\u200A\u2028\u2029\u202F\u205F\u3000"
+        val blankResult = SignatureRules.validate(blankOnly)
+        assertTrue(blankResult.valid)
+        assertNull(blankResult.normalized)
+        assertEquals(0, blankResult.codePoints)
+
+        // 契约明确不包含 U+001C–001F（与 Python str.strip 区别），不能被误删
+        val withFs = "\u001Cabc\u001F"
+        val fsResult = SignatureRules.validate(withFs)
+        assertEquals(withFs, fsResult.normalized)
+        assertEquals(5, fsResult.codePoints)
+    }
+
+    @Test
+    fun `问卷跨页草稿按账号与认证代次隔离，补学籍返回后可完整恢复`() {
+        val drafts = QuestionnaireDraftStore("LOCAL:http://127.0.0.1:8000")
+        val draft = QuestionnaireDraft(
+            questionnaireVersion = 1,
+            version = 2L,
+            answers = mapOf("q2" to listOf("q2_1", "q2_4"), "q4" to listOf("q4_2")),
+            signature = "热爱编程 \uD83D\uDE80",
+            initialSignature = "",
+            step = 3,
+        )
+        drafts.save("user-a", generation = 5L, draft = draft)
+
+        assertEquals(draft, drafts.get("user-a", generation = 5L))
+        assertNull("切号不能读到旧账号草稿", drafts.get("user-b", generation = 5L))
+        assertNull("退出重登代次变化后不能读到旧草稿", drafts.get("user-a", generation = 6L))
+
+        drafts.clear()
+        assertNull(drafts.get("user-a", generation = 5L))
     }
 }

@@ -8,6 +8,8 @@ import campus.app.core.data.MockScenario
 import campus.app.core.data.NoticeRepository
 import campus.app.core.data.ProfileRepository
 import campus.app.core.data.QuestionnaireCatalogLoader
+import campus.app.core.data.QuestionnaireDraftStore
+import campus.app.core.data.ReadStateCoordinator
 import campus.app.core.data.RegionCatalogLoader
 import campus.app.core.model.ProvinceOption
 import campus.app.core.model.QuestionnaireCatalog
@@ -99,7 +101,11 @@ class AppContainer(
     lateinit var notice: NoticeRepository
         private set
 
-    private val followStore = FollowStore(store, envNamespace) { userId() }
+    private val followStore = FollowStore(store, envNamespace) { currentUserId() }
+
+    val readCoordinator: ReadStateCoordinator = ReadStateCoordinator()
+
+    val questionnaireDrafts: QuestionnaireDraftStore = QuestionnaireDraftStore(envNamespace)
 
     init {
         if (env.isMock) {
@@ -110,19 +116,29 @@ class AppContainer(
             notice = OfflineNoticeRepository(context.applicationContext)
         } else {
             session = SessionRepositoryImpl(api, cookieJar, csrf, authGeneration)
-            profile = RealProfileRepository(api)
             notice = RealNoticeRepository(
                 api = api,
                 store = store,
                 envNamespace = envNamespace,
-                userIdProvider = { userId() },
+                userIdProvider = { currentUserId() },
                 followStore = followStore,
+                authGeneration = authGeneration,
+                readCoordinator = readCoordinator,
+            )
+            profile = RealProfileRepository(
+                api = api,
+                onIdentityOrPreferenceChanged = { notice.invalidateListCaches() },
             )
         }
     }
 
-    private fun userId(): String? =
+    fun currentUserId(): String? =
         (session.state.value as? SessionState.LoggedIn)?.session?.userId
+
+    fun clearSessionVolatileState() {
+        questionnaireDrafts.clear()
+        readCoordinator.clearAll()
+    }
 
     /** 当前契约版本（界面展示用）。 */
     val contractVersion: String = campus.app.core.network.ContractStatus.VERSION

@@ -183,6 +183,51 @@ class ApiClient(
         return call("PATCH", "/v2/me/questionnaire", body = body, csrf = true, idempotencyKey = idempotencyKey)
     }
 
+    /**
+     * v2 通知列表：三视图（subscribed|browse|following）+ 稳定游标分页。
+     * q4_match 仅在需要筛选时传 "true"，不限时必须省略（传 "false" 会被 422 拒绝）。
+     */
+    suspend fun noticesV2(
+        viewWire: String = "subscribed",
+        categoryWire: String? = null,
+        cursor: String? = null,
+        limit: Int = 20,
+        q4MatchOnly: Boolean = false,
+        contestBadgeWire: String? = null,
+    ): ApiResult<JsonObject> {
+        val query = linkedMapOf(
+            "view" to viewWire,
+            "limit" to limit.toString(),
+        )
+        categoryWire?.let { query["category"] = it }
+        cursor?.takeIf { it.isNotEmpty() }?.let { query["cursor"] = it }
+        if (q4MatchOnly) query["q4_match"] = "true"
+        contestBadgeWire?.let { query["contest_badge"] = it }
+        return call("GET", "/v2/me/notices", query = query)
+    }
+
+    suspend fun noticeDetailV2(noticeId: String): ApiResult<JsonObject> =
+        call("GET", "/v2/me/notices/$noticeId")
+
+    /**
+     * v2 幂等已读写入：只提交严格布尔目标状态 {read: bool}，不附带版本号或幂等键。
+     */
+    suspend fun putNoticeRead(
+        noticeId: String,
+        read: Boolean,
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            put("read", read)
+        }
+        return call(
+            method = "PUT",
+            path = "/v2/me/notices/$noticeId/read",
+            body = body,
+            csrf = true,
+            idempotencyKey = null,
+        )
+    }
+
     /** 按学生通知主类筛选，offset 和 limit 针对筛选后的结果。 */
     suspend fun notices(
         categoryWire: String?,

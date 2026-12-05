@@ -1,5 +1,6 @@
 package campus.app.feature.questionnaire
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -43,8 +44,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import campus.app.core.LocalAppContainer
 import campus.app.core.model.QuestionnaireCatalog
+import campus.app.core.model.QuestionnaireDraft
 import campus.app.core.model.QuestionnaireQuestion
 import campus.app.core.model.QuestionnaireSave
+import campus.app.core.model.SignatureRules
+import campus.app.core.model.SignatureValidation
+import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 import campus.app.core.ui.describe
 import campus.app.feature.common.LoadingBox
@@ -53,7 +58,10 @@ import kotlinx.coroutines.launch
 /**
  * 个人画像问卷：四屏，每屏一个问题组，全部可跳过。
  *
- * 题库与答案在进入时一并读取；任一失败都不进表单，避免用未知版本覆盖已存答案。
+ * 规则与边界：
+ * - 签名按后端同款 25 个 Unicode White_Space 去首尾空白，按 Unicode 码点限长 60，纯空白转 null；
+ * - 输入时不截断代理对，超限时提示并禁止提交；
+ * - 保存返回 422 profile_incomplete 时按账号保留当前草稿并引导去完善学籍，保存学籍后自动返回继续提交。
  */
 private val STEPS: List<Pair<String, List<String>>> = listOf(
     "先认识一下你" to listOf("q1", "q3"),
@@ -68,6 +76,7 @@ fun QuestionnaireScreen(
     onboarding: Boolean,
     onDone: () -> Unit,
     onBack: () -> Unit,
+    onFixProfile: () -> Unit = {},
 ) {
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
@@ -84,13 +93,46 @@ fun QuestionnaireScreen(
     var signature by rememberSaveable { mutableStateOf("") }
     var initialSignature by rememberSaveable { mutableStateOf("") }
     var step by rememberSaveable { mutableIntStateOf(0) }
+    var profileGateTriggered by remember { mutableStateOf(false) }
+
+    fun persistDraft(loadedVersion: Int) {
+        container.questionnaireDrafts.save(
+            userId = container.currentUserId(),
+            generation = container.authGeneration.current(),
+            draft = QuestionnaireDraft(
+                questionnaireVersion = loadedVersion,
+                version = version,
+                answers = answers,
+                signature = signature,
+                initialSignature = initialSignature,
+                step = step,
+            ),
+        )
+    }
 
     LaunchedEffect(container, reloadKey) {
         loading = true
         loadError = null
+        profileGateTriggered = false
         val questions = container.profile.questionnaireCatalog()
         if (questions is ApiResult.Failure) {
             loadError = "问卷没能加载出来：${questions.error.describe()}"
+            loading = false
+            return@LaunchedEffect
+        }
+        val loadedCatalog = (questions as ApiResult.Success).value
+        val existingDraft = container.questionnaireDrafts.get(
+            userId = container.currentUserId(),
+            generation = container.authGeneration.current(),
+        )
+        if (existingDraft != null && existingDraft.questionnaireVersion == loadedCatalog.version) {
+            // 从完善学籍页返回：直接恢复未提交的草稿、步骤与版本，不被服务端旧值覆盖。
+            catalog = loadedCatalog
+            answers = existingDraft.answers
+            signature = existingDraft.signature
+            initialSignature = existingDraft.initialSignature
+            version = existingDraft.version
+            step = existingDraft.step.coerceIn(0, STEPS.lastIndex)
             loading = false
             return@LaunchedEffect
         }
@@ -100,7 +142,7 @@ fun QuestionnaireScreen(
             loading = false
             return@LaunchedEffect
         }
-        catalog = (questions as ApiResult.Success).value
+        catalog = loadedCatalog
         val value = (saved as ApiResult.Success).value
         answers = value.answers
         signature = value.signature.orEmpty()
@@ -109,7 +151,7 @@ fun QuestionnaireScreen(
         loading = false
     }
 
-    fun toggle(question: QuestionnaireQuestion, optionId: String) {
+    fun toggle(loaded: QuestionnaireCatalog, question: QuestionnaireQuestion, optionId: String) {
         val current = answers[question.id].orEmpty()
         val next = when {
             optionId in current -> current - optionId
@@ -118,29 +160,56 @@ fun QuestionnaireScreen(
             else -> current.filterNot { it in question.exclusive } + optionId
         }
         answers = answers + (question.id to next)
+        persistDraft(loaded.version)
     }
 
     fun submit(loaded: QuestionnaireCatalog) {
         if (saving) return
+        val sigValidation = SignatureRules.validate(signature, loaded.signatureMaxLength)
+        if (!sigValidation.valid) {
+            scope.launch {
+                snackbar.showSnackbar(
+                    message = "签名最多 ${sigValidation.maxCodePoints} 个字符（当前 ${sigValidation.codePoints} 个），请精简后再保存",
+                    duration = SnackbarDuration.Short,
+                )
+            }
+            return
+        }
+        val initialNormalized = SignatureRules.normalizeOrNull(initialSignature)
+        val signatureSpecified = sigValidation.normalized != initialNormalized
+        persistDraft(loaded.version)
         scope.launch {
             saving = true
-            val trimmed = signature.trim()
+            profileGateTriggered = false
             val save = QuestionnaireSave(
                 questionnaireVersion = loaded.version,
                 answers = loaded.questions.associate { it.id to answers[it.id].orEmpty() },
-                signature = trimmed.ifBlank { null },
-                signatureSpecified = trimmed != initialSignature.trim(),
+                signature = sigValidation.normalized,
+                signatureSpecified = signatureSpecified,
                 expectedVersion = version,
             )
             when (val result = container.profile.saveQuestionnaire(save, container.profile.newIdempotencyKey())) {
                 is ApiResult.Success -> {
                     saving = false
+                    container.questionnaireDrafts.clear()
                     onDone()
                 }
 
                 is ApiResult.Failure -> {
                     saving = false
-                    snackbar.showSnackbar("保存失败：${result.error.describe()}", duration = SnackbarDuration.Long)
+                    if (result.error == ApiError.ProfileIncomplete) {
+                        profileGateTriggered = true
+                        persistDraft(loaded.version)
+                        snackbar.showSnackbar(
+                            message = "请先完善学籍四项资料，当前问卷草稿已为你保留",
+                            duration = SnackbarDuration.Long,
+                        )
+                    } else {
+                        snackbar.showSnackbar(
+                            message = "保存失败：${result.error.describe()}",
+                            duration = SnackbarDuration.Long,
+                        )
+                    }
                 }
             }
         }
@@ -153,7 +222,12 @@ fun QuestionnaireScreen(
                 title = { Text("个人画像") },
                 navigationIcon = {
                     if (step > 0) {
-                        TextButton(onClick = { step -= 1 }) { Text("上一步") }
+                        TextButton(
+                            onClick = {
+                                step -= 1
+                                catalog?.let { persistDraft(it.version) }
+                            },
+                        ) { Text("上一步") }
                     } else if (!onboarding) {
                         TextButton(onClick = onBack) { Text("返回") }
                     }
@@ -174,12 +248,23 @@ fun QuestionnaireScreen(
                 else -> {
                     val stepQuestions = STEPS[step].second.mapNotNull { loaded.question(it) }
                     val last = step == STEPS.lastIndex
+                    val sigValidation = SignatureRules.validate(signature, loaded.signatureMaxLength)
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                     ) {
+                        if (profileGateTriggered) {
+                            ProfileGateCard(
+                                onGoFix = {
+                                    persistDraft(loaded.version)
+                                    onFixProfile()
+                                },
+                            )
+                            Spacer(Modifier.height(14.dp))
+                        }
+
                         Text(
                             text = "第 ${step + 1} / ${STEPS.size} 步",
                             style = MaterialTheme.typography.labelMedium,
@@ -207,7 +292,7 @@ fun QuestionnaireScreen(
                                 question = question,
                                 selected = answers[question.id].orEmpty(),
                                 enabled = !saving,
-                                onToggle = { toggle(question, it) },
+                                onToggle = { toggle(loaded, question, it) },
                             )
                             Spacer(Modifier.height(18.dp))
                         }
@@ -218,15 +303,26 @@ fun QuestionnaireScreen(
                                 hint = loaded.signatureHint,
                                 example = loaded.signatureExample,
                                 value = signature,
+                                validation = sigValidation,
                                 enabled = !saving,
-                                onChange = { signature = it.take(120) },
+                                onChange = { next ->
+                                    signature = next
+                                    persistDraft(loaded.version)
+                                },
                             )
                             Spacer(Modifier.height(20.dp))
                         }
 
                         Button(
-                            onClick = { if (last) submit(loaded) else step += 1 },
-                            enabled = !saving,
+                            onClick = {
+                                if (last) {
+                                    submit(loaded)
+                                } else {
+                                    step += 1
+                                    persistDraft(loaded.version)
+                                }
+                            },
+                            enabled = !saving && (!last || sigValidation.valid),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             if (saving) {
@@ -251,6 +347,37 @@ fun QuestionnaireScreen(
                         Spacer(Modifier.height(16.dp))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileGateCard(onGoFix: () -> Unit) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+        ),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(
+                text = "保存问卷前需先完善学籍资料",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "补全学校、学院、专业和年级后会自动返回此处，你当前填写的答案和签名均已保留。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(10.dp))
+            Button(onClick = onGoFix) {
+                Text("去完善学籍资料")
             }
         }
     }
@@ -317,7 +444,6 @@ private fun OptionLabel(label: String, selected: Boolean) {
     Box(
         modifier = Modifier
             .background(
-                // 整块选中后底色是 primaryContainer，标签换成浅底才分得清。
                 color = if (selected) {
                     MaterialTheme.colorScheme.surface
                 } else {
@@ -347,6 +473,7 @@ private fun SignatureBlock(
     hint: String?,
     example: String?,
     value: String,
+    validation: SignatureValidation,
     enabled: Boolean,
     onChange: (String) -> Unit,
 ) {
@@ -364,10 +491,34 @@ private fun SignatureBlock(
         value = value,
         onValueChange = onChange,
         enabled = enabled,
+        isError = !validation.valid,
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(example.orEmpty(), style = MaterialTheme.typography.bodyMedium) },
-        supportingText = { Text("${value.length} / 120") },
+        supportingText = {
+            if (!validation.valid) {
+                Text(
+                    text = "超出上限（${validation.codePoints} / ${validation.maxCodePoints}），请精简后再保存",
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else {
+                Text("${validation.codePoints} / ${validation.maxCodePoints}（首尾空白不计，留空可清除）")
+            }
+        },
         minLines = 2,
         maxLines = 3,
     )
+}
+
+@Composable
+private fun RetryCard(message: String, onRetry: () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(message, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onRetry) { Text("重试") }
+        }
+    }
 }

@@ -62,6 +62,8 @@ object QuestionnaireCatalogLoader {
             signatureText = signature?.str("text") ?: "写一个个性签名吧！",
             signatureHint = signature?.str("hint"),
             signatureExample = signature?.str("example"),
+            signatureMaxLength = signature?.str("max_length")?.toIntOrNull()
+                ?: campus.app.core.model.SignatureRules.MAX_CODE_POINTS,
             identityHint = intro?.str("identity_hint"),
         )
     }

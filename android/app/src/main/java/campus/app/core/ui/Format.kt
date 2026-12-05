@@ -1,5 +1,6 @@
 package campus.app.core.ui
 
+import campus.app.core.model.OpenState
 import campus.app.core.model.TimeWindowRow
 
 /**
@@ -27,6 +28,45 @@ object DateDisplay {
             return "${year}年${month.toInt()}月${day.toInt()}日 ${hour}:${minute}"
         }
         return value
+    }
+
+    /** 卡片简短日期："2026-11-29" 或 "2026-11-29T17:00:00+08:00" → "11-29"。 */
+    fun shortMonthDayDash(raw: String?): String? {
+        val value = raw?.trim().orEmpty()
+        if (value.isEmpty()) return null
+        datePattern.matchEntire(value)?.let { m ->
+            val (_, month, day) = m.destructured
+            return "$month-$day"
+        }
+        dateTimePattern.find(value)?.let { m ->
+            val (_, month, day) = m.destructured
+            return "$month-$day"
+        }
+        return value
+    }
+
+    /** 卡片截止短标："2026-12-03T17:00:00+08:00" → "12/03"。 */
+    fun shortMonthDaySlash(raw: String?): String? =
+        shortMonthDayDash(raw)?.replace('-', '/')
+
+    /**
+     * 卡片上的截止提示。严格以服务端 openState 与 closesAt 为准，绝不凭本机时间自行推断。
+     */
+    fun cardDeadline(openState: OpenState, closesAt: String?): String? = when {
+        openState == OpenState.CLOSED -> "已截止"
+        !closesAt.isNullOrBlank() -> "${shortMonthDaySlash(closesAt)} 截止"
+        else -> null
+    }
+
+    /** 详情页截止提示：有精确时刻时保留到分钟，已截止明确标明。 */
+    fun detailDeadline(openState: OpenState, closesAt: String?): String? {
+        val formatted = format(closesAt)
+        return when {
+            openState == OpenState.CLOSED && formatted != null -> "已截止（$formatted）"
+            openState == OpenState.CLOSED -> "已截止"
+            formatted != null -> "截止时间：$formatted"
+            else -> null
+        }
     }
 
     /** 发布时间：日期显示到日，带时刻显示到分钟。 */

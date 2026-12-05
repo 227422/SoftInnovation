@@ -17,6 +17,8 @@ import campus.app.core.model.CatalogNode
 import campus.app.core.model.CatalogPage
 import campus.app.core.model.Category
 import campus.app.core.model.CityOption
+import campus.app.core.model.ContestBadge
+import campus.app.core.model.ContestBadgeStatus
 import campus.app.core.model.ProvinceOption
 import campus.app.core.model.DateGroup
 import campus.app.core.model.DateLabel
@@ -34,18 +36,23 @@ import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticeItem
 import campus.app.core.model.NoticePage
 import campus.app.core.model.NoticeSource
+import campus.app.core.model.OpenState
 import campus.app.core.model.PolicyRef
 import campus.app.core.model.PreferenceKind
 import campus.app.core.model.Preferences
 import campus.app.core.model.PriorityTier
 import campus.app.core.model.Profile
 import campus.app.core.model.ProfileResponse
+import campus.app.core.model.ReadState
 import campus.app.core.model.StatusLabel
 import campus.app.core.model.TimeWindowRow
 import campus.app.core.model.WindowKind
 import campus.app.core.model.WindowState
 import campus.app.core.session.SessionView
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * JSON → 模型（契约 undergrad-app/2）。
@@ -477,5 +484,159 @@ object Mappers {
                     )
                 },
         )
+    }
+
+    // ------------------------------------------------------------ v2 通知接口严格映射
+    // 对齐 backend/src/campus_backend/notices/schemas.py：必填字段缺失或类型不符返回 null，
+    // 不静默回退默认值；与 v1 / 离线快照解析保持独立边界。
+
+    private fun JsonObject.reqStr(key: String): String? {
+        val el = this[key] as? JsonPrimitive ?: return null
+        return if (el.isString) el.content else null
+    }
+
+    private fun JsonObject.nullableStr(key: String): Pair<Boolean, String?> {
+        if (key !in this) return false to null
+        val el = this[key]
+        if (el is JsonNull) return true to null
+        val p = el as? JsonPrimitive ?: return false to null
+        return if (p.isString) true to p.content else false to null
+    }
+
+    private fun JsonObject.reqBool(key: String): Boolean? {
+        val el = this[key] as? JsonPrimitive ?: return null
+        if (el.isString) return null
+        return when (el.content) {
+            "true" -> true
+            "false" -> false
+            else -> null
+        }
+    }
+
+    private fun JsonObject.reqLong(key: String): Long? {
+        val el = this[key] as? JsonPrimitive ?: return null
+        if (el.isString) return null
+        return el.content.toLongOrNull()
+    }
+
+    fun contestBadgeV2(o: JsonObject): ContestBadge? {
+        val collegeId = o.reqStr("college_id")?.takeIf { it.isNotBlank() } ?: return null
+        val contestId = o.reqStr("contest_id")?.takeIf { it.isNotBlank() } ?: return null
+        val status = ContestBadgeStatus.from(o.reqStr("status")) ?: return null
+        val label = o.reqStr("label")?.takeIf { it.isNotBlank() } ?: return null
+        return ContestBadge(
+            collegeId = collegeId,
+            contestId = contestId,
+            status = status,
+            label = label,
+        )
+    }
+
+    fun noticeCardV2(o: JsonObject): NoticeItem? {
+        val id = o.reqStr("notice_id")?.takeIf { it.isNotBlank() } ?: return null
+        val contentVersion = o.reqStr("content_version")?.takeIf { it.isNotBlank() } ?: return null
+        val category = Category.from(o.reqStr("category"))
+        if (category == Category.UNKNOWN) return null
+        val title = o.reqStr("title") ?: return null
+        val sourceName = o.reqStr("source_name") ?: return null
+        val sourceUrl = o.reqStr("source_url") ?: return null
+        val (hasPublished, publishedAt) = o.nullableStr("published_at")
+        if (!hasPublished) return null
+        val rawBodyStatus = o.reqStr("body_status") ?: return null
+        val bodyStatus = when (rawBodyStatus) {
+            "complete" -> BodyStatus.FULL
+            "partial" -> BodyStatus.PARTIAL
+            "title_only" -> BodyStatus.TITLE_ONLY
+            else -> return null
+        }
+        val updating = o.reqBool("updating") ?: return null
+        val starred = o.reqBool("starred") ?: return null
+        val followVersion = o.reqLong("follow_version")?.takeIf { it >= 0L } ?: return null
+        val read = o.reqBool("read") ?: return null
+        val q4Match = o.reqBool("q4_match") ?: return null
+        val openState = OpenState.from(o.reqStr("open_state")) ?: return null
+        val (hasCloses, closesAt) = o.nullableStr("closes_at")
+        if (!hasCloses) return null
+        if ("contest_badge" !in o) return null
+        val badgeEl = o["contest_badge"]
+        val badge = when (badgeEl) {
+            is JsonNull -> null
+            is JsonObject -> contestBadgeV2(badgeEl) ?: return null
+            else -> return null
+        }
+        return NoticeItem(
+            noticeId = id,
+            title = title.ifBlank { "（无标题）" },
+            sourceName = sourceName,
+            sourceUrl = sourceUrl,
+            category = category,
+            publishedAt = publishedAt,
+            follow = FollowState(noticeId = id, starred = starred, followedAt = null, version = followVersion),
+            read = read,
+            contestBadge = badge,
+            q4Match = q4Match,
+            openState = openState,
+            closesAt = closesAt,
+            contentVersion = contentVersion,
+            updating = updating,
+            bodyStatus = bodyStatus,
+        )
+    }
+
+    fun noticePageV2(o: JsonObject): NoticePage? {
+        val rawItems = o["items"] as? JsonArray ?: return null
+        val (hasCursor, nextCursor) = o.nullableStr("next_cursor")
+        if (!hasCursor) return null
+        val parsed = ArrayList<NoticeItem>(rawItems.size)
+        for (el in rawItems) {
+            val obj = el as? JsonObject ?: return null
+            val card = noticeCardV2(obj) ?: return null
+            parsed.add(card)
+        }
+        return NoticePage(
+            items = parsed,
+            nextCursor = nextCursor,
+            total = parsed.size,
+        )
+    }
+
+    fun noticeDetailV2(o: JsonObject): NoticeDetail? {
+        val card = noticeCardV2(o) ?: return null
+        val content = o.reqStr("content") ?: return null
+        val rawAssets = o["assets"] as? JsonArray ?: return null
+        val (hasAccessReason, accessReasonText) = o.nullableStr("access_reason")
+        if (!hasAccessReason) return null
+        val attachments = ArrayList<AttachmentInfo>(rawAssets.size)
+        for (el in rawAssets) {
+            val asset = el as? JsonObject ?: return null
+            val filename = asset.reqStr("filename") ?: return null
+            val url = asset.reqStr("url") ?: return null
+            val rawStatus = asset.reqStr("status") ?: return null
+            val status = when (rawStatus) {
+                "available" -> AttachmentStatus.AVAILABLE
+                "unavailable" -> AttachmentStatus.UNAVAILABLE
+                else -> return null
+            }
+            attachments.add(
+                AttachmentInfo(
+                    name = filename,
+                    url = url,
+                    status = status,
+                ),
+            )
+        }
+        return NoticeDetail(
+            item = card,
+            body = content.takeIf { it.isNotEmpty() },
+            accessReasonText = accessReasonText?.takeIf { it.isNotBlank() },
+            sourceUrl = card.sourceUrl,
+            attachments = attachments,
+        )
+    }
+
+    fun readStateV2(o: JsonObject): ReadState? {
+        val noticeId = o.reqStr("notice_id")?.takeIf { it.isNotBlank() } ?: return null
+        val read = o.reqBool("read") ?: return null
+        return ReadState(noticeId = noticeId, read = read)
     }
 }
