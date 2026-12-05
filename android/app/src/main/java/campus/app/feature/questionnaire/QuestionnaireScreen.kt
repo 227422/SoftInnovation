@@ -268,7 +268,7 @@ fun QuestionnaireScreen(
             when {
                 loading -> LoadingBox("正在读取…")
 
-                loaded == null -> RetryCard(
+                loaded == null -> RetryCenter(
                     message = loadError ?: "问卷没能加载出来",
                     onRetry = {
                         if (sessionState is SessionState.Failed) {
@@ -553,7 +553,7 @@ private fun SignatureBlock(
 }
 
 @Composable
-private fun RetryCard(message: String, onRetry: () -> Unit) {
+private fun RetryCenter(message: String, onRetry: () -> Unit) {
     Box(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         contentAlignment = Alignment.Center,

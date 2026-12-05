@@ -33,6 +33,9 @@ local.properties
 *.hprof
 *.jks
 *.keystore
+# 工程内固定 debug 签名：只用于 dev/demo 调试包，密码是 Android 公开默认值，不是生产凭据。
+# 入库是为了让所有机器构建出同一签名，避免换账户后旧包无法覆盖安装。
+!android/app/debug.keystore
 # gradle-wrapper.jar 是构建必需的，故意不忽略
 
 # ---------- Python ----------

@@ -19,7 +19,30 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    /**
+     * 固定 debug 签名：dev/demo 包共用工程内这把钥匙。
+     * 安卓的默认 debug keystore 按用户账户各存一份（%USERPROFILE%\.android\debug.keystore），
+     * 换个账户或换台机器构建，签名就变了，旧包会因"签名冲突"无法覆盖安装。
+     * 这里的密码是 Android 调试密钥的公开固定值，仅用于 debug 包，不是生产凭据。
+     */
+    signingConfigs {
+        getByName("debug") {
+            val fixedKey = file("debug.keystore")
+            if (fixedKey.exists()) {
+                storeFile = fixedKey
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+            // 没有这个文件时保持 Gradle 默认行为（用 ~/.android/debug.keystore），
+            // 保证任何环境都能构建，只是签名会随账户变化。
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             optimization {
                 enable = true
