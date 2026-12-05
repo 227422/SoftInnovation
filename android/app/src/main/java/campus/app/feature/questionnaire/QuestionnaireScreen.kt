@@ -113,11 +113,34 @@ fun QuestionnaireScreen(
         )
     }
 
-    LaunchedEffect(container, activeUserId, reloadKey) {
-        // 旋转屏幕后若会话仍在恢复，等 LoggedIn 就绪再按账号恢复持久化草稿，避免误用服务端旧值覆盖。
-        if (sessionState is SessionState.Loading) {
-            loading = true
-            return@LaunchedEffect
+    val sessionLoadKey = when (val s = sessionState) {
+        SessionState.Loading -> "loading"
+        SessionState.LoggedOut -> "logged_out"
+        is SessionState.Failed -> "failed:${s.message}"
+        is SessionState.LoggedIn -> "logged_in:${s.session.userId}"
+    }
+
+    LaunchedEffect(container, sessionLoadKey, reloadKey) {
+        // 旋转屏幕后若会话仍在恢复，等恢复结束再按账号读取草稿；
+        // 若恢复失败（断网/503），停止转圈并给出重试入口，避免永久卡在加载态。
+        when (val s = sessionState) {
+            SessionState.Loading -> {
+                loading = true
+                return@LaunchedEffect
+            }
+
+            is SessionState.Failed -> {
+                loadError = s.message
+                loading = false
+                return@LaunchedEffect
+            }
+
+            SessionState.LoggedOut -> {
+                loading = false
+                return@LaunchedEffect
+            }
+
+            is SessionState.LoggedIn -> Unit
         }
         loading = true
         loadError = null
@@ -247,7 +270,22 @@ fun QuestionnaireScreen(
 
                 loaded == null -> RetryCard(
                     message = loadError ?: "问卷没能加载出来",
-                    onRetry = { reloadKey += 1 },
+                    onRetry = {
+                        if (sessionState is SessionState.Failed) {
+                            scope.launch {
+                                loading = true
+                                loadError = null
+                                container.session.restore()
+                                val after = container.session.state.value
+                                if (after is SessionState.Failed) {
+                                    loadError = after.message
+                                    loading = false
+                                }
+                            }
+                        } else {
+                            reloadKey += 1
+                        }
+                    },
                 )
 
                 else -> {

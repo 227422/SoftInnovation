@@ -110,7 +110,7 @@ class AppContainer(
     init {
         if (env.isMock) {
             val scenario = MockScenario.load(context.applicationContext)
-            session = FakeSessionRepository()
+            session = FakeSessionRepository(store, "demo.session.$envNamespace")
             profile = MockProfileRepository(scenario, localCatalog, localRegions)
             // demo 实际装配离线快照，并接通样例学籍门禁与问卷 Q2 类别筛选。
             notice = OfflineNoticeRepository(

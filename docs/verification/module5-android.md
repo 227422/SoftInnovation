@@ -20,16 +20,17 @@
    - 新增 `QuestionnaireDraftStore`（按环境+账号+代次隔离）：保存问卷遇 `422 profile_incomplete` 保留草稿并引导去 `ProfileSetupScreen`，保存学籍后自动返回问卷恢复草稿；首次登录资料页提供「暂不填写，先逛逛全部通知」入口直达 `browse`。
    - `OfflineNoticeRepository` 与 `MockData` 同步适配 v2 三视图、发布时间排序、游标分页、同态关注、幂等已读和 60 码点签名校验。
 
-## 互审修复记录（基于 Codex 对 `eb0d4ad` 的只读审查）
+## 互审修复记录（基于 Codex 对 `eb0d4ad` 与 `4223553` 的两轮只读审查）
 
-已逐项修复 7 项确认缺陷并补齐回归单测：
+已逐项闭合全部确认缺陷并补齐回归单测：
 1. `AuthGeneration` 世代类型统一为 `Int`，修正单测中的 `authGen.next()` 调用，消除编译阻塞；
 2. `HomeScreen.loadMore()` 回包（含失败分支）改为读取最新 UI 状态后再合并，避免覆盖翻页期间的关注变更；
 3. `HomeScreen.toggleFollow()` 按回调时当前实际视图（`rememberUpdatedState`）决定是否移除条目，杜绝跨视图切换后误删「全部/订阅」条目；
 4. `RealNoticeRepository.page()` 新鲜 `following` 响应在 `FollowStore` 合并后同步过滤未关注条目，消除刷新与取消关注交叠残留；
 5. `HomeScreen` 仅在 `items.isEmpty() && nextCursor == null` 时展示空态，清空当前页但仍有后续游标时保留加载入口；
-6. `QuestionnaireDraftStore` 持久化至 `KeyValueStore`（按环境+账号隔离，提交/退出即清），且问卷页等待会话恢复就绪后再读草稿，旋转屏幕重建不丢草稿；
-7. `OfflineNoticeRepository` 接通样例学籍门禁与问卷 Q2 类别映射，使实际 `demo` 装配可执行 422 学籍门禁与 Q2 订阅筛选。
+6. `QuestionnaireDraftStore` 持久化至 `KeyValueStore`（按环境+账号隔离，提交/退出即清），且 `FakeSessionRepository` 同步持久化演示会话（主动退出时清除），旋转屏幕重建后 `dev` 与 `demo` 均保持登录并保留草稿；
+7. `OfflineNoticeRepository` 接通样例学籍门禁与问卷 Q2 类别映射，使实际 `demo` 装配可执行 422 学籍门禁与 Q2 订阅筛选；
+8. `QuestionnaireScreen` 响应 `SessionState.Failed` 停止加载并展示错误，点击「重试」时先触发 `session.restore()` 再恢复题库与草稿，避免断网/503 旋转屏幕后永久转圈。
 
 ## 静态核查与环境说明
 

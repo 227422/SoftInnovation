@@ -1,6 +1,11 @@
 package campus.app.core.model
 
 import campus.app.core.data.QuestionnaireDraftStore
+import campus.app.core.network.ApiResult
+import campus.app.core.session.FakeSessionRepository
+import campus.app.core.session.SessionState
+import campus.app.core.storage.MemoryKeyValueStore
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -101,5 +106,48 @@ class QuestionnaireAnswersTest {
         recreated.save("user-a", draft)
         recreated.clearAll()
         assertNull("退出登录 clearAll 必须彻底清除持久化草稿", recreated.get("user-a"))
+    }
+
+    @Test
+    fun `demo 旋转屏幕重建会话后保持登录不误清草稿，主动退出后才清空`() = runBlocking {
+        val backingStore = MemoryKeyValueStore()
+        val envNamespace = "MOCK:"
+        val sessionKey = "demo.session.$envNamespace"
+
+        val sessionBefore = FakeSessionRepository(backingStore, sessionKey)
+        val login = sessionBefore.login("demo@csu.edu.cn", "12345678")
+        assertTrue(login is ApiResult.Success)
+        val userId = (login as ApiResult.Success).value.userId
+
+        val draft = QuestionnaireDraft(
+            questionnaireVersion = 1,
+            version = 0L,
+            answers = mapOf("q2" to listOf("q2_1")),
+            signature = "演示草稿",
+            initialSignature = "",
+            step = 2,
+        )
+        val draftsBefore = QuestionnaireDraftStore(envNamespace, backingStore)
+        draftsBefore.save(userId, draft)
+
+        // 模拟 demo 补学籍期间旋转屏幕：重建容器并执行 session.restore()
+        val sessionAfter = FakeSessionRepository(backingStore, sessionKey)
+        sessionAfter.restore()
+        val restoredState = sessionAfter.state.value
+        assertTrue("demo 重建后应恢复演示会话而不是回 LoggedOut", restoredState is SessionState.LoggedIn)
+        assertEquals(userId, (restoredState as SessionState.LoggedIn).session.userId)
+
+        val draftsAfter = QuestionnaireDraftStore(envNamespace, backingStore)
+        assertEquals("未发生退出登录，持久化草稿必须保留", draft, draftsAfter.get(userId))
+
+        // 主动退出登录后再重建，才返回 LoggedOut 并清除草稿
+        sessionAfter.logout()
+        assertTrue(sessionAfter.state.value is SessionState.LoggedOut)
+        draftsAfter.clearAll()
+        assertNull(draftsAfter.get(userId))
+
+        val sessionAfterLogout = FakeSessionRepository(backingStore, sessionKey)
+        sessionAfterLogout.restore()
+        assertTrue("主动退出后再次恢复应停在 LoggedOut", sessionAfterLogout.state.value is SessionState.LoggedOut)
     }
 }

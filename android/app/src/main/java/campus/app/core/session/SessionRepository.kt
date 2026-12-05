@@ -1,9 +1,16 @@
 package campus.app.core.session
 
 import campus.app.core.network.ApiResult
+import campus.app.core.network.JsonKit
+import campus.app.core.network.long
+import campus.app.core.network.str
+import campus.app.core.storage.KeyValueStore
+import campus.app.core.storage.MemoryKeyValueStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /**
  * 会话视图，对应契约 SessionView：
@@ -59,14 +66,24 @@ interface SessionRepository {
 /**
  * 样例实现：不联网，用于页面开发与演示。
  * 输入任意有效格式的邮箱和 8 位以上密码即视为成功，不涉及真实账号。
+ * 演示会话持久化到 [KeyValueStore]，避免旋转屏幕/配置重建后被当成退出登录并误清草稿；
+ * 仅在主动 [logout] 或会话过期时清除。
  */
-class FakeSessionRepository : SessionRepository {
+class FakeSessionRepository(
+    private val store: KeyValueStore = MemoryKeyValueStore(),
+    private val storageKey: String = "demo.session",
+) : SessionRepository {
 
     private val _state = MutableStateFlow<SessionState>(SessionState.Loading)
     override val state: StateFlow<SessionState> = _state.asStateFlow()
 
     override suspend fun restore() {
-        _state.value = SessionState.LoggedOut
+        val restored = readSaved()
+        _state.value = if (restored != null) {
+            SessionState.LoggedIn(restored)
+        } else {
+            SessionState.LoggedOut
+        }
     }
 
     override suspend fun login(email: String, password: String): ApiResult<SessionView> {
@@ -79,6 +96,7 @@ class FakeSessionRepository : SessionRepository {
             expiresAtEpochSeconds = System.currentTimeMillis() / 1000 + 30L * 24 * 3600,
             csrfToken = "sample-csrf",
         )
+        writeSaved(view)
         _state.value = SessionState.LoggedIn(view)
         return ApiResult.Success(view)
     }
@@ -96,6 +114,37 @@ class FakeSessionRepository : SessionRepository {
     }
 
     override suspend fun logout() {
+        store.remove(storageKey)
         _state.value = SessionState.LoggedOut
+    }
+
+    private fun readSaved(): SessionView? {
+        val raw = store.getString(storageKey) ?: return null
+        val obj = JsonKit.parseObject(raw) ?: return null
+        val userId = obj.str("user_id")?.takeIf { it.isNotBlank() } ?: return null
+        val email = obj.str("email")?.takeIf { it.isNotBlank() } ?: return null
+        val expiresAt = obj.long("expires_at") ?: return null
+        val csrfToken = obj.str("csrf_token") ?: return null
+        val nowSeconds = System.currentTimeMillis() / 1000
+        if (expiresAt <= nowSeconds) {
+            store.remove(storageKey)
+            return null
+        }
+        return SessionView(
+            userId = userId,
+            email = email,
+            expiresAtEpochSeconds = expiresAt,
+            csrfToken = csrfToken,
+        )
+    }
+
+    private fun writeSaved(view: SessionView) {
+        val payload = buildJsonObject {
+            put("user_id", view.userId)
+            put("email", view.email)
+            put("expires_at", view.expiresAtEpochSeconds)
+            put("csrf_token", view.csrfToken)
+        }
+        store.putString(storageKey, payload.toString())
     }
 }
