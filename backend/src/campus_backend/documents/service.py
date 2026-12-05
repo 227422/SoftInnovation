@@ -42,6 +42,20 @@ def _safe_url(base, value):
     return url if urlparse(url).scheme.lower() in ('http', 'https') else None
 
 
+_TABLE_CELL_SEP = '\ue000'
+
+
+def _extract_table_cell_text(cell) -> str:
+    for node in cell.find_all('br'):
+        node.replace_with('\n')
+    for node in cell.find_all(_HTML_BLOCK_TAGS):
+        node.insert_before('\n')
+        node.insert_after('\n')
+    raw = cell.get_text().replace('\t', ' ').replace(_TABLE_CELL_SEP, ' ')
+    parts = [part.strip() for part in raw.splitlines() if part.strip()]
+    return ' '.join(parts)
+
+
 def clean_html(html: str, source_url: str) -> tuple[str, dict]:
     if len(html.encode('utf-8')) > MAX_HTML_BYTES:
         raise ExtractionError('size_limit', 'HTML正文超过大小上限')
@@ -60,6 +74,19 @@ def clean_html(html: str, source_url: str) -> tuple[str, dict]:
         url = _safe_url(source_url, node.get('href'))
         if url:
             links.append({'url': url, 'text': node.get_text().strip()})
+    # Preserve multi-column HTML table rows as tab-separated lines (consistent with
+    # docx/xlsx table extraction) while keeping single-cell/nested layout tables intact.
+    for row in list(soup.find_all('tr')):
+        if row.parent is None:
+            continue
+        cells = row.find_all(['td', 'th'], recursive=False)
+        if len(cells) < 2 or any(cell.find('table') is not None for cell in cells):
+            continue
+        values = [_extract_table_cell_text(cell) for cell in cells]
+        if any(values):
+            row.replace_with('\n' + _TABLE_CELL_SEP.join(values) + '\n')
+        else:
+            row.decompose()
     # A text node boundary can be only an inline style change within a date or word.
     # Add separators for structural boundaries instead, without inventing spaces or digits.
     for node in soup.find_all('br'):
@@ -67,7 +94,14 @@ def clean_html(html: str, source_url: str) -> tuple[str, dict]:
     for node in soup.find_all(_HTML_BLOCK_TAGS):
         node.insert_before('\n')
         node.insert_after('\n')
-    lines = [line.strip() for line in soup.get_text().splitlines() if line.strip()]
+    lines = []
+    for raw_line in soup.get_text().splitlines():
+        cleaned = raw_line.strip()
+        if not cleaned:
+            continue
+        if _TABLE_CELL_SEP in cleaned:
+            cleaned = cleaned.replace(_TABLE_CELL_SEP, '\t')
+        lines.append(cleaned)
     return '\n'.join(lines), {'images': images, 'links': links}
 
 

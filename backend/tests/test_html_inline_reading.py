@@ -43,7 +43,46 @@ def test_block_elements_and_breaks_keep_paragraph_boundaries():
 def test_table_cells_do_not_become_a_concatenated_date():
     text, _ = clean_html('<table><tr><td>10月1</td><td>0日</td></tr></table>',
                          'https://example.edu/notice')
-    assert text.splitlines() == ['10月1', '0日']
+    assert text.splitlines() == ['10月1\t0日']
+    assert '10月10日' not in text
+
+
+def test_html_table_preserves_row_columns_and_handles_nested_and_empty_cells():
+    html = (
+        '<p>拟推荐名单如下：</p>'
+        '<table>'
+        '<tr><th>序号</th><th>项目名称</th><th>团队<br>负责人</th><th>分数</th></tr>'
+        '<tr><td>1</td><td>文暖桑榆</td><td>罗惟</td><td>91.4</td></tr>'
+        '<tr><td></td><td><p>清辉照古</p><p>AI系统</p></td><td>袁昕月</td><td>90.8</td></tr>'
+        '<tr><td></td><td></td><td></td><td></td></tr>'
+        '</table>'
+        '<p>\t公示期三天</p>'
+    )
+    text, _ = clean_html(html, 'https://example.edu/notice')
+    assert text.splitlines() == [
+        '拟推荐名单如下：',
+        '序号\t项目名称\t团队 负责人\t分数',
+        '1\t文暖桑榆\t罗惟\t91.4',
+        '\t清辉照古 AI系统\t袁昕月\t90.8',
+        '公示期三天',
+    ]
+
+
+def test_single_cell_wrapper_and_nested_layout_table_keep_paragraphs():
+    html = (
+        '<table><tr><td>'
+        '<p>通知正文第一段</p>'
+        '<table><tr><th>姓名</th><th>分数</th></tr><tr><td>张三</td><td>95</td></tr></table>'
+        '<p>通知正文末段</p>'
+        '</td></tr></table>'
+    )
+    text, _ = clean_html(html, 'https://example.edu/notice')
+    assert text.splitlines() == [
+        '通知正文第一段',
+        '姓名\t分数',
+        '张三\t95',
+        '通知正文末段',
+    ]
 
 
 def test_inline_link_text_preserves_words_without_losing_url_or_image_evidence():

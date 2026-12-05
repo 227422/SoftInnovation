@@ -6,15 +6,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,10 +21,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -47,8 +49,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campus.app.core.LocalAppContainer
@@ -89,6 +93,7 @@ fun DetailScreen(
     onBack: () -> Unit,
 ) {
     val container = LocalAppContainer.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = remember { RequestGate() }
     val snackbar = remember { SnackbarHostState() }
@@ -100,10 +105,19 @@ fun DetailScreen(
     var readState by remember(noticeId) { mutableStateOf<Boolean?>(null) }
     var followBusy by remember(noticeId) { mutableStateOf(false) }
     var readBusy by remember(noticeId) { mutableStateOf(false) }
-    var actionMessage by remember(noticeId) { mutableStateOf<String?>(null) }
     var pendingKey by remember(noticeId) { mutableStateOf<String?>(null) }
     // 严格绑定单次真实打开：防止重组、手动刷新或关注冲突重读时再次把手动未读覆写回已读。
     var autoMarkedThisVisit by remember(noticeId) { mutableStateOf(false) }
+
+    fun notifyUser(message: String) {
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short,
+            )
+        }
+    }
 
     fun markReadAutomatically() {
         autoMarkedThisVisit = true
@@ -114,7 +128,7 @@ fun DetailScreen(
                 is ApiResult.Failure -> {
                     // 自动标读失败绝不把已加载的正文覆盖成错误页，仅轻提示。
                     if (!res.error.isSessionExpired) {
-                        actionMessage = "已读状态同步失败，稍后可手动切换"
+                        notifyUser("已读状态同步失败，稍后可手动切换")
                     }
                 }
             }
@@ -125,7 +139,6 @@ fun DetailScreen(
     LaunchedEffect(container, noticeId, reloadKey) {
         val token = gate.next()
         state = DetailUiState.Loading
-        actionMessage = null
         pendingKey = null
         val result = container.notice.detail(noticeId)
         if (!gate.isCurrent(token)) return@LaunchedEffect
@@ -157,16 +170,15 @@ fun DetailScreen(
         val target = !currentRead
         autoMarkedThisVisit = true
         readBusy = true
-        actionMessage = null
         scope.launch {
             when (val res = container.notice.setRead(noticeId, target)) {
                 is ApiResult.Success -> {
                     readState = res.value.read
-                    actionMessage = if (res.value.read) "已标为已读" else "已标为未读"
+                    notifyUser(if (res.value.read) "已标为已读" else "已标为未读")
                 }
 
                 is ApiResult.Failure -> {
-                    actionMessage = "已读状态更新失败：${res.error.describe()}"
+                    notifyUser("已读状态更新失败：${res.error.describe()}")
                 }
             }
             readBusy = false
@@ -179,7 +191,6 @@ fun DetailScreen(
         val target = !current.starred
         val key = pendingKey ?: container.notice.newIdempotencyKey().also { pendingKey = it }
         followBusy = true
-        actionMessage = null
         scope.launch {
             val result = container.notice.setFollow(
                 noticeId = noticeId,
@@ -191,7 +202,7 @@ fun DetailScreen(
                 is ApiResult.Success -> {
                     follow = result.value
                     pendingKey = null
-                    actionMessage = if (result.value.starred) "已关注" else "已取消关注"
+                    notifyUser(if (result.value.starred) "已关注" else "已取消关注")
                 }
 
                 is ApiResult.Failure -> {
@@ -215,23 +226,23 @@ fun DetailScreen(
 
                                 is DetailResult.Failed -> Unit
                             }
-                            actionMessage = "关注状态已在其他设备更新，已重新读取，请确认后再试"
+                            notifyUser("关注状态已在其他设备更新，已重新读取，请确认后再试")
                         }
 
                         error is ApiError.Validation || error == ApiError.KeyPayloadConflict -> {
                             pendingKey = null
-                            actionMessage = error.describe()
+                            notifyUser(error.describe())
                         }
 
                         error.isNetworkFailure || error is ApiError.ServiceUnavailable -> {
-                            actionMessage = "结果待核对：请重试（不会重复提交）"
+                            notifyUser("结果待核对：请重试（不会重复提交）")
                         }
 
-                        error.isSessionExpired -> actionMessage = "登录状态已失效，请重新登录"
+                        error.isSessionExpired -> notifyUser("登录状态已失效，请重新登录")
 
                         else -> {
                             pendingKey = null
-                            actionMessage = error.describe()
+                            notifyUser(error.describe())
                         }
                     }
                 }
@@ -241,6 +252,7 @@ fun DetailScreen(
     }
 
     val contentState = state as? DetailUiState.Content
+    val topOfficialUrl = contentState?.let { officialUrl(it.detail) }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -248,6 +260,19 @@ fun DetailScreen(
             TopAppBar(
                 title = { Text("通知详情") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
+                actions = {
+                    topOfficialUrl?.let { url ->
+                        TextButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }
+                            },
+                        ) {
+                            Text("官方原文")
+                        }
+                    }
+                },
             )
         },
         bottomBar = {
@@ -258,7 +283,6 @@ fun DetailScreen(
                     followBusy = followBusy,
                     read = readState ?: contentState.detail.item.read,
                     readBusy = readBusy,
-                    message = actionMessage,
                     onToggleFollow = { toggleFollow() },
                     onToggleRead = { toggleRead() },
                 )
@@ -280,12 +304,7 @@ fun DetailScreen(
                     offline = current.offline,
                     cachedAt = current.cachedAt,
                     onCalendarPlaceholderClick = {
-                        scope.launch {
-                            snackbar.showSnackbar(
-                                message = "日历提醒功能即将上线",
-                                duration = SnackbarDuration.Short,
-                            )
-                        }
+                        notifyUser("日历提醒功能即将上线")
                     },
                 )
 
@@ -357,140 +376,154 @@ private fun DetailContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .verticalScroll(rememberScrollState()),
     ) {
-        if (offline) {
-            OfflineBanner(cachedAt)
-            Spacer(Modifier.height(12.dp))
-        }
-
-        // 顶部标签行
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
-            NoticePill(
-                text = item.category.label,
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            item.contestBadge?.let { ContestBadgePill(it) }
-            if (item.q4Match) {
-                NoticePill(
-                    text = "★ 契合偏好",
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    bold = true,
-                )
+            if (offline) {
+                OfflineBanner(cachedAt)
+                Spacer(Modifier.height(12.dp))
             }
-            if (item.hasUpdate) {
+
+            // 顶部标签行
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 NoticePill(
-                    text = "原文更新中（当前展示上一可用版本）",
+                    text = item.category.label,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                item.contestBadge?.let { ContestBadgePill(it) }
+                if (item.q4Match) {
+                    NoticePill(
+                        text = "★ 契合偏好",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        bold = true,
+                    )
+                }
+                if (item.hasUpdate) {
+                    NoticePill(
+                        text = "原文更新中（当前展示上一可用版本）",
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-        }
 
-        Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
 
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+            SelectionContainer {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
-        Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(6.dp))
 
-        Text(
-            text = "${item.sourceName?.takeIf { it.isNotBlank() } ?: "校园通知"} · 发布于 ${DateDisplay.published(item.publishedAt)}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            Text(
+                text = "${item.sourceName?.takeIf { it.isNotBlank() } ?: "校园通知"} · 发布于 ${DateDisplay.published(item.publishedAt)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
-        if (deadlineText != null || showCalendarPlaceholder) {
-            Spacer(Modifier.height(12.dp))
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                    if (deadlineText != null) {
-                        Text(
-                            text = deadlineText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (item.openState == OpenState.CLOSED) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            } else {
-                                semantic.deadlineUrgent
-                            },
-                        )
-                    }
-                    if (showCalendarPlaceholder) {
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = onCalendarPlaceholderClick,
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            CalendarTabIcon(tint = MaterialTheme.colorScheme.primary, size = 16.dp)
-                            Spacer(Modifier.width(6.dp))
-                            Text("加入手机日历提醒（即将上线）", style = MaterialTheme.typography.labelMedium)
+            if (deadlineText != null || showCalendarPlaceholder) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                        if (deadlineText != null) {
+                            Text(
+                                text = deadlineText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (item.openState == OpenState.CLOSED) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    semantic.deadlineUrgent
+                                },
+                            )
+                        }
+                        if (showCalendarPlaceholder) {
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = onCalendarPlaceholderClick,
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                CalendarTabIcon(tint = MaterialTheme.colorScheme.primary, size = 16.dp)
+                                Spacer(Modifier.width(6.dp))
+                                Text("加入手机日历提醒（即将上线）", style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
                 }
             }
-        }
 
-        val timeStatus = legacyTimeStatusText(item)
-        if (deadlineText == null && timeStatus.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = timeStatus,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        // access_reason 补充说明：即使正文非空（如部分正文或附件异常）也明确展示。
-        detail.accessReasonText?.takeIf { it.isNotBlank() }?.let { note ->
-            Spacer(Modifier.height(12.dp))
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, semantic.warningAccent.copy(alpha = 0.5f)),
-                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
+            val timeStatus = legacyTimeStatusText(item)
+            if (deadlineText == null && timeStatus.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    text = note,
+                    text = timeStatus,
                     style = MaterialTheme.typography.bodySmall,
-                    color = semantic.warningAccent,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
 
-        Spacer(Modifier.height(14.dp))
-        BodyText(detail)
-
-        officialUrl(detail)?.let { url ->
-            SectionTitle("官方原文")
-            OfficialLinkCard(url)
-        }
-
-        if (detail.attachments.isNotEmpty()) {
-            SectionTitle("附件（${detail.attachments.size}）")
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                detail.attachments.forEach { attachment ->
-                    AttachmentRow(attachment)
+            // access_reason 补充说明：即使正文非空（如部分正文或附件异常）也明确展示。
+            detail.accessReasonText?.takeIf { it.isNotBlank() }?.let { note ->
+                Spacer(Modifier.height(12.dp))
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, semantic.warningAccent.copy(alpha = 0.5f)),
+                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = semantic.warningAccent,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    )
                 }
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        BodyText(detail)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        ) {
+            officialUrl(detail)?.let { url ->
+                SectionTitle("官方原文")
+                OfficialLinkCard(url)
+            }
+
+            if (detail.attachments.isNotEmpty()) {
+                SectionTitle("附件（${detail.attachments.size}）")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    detail.attachments.forEach { attachment ->
+                        AttachmentRow(attachment)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+        }
     }
 }
 
@@ -511,49 +544,261 @@ private fun officialUrl(detail: NoticeDetail): String? =
 private fun BodyText(detail: NoticeDetail) {
     val body = detail.body
     val missing = body.isNullOrBlank()
-    val text = if (missing) {
-        detail.accessReasonText
-            ?: when (detail.item.accessReason) {
-                AccessReason.NONE -> "正文暂不可用，请查看官方原文"
-                else -> detail.item.accessReason.text
-            }
-    } else {
-        body.orEmpty()
+    val blocks = remember(detail.item.noticeId, body, detail.item.title) {
+        if (missing) emptyList() else NoticeBodyParser.parse(body.orEmpty(), detail.item.title)
     }
 
-    Row(
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        if (missing || blocks.isEmpty()) {
+            val fallback = detail.accessReasonText
+                ?: when (detail.item.accessReason) {
+                    AccessReason.NONE -> "正文暂不可用，请查看官方原文"
+                    else -> detail.item.accessReason.text
+                }
+            Text(
+                text = fallback,
+                style = MaterialTheme.typography.bodyMedium,
+                lineHeight = 25.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            )
+        } else {
+            SelectionContainer {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    blocks.forEach { block ->
+                        when (block) {
+                            is BodyBlock.Heading -> Text(
+                                text = block.text,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+
+                            is BodyBlock.Paragraph -> Text(
+                                text = block.text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                lineHeight = 25.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+
+                            is BodyBlock.Table -> NoticeTableBlock(block)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoticeTableBlock(table: BodyBlock.Table) {
+    var cardMode by remember(table) { mutableStateOf(true) }
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(12.dp),
-            )
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .width(3.dp)
-                .fillMaxHeight()
-                .background(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                    shape = RoundedCornerShape(2.dp),
-                ),
-        )
+        DisableSelection {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "表格内容（共 ${table.rows.size} 条）",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    TableModeTab(label = "卡片", selected = cardMode, onClick = { cardMode = true })
+                    TableModeTab(label = "横表", selected = !cardMode, onClick = { cardMode = false })
+                }
+            }
+        }
+
+        if (cardMode) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                table.rows.forEach { row ->
+                    NoticeTableRowCard(headers = table.headers, row = row)
+                }
+            }
+        } else {
+            NoticeHorizontalTable(table)
+        }
+    }
+}
+
+@Composable
+private fun TableModeTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(
+                if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
         Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            lineHeight = 25.sp,
-            color = if (missing) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            modifier = Modifier.weight(1f),
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun NoticeTableRowCard(
+    headers: List<String>,
+    row: List<String>,
+) {
+    val first = row.getOrNull(0).orEmpty()
+    val second = row.getOrNull(1).orEmpty()
+    val combineFirstTwo = row.size >= 2 && first.length in 1..6 && second.length > first.length
+    val headingText = when {
+        combineFirstTwo -> "$first · $second"
+        first.isNotBlank() -> first
+        else -> second
+    }
+    val detailStartIndex = if (combineFirstTwo) 2 else if (first.isNotBlank()) 1 else 2
+
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.background,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (headingText.isNotBlank()) {
+                Text(
+                    text = headingText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            for (col in detailStartIndex until row.size) {
+                val value = row[col]
+                if (value.isBlank()) continue
+                val label = headers.getOrNull(col).orEmpty()
+                Text(
+                    text = if (label.isNotBlank()) "$label：$value" else value,
+                    style = MaterialTheme.typography.bodySmall,
+                    lineHeight = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoticeHorizontalTable(table: BodyBlock.Table) {
+    val widths = remember(table) {
+        table.headers.indices.map { col -> tableColumnWidth(col, table.headers, table.rows) }
+    }
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+            .horizontalScroll(rememberScrollState()),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
+                    .padding(vertical = 8.dp),
+            ) {
+                table.headers.forEachIndexed { col, header ->
+                    Text(
+                        text = header,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .width(widths[col])
+                            .padding(horizontal = 10.dp),
+                    )
+                }
+            }
+            HorizontalDivider(color = borderColor)
+            table.rows.forEachIndexed { rowIdx, row ->
+                val bg = if (rowIdx % 2 == 1) {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                } else {
+                    MaterialTheme.colorScheme.surface
+                }
+                Row(
+                    modifier = Modifier
+                        .background(bg)
+                        .padding(vertical = 8.dp),
+                ) {
+                    table.headers.indices.forEach { col ->
+                        Text(
+                            text = row.getOrElse(col) { "" },
+                            style = MaterialTheme.typography.bodySmall,
+                            lineHeight = 20.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .width(widths[col])
+                                .padding(horizontal = 10.dp),
+                        )
+                    }
+                }
+                if (rowIdx < table.rows.lastIndex) {
+                    HorizontalDivider(color = borderColor.copy(alpha = 0.6f))
+                }
+            }
+        }
+    }
+}
+
+private fun tableColumnWidth(
+    col: Int,
+    headers: List<String>,
+    rows: List<List<String>>,
+): Dp {
+    val maxLen = maxOf(
+        headers.getOrNull(col)?.length ?: 0,
+        rows.maxOfOrNull { it.getOrNull(col)?.length ?: 0 } ?: 0,
+    )
+    return when {
+        maxLen <= 4 -> 64.dp
+        maxLen <= 10 -> 112.dp
+        maxLen <= 18 -> 156.dp
+        else -> 212.dp
     }
 }
 
@@ -662,7 +907,7 @@ private fun AttachmentRow(attachment: AttachmentInfo) {
     }
 }
 
-/** 底部操作栏：关注与已读/未读相互独立。 */
+/** 底部操作栏：关注与已读/未读相互独立，反馈改由 Snackbar 轻提示不常驻占行。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DetailActionBar(
@@ -671,7 +916,6 @@ private fun DetailActionBar(
     followBusy: Boolean,
     read: Boolean,
     readBusy: Boolean,
-    message: String?,
     onToggleFollow: () -> Unit,
     onToggleRead: () -> Unit,
 ) {
@@ -679,29 +923,25 @@ private fun DetailActionBar(
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-            message?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(6.dp))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FilterChip(
-                    selected = starred,
-                    onClick = onToggleFollow,
-                    enabled = followAvailable && !followBusy,
-                    label = { Text(if (starred) "★ 已关注" else "☆ 关注") },
-                )
-                FilterChip(
-                    selected = !read,
-                    onClick = onToggleRead,
-                    enabled = !readBusy,
-                    label = { Text(if (read) "标为未读" else "标为已读") },
-                )
-            }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterChip(
+                selected = starred,
+                onClick = onToggleFollow,
+                enabled = followAvailable && !followBusy,
+                label = { Text(if (starred) "★ 已关注" else "☆ 关注") },
+            )
+            FilterChip(
+                selected = !read,
+                onClick = onToggleRead,
+                enabled = !readBusy,
+                label = { Text(if (read) "标为未读" else "标为已读") },
+            )
         }
     }
 }
