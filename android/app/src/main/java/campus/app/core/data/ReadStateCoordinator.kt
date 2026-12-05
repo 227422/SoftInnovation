@@ -24,7 +24,7 @@ class ReadStateCoordinator {
 
     private data class Entry(
         val read: Boolean,
-        val generation: Long,
+        val generation: Int,
         val lastWriteEpoch: Long,
     )
 
@@ -40,9 +40,9 @@ class ReadStateCoordinator {
      */
     suspend fun write(
         userId: String,
-        expectedGeneration: Long,
+        expectedGeneration: Int,
         currentUser: () -> String?,
-        currentGeneration: () -> Long,
+        currentGeneration: () -> Int,
         noticeId: String,
         targetRead: Boolean,
         networkCall: suspend () -> ApiResult<ReadState>,
@@ -83,7 +83,7 @@ class ReadStateCoordinator {
      */
     fun reconcileFetch(
         userId: String,
-        generation: Long,
+        generation: Int,
         noticeId: String,
         serverRead: Boolean,
         fetchEpoch: Long,
@@ -104,7 +104,7 @@ class ReadStateCoordinator {
         return serverRead
     }
 
-    fun reconcilePage(userId: String, generation: Long, page: NoticePage, fetchEpoch: Long): NoticePage =
+    fun reconcilePage(userId: String, generation: Int, page: NoticePage, fetchEpoch: Long): NoticePage =
         page.copy(
             items = page.items.map { item ->
                 item.copy(read = reconcileFetch(userId, generation, item.noticeId, item.read, fetchEpoch))
@@ -112,14 +112,14 @@ class ReadStateCoordinator {
         )
 
     /** 仅用于离线缓存回退或页面返回时叠加内存已知最新状态，不改写写入序号。 */
-    fun applyKnown(userId: String, generation: Long, item: NoticeItem): NoticeItem {
+    fun applyKnown(userId: String, generation: Int, item: NoticeItem): NoticeItem {
         val known = entries[Key(userId, item.noticeId)]
             ?.takeIf { it.generation == generation }
             ?: return item
         return item.copy(read = known.read)
     }
 
-    fun applyKnownPage(userId: String, generation: Long, page: NoticePage): NoticePage =
+    fun applyKnownPage(userId: String, generation: Int, page: NoticePage): NoticePage =
         page.copy(items = page.items.map { applyKnown(userId, generation, it) })
 
     fun clearForUser(userId: String) {

@@ -160,7 +160,13 @@ class RealNoticeRepository(
                     rememberListKey(reqUser, key)
                 }
                 val withFollows = followStore.recordPageFor(reqUser, parsed)
-                val reconciled = readCoordinator.reconcilePage(reqUser, reqGen, withFollows, fetchEpoch)
+                val filtered = if (norm.view == NoticeView.FOLLOWING) {
+                    // 取消关注 PUT 先于延迟刷新 GET 完成时，合并后变为未关注的条目应立即从关注页移除。
+                    withFollows.copy(items = withFollows.items.filter { it.follow.starred })
+                } else {
+                    withFollows
+                }
+                val reconciled = readCoordinator.reconcilePage(reqUser, reqGen, filtered, fetchEpoch)
                 PageResult.Fresh(reconciled)
             }
 
@@ -312,13 +318,13 @@ class RealNoticeRepository(
 
     // ------------------------------------------------------------ 内部保护与缓存管理
 
-    private fun sameSession(reqUser: String, reqGen: Long): Boolean =
+    private fun sameSession(reqUser: String, reqGen: Int): Boolean =
         currentUserId() == reqUser && authGeneration.current() == reqGen
 
     private fun isRetryableFailure(error: ApiError): Boolean =
         error.isNetworkFailure || error is ApiError.ServiceUnavailable
 
-    private fun cachedPageFor(userId: String, generation: Long, query: NoticeQuery): NoticePage? {
+    private fun cachedPageFor(userId: String, generation: Int, query: NoticeQuery): NoticePage? {
         val raw = store.getString(CacheKey.listV2(envNamespace, userId, query)) ?: return null
         val obj = JsonKit.parseObject(raw) ?: return null
         val parsed = Mappers.noticePageV2(obj) ?: return null
@@ -331,7 +337,7 @@ class RealNoticeRepository(
         return readCoordinator.applyKnownPage(userId, generation, filtered)
     }
 
-    private fun cachedDetailFor(userId: String, generation: Long, noticeId: String): NoticeDetail? {
+    private fun cachedDetailFor(userId: String, generation: Int, noticeId: String): NoticeDetail? {
         val raw = store.getString(CacheKey.detailV2(envNamespace, userId, noticeId)) ?: return null
         val obj = JsonKit.parseObject(raw) ?: return null
         val parsed = Mappers.noticeDetailV2(obj) ?: return null

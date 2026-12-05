@@ -74,8 +74,9 @@ class QuestionnaireAnswersTest {
     }
 
     @Test
-    fun `问卷跨页草稿按账号与认证代次隔离，补学籍返回后可完整恢复`() {
-        val drafts = QuestionnaireDraftStore("LOCAL:http://127.0.0.1:8000")
+    fun `问卷跨页草稿按账号隔离，旋转屏幕重建实例后可完整恢复并在退出后清除`() {
+        val backingStore = campus.app.core.storage.MemoryKeyValueStore()
+        val drafts = QuestionnaireDraftStore("LOCAL:http://127.0.0.1:8000", backingStore)
         val draft = QuestionnaireDraft(
             questionnaireVersion = 1,
             version = 2L,
@@ -84,13 +85,21 @@ class QuestionnaireAnswersTest {
             initialSignature = "",
             step = 3,
         )
-        drafts.save("user-a", generation = 5L, draft = draft)
+        drafts.save("user-a", draft = draft)
 
-        assertEquals(draft, drafts.get("user-a", generation = 5L))
-        assertNull("切号不能读到旧账号草稿", drafts.get("user-b", generation = 5L))
-        assertNull("退出重登代次变化后不能读到旧草稿", drafts.get("user-a", generation = 6L))
+        // 模拟旋转屏幕 / Activity 重建导致 AppContainer 和 DraftStore 重新创建
+        val recreated = QuestionnaireDraftStore("LOCAL:http://127.0.0.1:8000", backingStore)
+        assertEquals(draft, recreated.get("user-a"))
+        assertNull("切号不能读到旧账号草稿", recreated.get("user-b"))
 
-        drafts.clear()
-        assertNull(drafts.get("user-a", generation = 5L))
+        val otherEnv = QuestionnaireDraftStore("REAL:https://example.org", backingStore)
+        assertNull("不同环境不共享草稿", otherEnv.get("user-a"))
+
+        recreated.clearFor("user-a")
+        assertNull(recreated.get("user-a"))
+
+        recreated.save("user-a", draft)
+        recreated.clearAll()
+        assertNull("退出登录 clearAll 必须彻底清除持久化草稿", recreated.get("user-a"))
     }
 }

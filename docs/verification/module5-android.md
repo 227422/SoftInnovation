@@ -20,15 +20,21 @@
    - 新增 `QuestionnaireDraftStore`（按环境+账号+代次隔离）：保存问卷遇 `422 profile_incomplete` 保留草稿并引导去 `ProfileSetupScreen`，保存学籍后自动返回问卷恢复草稿；首次登录资料页提供「暂不填写，先逛逛全部通知」入口直达 `browse`。
    - `OfflineNoticeRepository` 与 `MockData` 同步适配 v2 三视图、发布时间排序、游标分页、同态关注、幂等已读和 60 码点签名校验。
 
+## 互审修复记录（基于 Codex 对 `eb0d4ad` 的只读审查）
+
+已逐项修复 7 项确认缺陷并补齐回归单测：
+1. `AuthGeneration` 世代类型统一为 `Int`，修正单测中的 `authGen.next()` 调用，消除编译阻塞；
+2. `HomeScreen.loadMore()` 回包（含失败分支）改为读取最新 UI 状态后再合并，避免覆盖翻页期间的关注变更；
+3. `HomeScreen.toggleFollow()` 按回调时当前实际视图（`rememberUpdatedState`）决定是否移除条目，杜绝跨视图切换后误删「全部/订阅」条目；
+4. `RealNoticeRepository.page()` 新鲜 `following` 响应在 `FollowStore` 合并后同步过滤未关注条目，消除刷新与取消关注交叠残留；
+5. `HomeScreen` 仅在 `items.isEmpty() && nextCursor == null` 时展示空态，清空当前页但仍有后续游标时保留加载入口；
+6. `QuestionnaireDraftStore` 持久化至 `KeyValueStore`（按环境+账号隔离，提交/退出即清），且问卷页等待会话恢复就绪后再读草稿，旋转屏幕重建不丢草稿；
+7. `OfflineNoticeRepository` 接通样例学籍门禁与问卷 Q2 类别映射，使实际 `demo` 装配可执行 422 学籍门禁与 Q2 订阅筛选。
+
 ## 静态核查与环境说明
 
-- **静态核查已通过**：32 个改动/新增 Kotlin 文件全部通过界定符平衡检查、全仓引用与 `when` 详尽分支核查、`git diff --check` 无格式问题。
-- **诚实说明（构建与单测待在本机配好 Android/JDK 环境后实跑）**：当前 Mac 未安装 JDK、Android Studio、Android SDK 与 `~/.gradle`（遵守 `AGENTS.md` 红线，未私自下载大体积工具链）。以下全部针对性单测已编写就绪，待在具备 JDK 17+ 与 Android SDK 的机器上运行复验：
-  - 新增 `NoticeV2MappersAndRepositoryTest.kt`（v2 严格映射、参数省略、切号迟到响应隔离、GET 关注持久化、404/资料保存缓存失效、取消关注缓存失效与同态 v0、已读串行协调与旧 GET 防覆盖、服务端截止日期展示）；
-  - 扩展 `ErrorDecoderTest.kt`、`QuestionnaireAnswersTest.kt`（60/61 码点、emoji、组合字符、25 个空白字符 vs `U+001C–001F`、跨页草稿隔离）；
-  - 修正 `RealServerIntegrationTest.kt`（拆分为登录态 `noticesV2("browse")` 成功与退出后返回 `SessionInvalid`）。
-
-## 复验命令（在装有 JDK 17+ / Android SDK 的机器执行）
+- **静态核查已通过**：全部改动与新增 Kotlin 文件通过界定符平衡检查、全仓 `AuthGeneration`/`QuestionnaireDraftStore` 类型与调用核查、`when` 详尽分支检查及 `git diff --check`；`tools/test_project_docs.py` 8/8 通过。
+- **诚实说明（构建与单测待在配置好 Android 工具链的环境实跑）**：当前 Mac 未安装 JDK、Android Studio、Android SDK 与 `~/.gradle`（遵守 `AGENTS.md` 红线，未私自下载大体积工具链）。仓库 `android/gradle/gradle-daemon-jvm.properties` 指定 `toolchainVersion=25`，需在具备匹配 Gradle JVM 工具链（或调整对应 daemon JVM 配置）与 Android SDK 的机器上运行以下复验命令：
 
 ```sh
 cd android

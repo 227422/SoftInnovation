@@ -17,13 +17,35 @@ import campus.app.core.network.Mappers
 import java.util.UUID
 
 /**
- * 离线演示版的通知仓库（demo flavor 使用）。
+ * 离线演示版的通知仓库（demo flavor 实际装配入口）。
  *
- * 数据来自 `assets/offline`：一份真实抓取结果的旧格式快照（列表 + 11 条详情），
- * 保留 [Mappers.appPage] / [Mappers.appDetail] 解析边界，并在内存里模拟 v2 三视图、
- * 稳定发布时间排序、游标分页、同态关注和幂等已读状态。
+ * 数据来自 `assets/offline`（保留 [Mappers.appPage] / [Mappers.appDetail] 旧快照解析边界），
+ * 同时接入当前账号的学籍门禁与问卷 Q2 类别映射，使 demo 模式能完整体验订阅门禁、
+ * Q2 筛选、稳定发布时间排序、游标分页、同态关注和幂等已读状态。
  */
-class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
+class OfflineNoticeRepository internal constructor(
+    private val assetReader: (String) -> String?,
+    private val profileCompletedProvider: () -> Boolean = { true },
+    private val subscribedCategoriesProvider: () -> Set<Category>? = { null },
+    private val itemsOverride: List<NoticeItem>? = null,
+) : NoticeRepository {
+
+    constructor(
+        context: Context,
+        profileCompletedProvider: () -> Boolean = { true },
+        subscribedCategoriesProvider: () -> Set<Category>? = { null },
+    ) : this(
+        assetReader = { path ->
+            try {
+                context.assets.open(path).bufferedReader().use { it.readText() }
+            } catch (e: Exception) {
+                null
+            }
+        },
+        profileCompletedProvider = profileCompletedProvider,
+        subscribedCategoriesProvider = subscribedCategoriesProvider,
+        itemsOverride = null,
+    )
 
     override val feedFeature: ContractFeature
         get() = ContractFeature(available = true, phase = "OFFLINE", name = "通知列表")
@@ -36,26 +58,41 @@ class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
 
     /** 快照只读一次，之后按发布时间降序、空日期末尾、noticeId 升序排好。 */
     private val allItems: List<NoticeItem> by lazy {
-        val raw = readAsset("offline/feed.json") ?: return@lazy emptyList()
-        val page = JsonKit.parseObject(raw)?.let { Mappers.appPage(it) }
-        page?.items.orEmpty()
-            .sortedWith(
-                compareBy<NoticeItem> { it.publishedAt.isNullOrBlank() }
-                    .thenByDescending { it.publishedAt.orEmpty() }
-                    .thenBy { it.noticeId },
-            )
+        val rawItems = itemsOverride ?: run {
+            val raw = readAsset("offline/feed.json") ?: return@run emptyList()
+            JsonKit.parseObject(raw)?.let { Mappers.appPage(it) }?.items.orEmpty()
+        }
+        rawItems.sortedWith(
+            compareBy<NoticeItem> { it.publishedAt.isNullOrBlank() }
+                .thenByDescending { it.publishedAt.orEmpty() }
+                .thenBy { it.noticeId },
+        )
     }
 
     override suspend fun page(query: NoticeQuery, cursor: String?, limit: Int): PageResult {
         val norm = query.normalized()
+        if (norm.view == NoticeView.SUBSCRIBED && !profileCompletedProvider()) {
+            return PageResult.Failed(ApiError.ProfileIncomplete)
+        }
         val offset = parseCursor(cursor)
             ?: return PageResult.Failed(ApiError.InvalidCursor)
+
+        val subscribedCategories = if (norm.view == NoticeView.SUBSCRIBED) {
+            subscribedCategoriesProvider()
+        } else {
+            null
+        }
 
         val matched = allItems
             .map { decorate(it) }
             .filter { item ->
                 when (norm.view) {
-                    NoticeView.SUBSCRIBED -> item.openState != OpenState.CLOSED
+                    NoticeView.SUBSCRIBED -> {
+                        val openOk = item.openState != OpenState.CLOSED
+                        val q2Ok = subscribedCategories == null || item.category in subscribedCategories
+                        openOk && q2Ok
+                    }
+
                     NoticeView.BROWSE -> true
                     NoticeView.FOLLOWING -> item.follow.starred
                 }
@@ -79,7 +116,11 @@ class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
     }
 
     override suspend fun feed(category: Category?, offset: Int, limit: Int): PageResult =
-        page(NoticeQuery(view = NoticeView.BROWSE, category = category), cursor = if (offset == 0) null else "off:$offset", limit = limit)
+        page(
+            NoticeQuery(view = NoticeView.BROWSE, category = category),
+            cursor = if (offset == 0) null else "off:$offset",
+            limit = limit,
+        )
 
     override suspend fun detail(noticeId: String): DetailResult {
         val raw = readAsset("offline/details/$noticeId.json")
@@ -92,7 +133,11 @@ class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
     }
 
     override suspend fun follows(offset: Int, limit: Int): PageResult =
-        page(NoticeQuery(view = NoticeView.FOLLOWING), cursor = if (offset == 0) null else "off:$offset", limit = limit)
+        page(
+            NoticeQuery(view = NoticeView.FOLLOWING),
+            cursor = if (offset == 0) null else "off:$offset",
+            limit = limit,
+        )
 
     override suspend fun setFollow(
         noticeId: String,
@@ -104,7 +149,6 @@ class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
         if (expectedVersion != current.version) {
             return ApiResult.Failure(ApiError.VersionConflict)
         }
-        // 与后端同态写入规则一致：状态无变化（含初始 false/v0）不递增版本号。
         if (current.starred == starred) {
             return ApiResult.Success(current)
         }
@@ -128,9 +172,18 @@ class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
 
     override fun cachedPage(query: NoticeQuery): NoticePage? {
         val norm = query.normalized()
+        if (norm.view == NoticeView.SUBSCRIBED && !profileCompletedProvider()) return null
+        val subscribedCategories = if (norm.view == NoticeView.SUBSCRIBED) subscribedCategoriesProvider() else null
         val matched = allItems.map { decorate(it) }
+            .filter { item ->
+                when (norm.view) {
+                    NoticeView.SUBSCRIBED -> item.openState != OpenState.CLOSED &&
+                        (subscribedCategories == null || item.category in subscribedCategories)
+                    NoticeView.BROWSE -> true
+                    NoticeView.FOLLOWING -> item.follow.starred
+                }
+            }
             .filter { item -> norm.category == null || item.category == norm.category }
-            .filter { item -> norm.view != NoticeView.FOLLOWING || item.follow.starred }
         return NoticePage(items = matched, total = matched.size)
     }
 
@@ -153,9 +206,18 @@ class OfflineNoticeRepository(private val context: Context) : NoticeRepository {
         return cursor.removePrefix("off:").toIntOrNull()?.takeIf { it >= 0 }
     }
 
-    private fun readAsset(path: String): String? = try {
-        context.assets.open(path).bufferedReader().use { it.readText() }
-    } catch (e: Exception) {
-        null
+    private fun readAsset(path: String): String? = assetReader(path)
+
+    companion object {
+        /** Q2 选项 ID → 学生通知主类；q2_7「暂不需要」或空答返回空集合。 */
+        fun q2ToCategories(selections: List<String>): Set<Category> {
+            if ("q2_7" in selections) return emptySet()
+            return buildSet {
+                if ("q2_1" in selections) add(Category.COMPETITION)
+                if ("q2_3" in selections) add(Category.FURTHER_STUDY)
+                if ("q2_4" in selections) add(Category.EMPLOYMENT)
+                if ("q2_6" in selections) add(Category.DAILY)
+            }
+        }
     }
 }

@@ -105,15 +105,23 @@ class AppContainer(
 
     val readCoordinator: ReadStateCoordinator = ReadStateCoordinator()
 
-    val questionnaireDrafts: QuestionnaireDraftStore = QuestionnaireDraftStore(envNamespace)
+    val questionnaireDrafts: QuestionnaireDraftStore = QuestionnaireDraftStore(envNamespace, store)
 
     init {
         if (env.isMock) {
             val scenario = MockScenario.load(context.applicationContext)
             session = FakeSessionRepository()
             profile = MockProfileRepository(scenario, localCatalog, localRegions)
-            // 通知用内置的真实抓取快照；身份目录仍取样例里的中南大学数据。
-            notice = OfflineNoticeRepository(context.applicationContext)
+            // demo 实际装配离线快照，并接通样例学籍门禁与问卷 Q2 类别筛选。
+            notice = OfflineNoticeRepository(
+                context = context.applicationContext,
+                profileCompletedProvider = {
+                    (scenario.loadProfile() as? campus.app.core.network.ApiResult.Success)?.value?.completed == true
+                },
+                subscribedCategoriesProvider = {
+                    OfflineNoticeRepository.q2ToCategories(scenario.questionnaire.selected("q2"))
+                },
+            )
         } else {
             session = SessionRepositoryImpl(api, cookieJar, csrf, authGeneration)
             notice = RealNoticeRepository(
@@ -136,7 +144,7 @@ class AppContainer(
         (session.state.value as? SessionState.LoggedIn)?.session?.userId
 
     fun clearSessionVolatileState() {
-        questionnaireDrafts.clear()
+        questionnaireDrafts.clearAll()
         readCoordinator.clearAll()
     }
 

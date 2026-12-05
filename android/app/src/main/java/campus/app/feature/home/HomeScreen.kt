@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +84,7 @@ fun HomeScreen(
     val gate = remember { RequestGate() }
     val feedFeature = container.notice.feedFeature
     val normalizedQuery = query.normalized()
+    val latestQuery by rememberUpdatedState(normalizedQuery)
 
     var reloadKey by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<FeedUiState>(FeedUiState.Loading) }
@@ -149,21 +151,24 @@ fun HomeScreen(
     }
 
     fun loadMore() {
-        val current = state as? FeedUiState.Content ?: return
-        val cursor = current.nextCursor ?: return
-        if (current.loadingMore || current.offline) return
+        val snapshot = state as? FeedUiState.Content ?: return
+        val cursor = snapshot.nextCursor ?: return
+        if (snapshot.loadingMore || snapshot.offline) return
 
         val token = gate.next()
-        state = current.copy(loadingMore = true, loadMoreError = null)
+        val requestQuery = latestQuery
+        state = snapshot.copy(loadingMore = true, loadMoreError = null)
         scope.launch {
-            val result = container.notice.page(normalizedQuery, cursor = cursor, limit = 20)
+            val result = container.notice.page(requestQuery, cursor = cursor, limit = 20)
             if (!gate.isCurrent(token)) return@launch
+            // 始终读取最新 state，避免翻页请求期间完成的关注/取消关注被旧快照覆盖。
+            val latest = state as? FeedUiState.Content ?: return@launch
             when (result) {
                 is PageResult.Fresh -> {
-                    val existingIds = current.items.mapTo(HashSet()) { it.noticeId }
+                    val existingIds = latest.items.mapTo(HashSet()) { it.noticeId }
                     val appended = result.page.items.filter { it.noticeId !in existingIds }
-                    state = current.copy(
-                        items = current.items + appended,
+                    state = latest.copy(
+                        items = latest.items + appended,
                         nextCursor = result.page.nextCursor,
                         loadingMore = false,
                         loadMoreError = null,
@@ -171,15 +176,15 @@ fun HomeScreen(
                 }
 
                 is PageResult.Cached -> {
-                    state = current.copy(loadingMore = false, loadMoreError = "当前离线，暂无法加载更多")
+                    state = latest.copy(loadingMore = false, loadMoreError = "当前离线，暂无法加载更多")
                 }
 
                 is PageResult.Failed -> {
                     if (result.error.requiresPageReset) {
                         actionMessage = "列表条件已更新，已为你刷新首屏"
-                        loadFirstPage(normalizedQuery, maxAutoResets = 0)
+                        loadFirstPage(requestQuery, maxAutoResets = 0)
                     } else {
-                        state = current.copy(
+                        state = latest.copy(
                             loadingMore = false,
                             loadMoreError = result.error.describe(),
                         )
@@ -202,8 +207,9 @@ fun HomeScreen(
                     val updated = result.value
                     val current = state as? FeedUiState.Content
                     if (current != null) {
-                        val nextItems = if (normalizedQuery.view == NoticeView.FOLLOWING && !updated.starred) {
-                            // 关注视图取消关注成功后立刻移出，不依赖刷新成功。
+                        // 按回调时的当前实际视图决定更新方式，防止跨视图切换后误删「全部」或「订阅」中的通知。
+                        val activeView = latestQuery.view
+                        val nextItems = if (activeView == NoticeView.FOLLOWING && !updated.starred) {
                             current.items.filterNot { it.noticeId == item.noticeId }
                         } else {
                             current.items.map {
@@ -410,7 +416,8 @@ fun HomeScreen(
                 )
 
                 is FeedUiState.Content -> {
-                    if (current.items.isEmpty()) {
+                    // 仅当列表为空且不存在后续游标时才展示空态；若清空了当前页但还有下一页，必须继续提供加载入口。
+                    if (current.items.isEmpty() && current.nextCursor == null) {
                         EmptyFeedCard(
                             query = normalizedQuery,
                             offline = current.offline,
@@ -429,6 +436,17 @@ fun HomeScreen(
                         ) {
                             if (current.offline) {
                                 item(key = "offline-banner") { OfflineBanner(current.cachedAt) }
+                            }
+                            if (current.items.isEmpty() && current.nextCursor != null) {
+                                item(key = "page-cleared-hint") {
+                                    Text(
+                                        text = "当前页条目已全部移出，下方还有更多通知可继续加载",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                                    )
+                                }
                             }
                             items(current.items, key = { it.noticeId }) { item ->
                                 NoticeCard(

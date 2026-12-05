@@ -31,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import campus.app.core.model.SignatureRules
 import campus.app.core.model.SignatureValidation
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
+import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import campus.app.feature.common.LoadingBox
 import kotlinx.coroutines.launch
@@ -79,6 +81,8 @@ fun QuestionnaireScreen(
     onFixProfile: () -> Unit = {},
 ) {
     val container = LocalAppContainer.current
+    val sessionState by container.session.state.collectAsState()
+    val activeUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
@@ -97,8 +101,7 @@ fun QuestionnaireScreen(
 
     fun persistDraft(loadedVersion: Int) {
         container.questionnaireDrafts.save(
-            userId = container.currentUserId(),
-            generation = container.authGeneration.current(),
+            userId = activeUserId ?: container.currentUserId(),
             draft = QuestionnaireDraft(
                 questionnaireVersion = loadedVersion,
                 version = version,
@@ -110,7 +113,12 @@ fun QuestionnaireScreen(
         )
     }
 
-    LaunchedEffect(container, reloadKey) {
+    LaunchedEffect(container, activeUserId, reloadKey) {
+        // 旋转屏幕后若会话仍在恢复，等 LoggedIn 就绪再按账号恢复持久化草稿，避免误用服务端旧值覆盖。
+        if (sessionState is SessionState.Loading) {
+            loading = true
+            return@LaunchedEffect
+        }
         loading = true
         loadError = null
         profileGateTriggered = false
@@ -121,12 +129,9 @@ fun QuestionnaireScreen(
             return@LaunchedEffect
         }
         val loadedCatalog = (questions as ApiResult.Success).value
-        val existingDraft = container.questionnaireDrafts.get(
-            userId = container.currentUserId(),
-            generation = container.authGeneration.current(),
-        )
+        val existingDraft = container.questionnaireDrafts.get(activeUserId ?: container.currentUserId())
         if (existingDraft != null && existingDraft.questionnaireVersion == loadedCatalog.version) {
-            // 从完善学籍页返回：直接恢复未提交的草稿、步骤与版本，不被服务端旧值覆盖。
+            // 从完善学籍页返回（含期间旋转屏幕重建）：直接恢复持久化草稿、步骤与版本。
             catalog = loadedCatalog
             answers = existingDraft.answers
             signature = existingDraft.signature
@@ -191,7 +196,7 @@ fun QuestionnaireScreen(
             when (val result = container.profile.saveQuestionnaire(save, container.profile.newIdempotencyKey())) {
                 is ApiResult.Success -> {
                     saving = false
-                    container.questionnaireDrafts.clear()
+                    container.questionnaireDrafts.clearFor(activeUserId ?: container.currentUserId())
                     onDone()
                 }
 

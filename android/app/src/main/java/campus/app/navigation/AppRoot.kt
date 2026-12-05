@@ -157,11 +157,11 @@ private fun AppNavigation() {
         is Screen.Questionnaire -> QuestionnaireScreen(
             onboarding = screen.onboarding,
             onDone = {
-                container.questionnaireDrafts.clear()
+                container.questionnaireDrafts.clearFor(container.currentUserId())
                 navigateTo(Screen.Main)
             },
             onBack = {
-                container.questionnaireDrafts.clear()
+                container.questionnaireDrafts.clearFor(container.currentUserId())
                 navigateTo(Screen.Main)
             },
             onFixProfile = {

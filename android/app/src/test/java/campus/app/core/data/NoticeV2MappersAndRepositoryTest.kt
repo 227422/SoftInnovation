@@ -4,6 +4,7 @@ import campus.app.core.model.AttachmentStatus
 import campus.app.core.model.BodyStatus
 import campus.app.core.model.Category
 import campus.app.core.model.ContestBadgeStatus
+import campus.app.core.model.NoticeItem
 import campus.app.core.model.NoticeQuery
 import campus.app.core.model.NoticeView
 import campus.app.core.model.OpenState
@@ -243,7 +244,7 @@ class NoticeV2MappersAndRepositoryTest {
 
             // 请求已发出、响应到达前切换到账号 B 并递增认证代次
             activeUser.set("user-b")
-            authGen.bump()
+            authGen.next()
             gate.complete(Unit)
 
             val result = inFlight.await()
@@ -328,9 +329,9 @@ class NoticeV2MappersAndRepositoryTest {
         val autoRead = async(Dispatchers.IO) {
             coordinator.write(
                 userId = "u1",
-                expectedGeneration = 1L,
+                expectedGeneration = 1,
                 currentUser = { "u1" },
-                currentGeneration = { 1L },
+                currentGeneration = { 1 },
                 noticeId = "n1",
                 targetRead = true,
             ) {
@@ -344,9 +345,9 @@ class NoticeV2MappersAndRepositoryTest {
         val manualUnread = async(Dispatchers.IO) {
             coordinator.write(
                 userId = "u1",
-                expectedGeneration = 1L,
+                expectedGeneration = 1,
                 currentUser = { "u1" },
-                currentGeneration = { 1L },
+                currentGeneration = { 1 },
                 noticeId = "n1",
                 targetRead = false,
             ) {
@@ -361,13 +362,28 @@ class NoticeV2MappersAndRepositoryTest {
         assertEquals("同通知写入必须按顺序串行完成", listOf(true, false), executionOrder)
 
         // 旧 GET（epoch 早于写操作）迟到返回 read=true，不得覆盖用户刚点的未读
-        val afterStaleGet = coordinator.reconcileFetch("u1", 1L, "n1", serverRead = true, fetchEpoch = staleGetEpoch)
+        val afterStaleGet = coordinator.reconcileFetch("u1", 1, "n1", serverRead = true, fetchEpoch = staleGetEpoch)
         assertFalse("旧 GET 不得把手动未读改回已读", afterStaleGet)
 
         // 写完成之后发起的新 GET 返回其他设备已读 read=true，应正常接受
         val freshGetEpoch = coordinator.currentEpoch()
-        val afterFreshGet = coordinator.reconcileFetch("u1", 1L, "n1", serverRead = true, fetchEpoch = freshGetEpoch)
+        val afterFreshGet = coordinator.reconcileFetch("u1", 1, "n1", serverRead = true, fetchEpoch = freshGetEpoch)
         assertTrue("之后的有效刷新应接受其他设备的最新已读状态", afterFreshGet)
+
+        // 写入失败（如网络/503）不污染本地状态，后续有效刷新仍可反映服务端状态
+        val failedWrite = coordinator.write(
+            userId = "u1",
+            expectedGeneration = 1,
+            currentUser = { "u1" },
+            currentGeneration = { 1 },
+            noticeId = "n1",
+            targetRead = false,
+        ) {
+            ApiResult.Failure(ApiError.ServiceUnavailable("临时不可用"))
+        }
+        assertTrue(failedWrite is ApiResult.Failure)
+        val afterFailedWrite = coordinator.reconcileFetch("u1", 1, "n1", serverRead = true, fetchEpoch = coordinator.currentEpoch())
+        assertTrue("失败写入不能伪造未读状态", afterFailedWrite)
     }
 
     @Test
@@ -412,5 +428,87 @@ class NoticeV2MappersAndRepositoryTest {
         } finally {
             server.shutdown()
         }
+    }
+
+    @Test
+    fun `刷新关注页与取消关注交叠回包时，新鲜列表仍按高版本剔除已取消条目`() = runBlocking {
+        val getStarted = CompletableDeferred<Unit>()
+        val releaseGet = CompletableDeferred<Unit>()
+        val server = MockWebServer()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                return when {
+                    request.method == "GET" && request.path?.startsWith("/v2/me/notices") == true -> {
+                        getStarted.complete(Unit)
+                        runBlocking { releaseGet.await() }
+                        // 延迟返回取消关注前的旧快照（v1 starred=true）
+                        MockResponse().setResponseCode(200)
+                            .setBody(samplePageJson(listOf(sampleCardJson("n1", starred = true, followVersion = 1))))
+                    }
+
+                    request.method == "PUT" && request.path == "/v1/me/notices/n1/follow" -> {
+                        MockResponse().setResponseCode(200)
+                            .setBody("""{"notice_id":"n1","starred":false,"followed_at":null,"version":2}""")
+                    }
+
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+        server.start()
+        try {
+            val store = MemoryKeyValueStore()
+            val authGen = AuthGeneration()
+            val followStore = FollowStore(store, "TEST") { "user-1" }
+            val api = ApiClient(server.url("/").toString(), NoopCookieJar(), { "csrf" }, authGen)
+            val notices = RealNoticeRepository(api, store, "TEST", { "user-1" }, followStore, authGen)
+
+            val refreshJob = async(Dispatchers.IO) { notices.page(NoticeQuery(view = NoticeView.FOLLOWING)) }
+            getStarted.await()
+
+            // 在刷新 GET 回包前，取消关注先成功写入 v2 starred=false
+            val cancelResult = notices.setFollow("n1", starred = false, expectedVersion = 1L, idempotencyKey = "k-race-1")
+            assertTrue(cancelResult is ApiResult.Success && !cancelResult.value.starred)
+
+            releaseGet.complete(Unit)
+            val pageResult = refreshJob.await() as PageResult.Fresh
+            assertTrue("合并高版本后已取消关注的条目不得残留在关注页", pageResult.page.items.isEmpty())
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    fun `demo 实际装配的 OfflineNoticeRepository 强制执行学籍门禁与 Q2 类别筛选`() = runBlocking {
+        var profileCompleted = false
+        var q2Selections: List<String> = emptyList()
+        val samples = listOf(
+            NoticeItem(noticeId = "c1", title = "数模竞赛", category = Category.COMPETITION, publishedAt = "2026-11-29", openState = OpenState.OPEN),
+            NoticeItem(noticeId = "d1", title = "奖学金通知", category = Category.DAILY, publishedAt = "2026-11-28", openState = OpenState.OPEN),
+            NoticeItem(noticeId = "c2", title = "已截止比赛", category = Category.COMPETITION, publishedAt = "2026-11-20", openState = OpenState.CLOSED),
+        )
+        val repo = OfflineNoticeRepository(
+            assetReader = { null },
+            profileCompletedProvider = { profileCompleted },
+            subscribedCategoriesProvider = { OfflineNoticeRepository.q2ToCategories(q2Selections) },
+            itemsOverride = samples,
+        )
+
+        // 未完成学籍时：订阅视图报 422 profile_incomplete，但全部视图仍可浏览
+        val blocked = repo.page(NoticeQuery(view = NoticeView.SUBSCRIBED))
+        assertTrue(blocked is PageResult.Failed && blocked.error == ApiError.ProfileIncomplete)
+        val browseWhileIncomplete = repo.page(NoticeQuery(view = NoticeView.BROWSE)) as PageResult.Fresh
+        assertEquals(3, browseWhileIncomplete.page.items.size)
+
+        // 完善学籍后：Q2 选「暂不需要」(q2_7) 时订阅为空
+        profileCompleted = true
+        q2Selections = listOf("q2_7")
+        val muted = repo.page(NoticeQuery(view = NoticeView.SUBSCRIBED)) as PageResult.Fresh
+        assertTrue(muted.page.items.isEmpty())
+
+        // Q2 只订阅「竞赛」(q2_1)：只返回未截止的竞赛 c1，不含日常 d1 和已截止 c2
+        q2Selections = listOf("q2_1")
+        val compOnly = repo.page(NoticeQuery(view = NoticeView.SUBSCRIBED)) as PageResult.Fresh
+        assertEquals(listOf("c1"), compOnly.page.items.map { it.noticeId })
     }
 }

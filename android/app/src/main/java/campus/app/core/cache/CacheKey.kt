@@ -60,4 +60,11 @@ object CacheKey {
 
     fun syncDetailV2(envNamespace: String, userId: String, noticeId: String): String =
         "sync|v2.detail|$envNamespace|$userId|$noticeId"
+
+    /** 问卷跨页草稿（按环境 + 账号隔离，用于补学籍期间旋转屏幕后恢复）。 */
+    fun questionnaireDraft(envNamespace: String, userId: String): String =
+        "v2.questionnaire.draft|$envNamespace|$userId"
+
+    fun questionnaireDraftIndex(envNamespace: String): String =
+        "v2.questionnaire.draft.index|$envNamespace"
 }
