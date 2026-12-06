@@ -257,7 +257,7 @@ def test_post_references_use_student_visibility_and_known_contests(app, client):
                        json={"notice_id": None, "expected_version": 1}), 422)
 
 
-def test_recommendations_prefer_type_then_topic_and_q2_is_independent(app, client):
+def test_recommendations_use_explicit_preferences_and_q2_is_independent(app, client):
     app.state.clock = lambda: NOW
     auth = student(client)
     same_rank = [post(client, auth, post_type="answer") for _ in range(2)]

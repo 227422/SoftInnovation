@@ -3,7 +3,6 @@ import pytest
 from pydantic import ValidationError
 
 from campus_backend.community.schemas import PublicProfileUpdate, PostCreate, CommentCreate, ReportCreate
-from campus_backend.community.ranking import DeterministicRanking
 from campus_backend.community.cursor import CommunityCursor
 from campus_backend.core.errors import AppError
 
@@ -29,23 +28,12 @@ def test_body_tags_and_reason_normalization():
             PostCreate(**data)
 
 
-def test_ranking_type_then_any_topic_then_newest_then_id():
-    rows = [dict(post_id=pid, post_type=kind, topic_tags=tags, created_at=time) for pid, kind, tags, time in [
-        ('z', 'answer', ['course'], 10), ('b', 'answer', ['competition'], 1),
-        ('a', 'answer', ['competition'], 1), ('new', 'help', ['competition'], 30),
-        ('c', None, ['course'], 40)]]
-    strategy = DeterministicRanking()
-    preferences = {'preferred_post_types': ['answer'], 'topic_tags': ['competition']}
-    assert [p['post_id'] for p in strategy.order(rows, 'recommended', preferences)] == ['a','b','z','new','c']
-    assert [p['post_id'] for p in strategy.order(rows, 'latest', preferences)] == ['c','new','z','a','b']
-    assert strategy.order(rows, 'recommended', {}) == strategy.order(rows, 'latest', {})
-
-
 def test_cursor_authentication_shape_and_binding():
     codec = CommunityCursor(b'test-secret')
-    token = codec.encode('a' * 64, 3, (1, 'p'))
+    token = codec.encode('a' * 64, 3, (1, 'p'), as_of=123)
     decoded = codec.decode(token, 'a' * 64)
-    assert set(decoded) == {'v', 'query', 'boundary', 'last'}
+    assert set(decoded) == {'v', 'query', 'as_of', 'boundary', 'last'}
+    assert decoded['as_of'] == 123
     assert decoded['last'] == [1, 'p']
     with pytest.raises(AppError) as error:
         codec.decode(token, 'b' * 64)

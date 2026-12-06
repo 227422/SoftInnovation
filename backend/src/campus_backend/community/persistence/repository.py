@@ -85,7 +85,7 @@ class SQLAlchemyCommunityStore:
     def get_user(self, user_id: str) -> dict | None:
         return self._one(select(
             User.id.label('author_id'), User.nickname, User.avatar_key,
-            StudentProfile.grade, StudentProfile.education_stage, StudentProfile.region_name,
+            StudentProfile.grade, StudentProfile.college_id, StudentProfile.education_stage, StudentProfile.region_name,
             StudentQuestionnaire.signature,
         ).select_from(User).outerjoin(
             StudentProfile, StudentProfile.user_id == User.id,

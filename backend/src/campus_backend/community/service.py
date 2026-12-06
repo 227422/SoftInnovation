@@ -10,9 +10,10 @@ from campus_backend.questionnaire.catalog import load_questionnaire_catalog
 from campus_backend.questionnaire.projection import project
 from campus_backend.questionnaire.schemas import UNICODE_WHITE_SPACE
 
+from .associations import association_fields
 from .cursor import CommunityCursor, fingerprint
 from .ports import CommunityStore
-from .ranking import DeterministicRanking, RankingStrategy
+from .ranking import DeterministicRanking, RankingStrategy, build_ranking_context
 from .schemas import AVATAR_KEYS, clean_text
 
 _AUTHOR_FIELDS = ('author_id', 'nickname', 'avatar_key', 'grade', 'education_stage', 'region_name')
@@ -93,9 +94,10 @@ class CommunityService:
         if row['author_id'] != user_id:
             raise AppError(403, 'not_author', '只能修改或撤回自己发布的内容')
 
-    def _post_view(self, row, *, preview=False):
+    def _post_view(self, row, viewer, *, preview=False, associations=None):
         result = {key: row[key] for key in _POST_FIELDS}
         result.update(author=self._author(row['author_id']), created_at=timestamp(row['created_at']))
+        result.update(association_fields(row, viewer, self.notice_reader) if associations is None else associations)
         if preview:
             comments = sorted((comment for comment in self.store.list_comments(row['post_id'])
                                if comment['status'] == 'visible'),
@@ -130,7 +132,8 @@ class CommunityService:
             digest, replay = self._replay(user_id, 'posts', key, body)
             if replay is not None:
                 self._visible_post(replay['post_id'], user_id)
-                return replay
+                # Old replay JSON can contain a now-private title or lack these fields.
+                return replay | association_fields(replay, user_id, self.notice_reader)
             if body['contest_id'] is not None and not is_known_contest(body['contest_id']):
                 raise invalid('赛事编号不在现有竞赛目录中')
             if body['notice_id'] is not None:
@@ -140,7 +143,7 @@ class CommunityService:
             post_id = str(uuid4())
             self.store.add_post(dict(post_id=post_id, author_id=user_id, **body,
                                      status='visible', version=1, created_at=self.clock().timestamp()))
-            result = self._post_view(self._visible_post(post_id, user_id))
+            result = self._post_view(self._visible_post(post_id, user_id), user_id)
             self.store.put_replay(user_id, 'posts', key, digest, result)
             return result
 
@@ -153,10 +156,10 @@ class CommunityService:
             if row['version'] != version:
                 raise AppError(409, 'version_conflict', '帖子已更新，请重新读取后再保存')
             if all(row[field] == value for field, value in changes.items()):
-                return self._post_view(row)
+                return self._post_view(row, user_id)
             if not self.store.update_post(post_id, changes, version):
                 raise AppError(409, 'version_conflict', '帖子已更新，请重新读取后再保存')
-            return self._post_view(self._visible_post(post_id, user_id))
+            return self._post_view(self._visible_post(post_id, user_id), user_id)
 
     def delete_post(self, user_id, post_id):
         with self.store.transaction():
@@ -168,7 +171,7 @@ class CommunityService:
 
     @consistent_read
     def detail(self, user_id, post_id):
-        return self._post_view(self._visible_post(post_id, user_id))
+        return self._post_view(self._visible_post(post_id, user_id), user_id)
 
     def _preferences(self, user_id):
         saved = self.questionnaires.get_questionnaire(user_id) if self.questionnaires else None
@@ -196,9 +199,13 @@ class CommunityService:
                        author_id=author_id, q=q)
         preferences = self._preferences(user_id)
         query = fingerprint(dict(user_id=user_id, resource='posts', preferences=preferences, **filters))
-        following = self.store.following_ids(user_id) if following_only else set()
-        rows = [row for row in self.store.list_posts(user_id)
-                if (notice_id is None or notice_id == row['notice_id'])
+        previous = self.cursors.decode(cursor, query) if cursor is not None else None
+        as_of = previous['as_of'] if previous else int(self.clock().timestamp())
+        following = self.store.following_ids(user_id) if following_only or sort == 'recommended' else set()
+        visible = self.store.list_posts(user_id)
+        rows = [row for row in visible
+                if (previous is None or row['sequence'] <= previous['boundary'])
+                and (notice_id is None or notice_id == row['notice_id'])
                 and (contest_id is None or contest_id == row['contest_id'])
                 and (author_id is None or author_id == row['author_id'])
                 and (topic_tag is None or topic_tag in row['topic_tags'])
@@ -206,9 +213,19 @@ class CommunityService:
                 and (q is None or q in row['body'].casefold())
                 and (not following_only or row['author_id'] in following)
                 and (not bookmarked_only or row['bookmarked'])]
+        associations = {}
+        ranking_context = preferences
+        if sort == 'recommended':
+            associations = {row['post_id']: association_fields(row, user_id, self.notice_reader) for row in rows}
+            rows = [row | associations[row['post_id']] for row in rows]
+            # Compute diversity over the whole bounded candidate set, before last-key paging.
+            authors = {author_id: self._user(author_id) for author_id in {row['author_id'] for row in rows}}
+            ranking_context = build_ranking_context(rows, preferences, as_of=as_of, interactions=visible,
+                following_ids=following, reader=self._user(user_id), authors=authors)
         items, next_cursor = self.cursors.page(rows, query, limit, cursor,
-                                              key=lambda row: self.ranking.key(row, sort, preferences))
-        return dict(items=[self._post_view(row, preview=True) for row in items], next_cursor=next_cursor)
+                                              as_of=as_of, key=lambda row: self.ranking.key(row, sort, ranking_context))
+        return dict(items=[self._post_view(row, user_id, preview=True, associations=associations.get(row['post_id']))
+                           for row in items], next_cursor=next_cursor)
 
     def create_comment(self, user_id, post_id, payload, key):
         body, scope = payload.model_dump(), f'comments:{post_id}'
@@ -242,6 +259,7 @@ class CommunityService:
         rows = sorted((row for row in self.store.list_comments(post_id) if row['status'] == 'visible'),
                       key=lambda row: (row['created_at'], row['comment_id']))
         items, next_cursor = self.cursors.page(rows, query, limit, cursor,
+                                              as_of=int(self.clock().timestamp()),
                                               key=lambda row: (row['created_at'], row['comment_id']))
         return dict(items=[self._comment_view(row) for row in items], next_cursor=next_cursor)
 

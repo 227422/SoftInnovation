@@ -5,12 +5,13 @@ from fastapi.testclient import TestClient
 from campus_backend.community.cursor import CommunityCursor
 from test_community_api import POSTS, PROFILE, USERS, student, headers, post, comment, read, error
 from test_profile import account
+from test_subscriptions import NOW
 
 
 def test_cursor_size_does_not_grow_with_feed_size():
     codec = CommunityCursor(b'cursor-size-test')
     rows = [{'sequence': index} for index in range(1, 2001)]
-    _, cursor = codec.page(rows, 'a' * 64, 1)
+    _, cursor = codec.page(rows, 'a' * 64, 1, as_of=123)
     assert len(cursor) < 1024
 
 
@@ -132,6 +133,7 @@ def test_unrelated_author_and_nonmatching_intersection_edits_do_not_reset_cursor
 @pytest.mark.parametrize('status', ['removed', 'pending'])
 def test_hidden_post_keyword_changes_cannot_be_probed_through_cursors(app, client, status):
     from campus_backend.community.persistence.repository import SQLAlchemyCommunityStore
+    app.state.clock = lambda: NOW
     auth = student(client)
     for index in range(3):
         post(client, auth, body=f'public needle {index}')
@@ -265,6 +267,7 @@ def test_community_preference_changes_are_bound_in_both_sort_modes(client, sort)
 @pytest.mark.parametrize('status', ['removed', 'pending'])
 def test_keyword_edits_to_hidden_posts_inside_boundary_leave_same_next_page(app, client, status):
     from campus_backend.community.persistence.repository import SQLAlchemyCommunityStore
+    app.state.clock = lambda: NOW
     auth = student(client)
     hidden = post(client, auth, body='private value')
     with app.state.session_factory() as db:

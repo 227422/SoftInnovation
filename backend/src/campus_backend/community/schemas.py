@@ -140,6 +140,8 @@ class Post(BaseModel):
     post_type: PostType | None
     notice_id: str | None
     contest_id: str | None
+    notice_title: str | None
+    contest_name: str | None
     status: Status
     created_at: datetime
     version: Version

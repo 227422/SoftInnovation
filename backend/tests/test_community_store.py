@@ -54,7 +54,7 @@ def test_public_user_projection_and_partial_update_exclude_private_data(store_fa
         assert store.get_profile('viewer') is None
         assert store.get_profile('owner').major_id == 'm'
         assert store.get_user('owner') == {
-            'author_id': 'owner', 'nickname': None, 'avatar_key': None, 'grade': 2,
+            'author_id': 'owner', 'nickname': None, 'avatar_key': None, 'grade': 2, 'college_id': 'c',
             'education_stage': 'undergraduate', 'region_name': '湖南', 'signature': '校园生活',
         }
         with store.transaction():
