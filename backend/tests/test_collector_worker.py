@@ -10,6 +10,8 @@ def short_source_interval(monkeypatch):
     """巡检间隔默认 3 小时；用例需要靠时间推进触发重扫，这里缩到 20 分钟。"""
     import campus_backend.sources.persistence.repository as source_repo
     monkeypatch.setattr(source_repo, 'DEFAULT_INTERVAL', 1200)
+    # 用例里的样本公告是 10 月底的固定日期，与「只收 11 月以后」的采集下限无关。
+    monkeypatch.setenv('CAMPUS_PUBLISH_SINCE', '')
 
 
 def test_worker_recovers_after_thirty_seconds_and_keeps_old_content(tmp_path):
