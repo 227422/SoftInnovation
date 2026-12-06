@@ -87,9 +87,15 @@ class CollectionService:
         if is_html:
             detail=parse_detail(decode_html(response),source,response['url'])
             html=detail['html']
-            # 列表页的链接文字里常带正文摘要，详情页解析出的标题更可信。
+            # 详情页解析出的标题更可信。
             title=detail.get('title') or title
             published_at=detail.get('published_at') or published_at
+            # 发布时间不可能晚于抓取当天：超前的日期来自正文里的截止/报名时限，宁可留空。
+            today=now.date().isoformat() if hasattr(now,'date') else str(now)[:10]
+            if published_at and published_at>today:
+                published_at=item.get('published_at')
+                if published_at and published_at>today:
+                    published_at=None
             original=self.assets.put(data,filename='original.html',media_type='text/html',url=item['url'])
             original['role']='original_html'
             assets.append(original)
