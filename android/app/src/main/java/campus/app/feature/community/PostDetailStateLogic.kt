@@ -12,6 +12,49 @@ internal data class CommentCreateOutcome(
 )
 
 /**
+ * 评论计数静默期校准状态机：
+ * - 任意发评/删评发起前立即增加在途计数并推进写代次，同时标记被中断的校准在静默后补发；
+ * - 仅当全部评论写请求落定（inFlightWrites == 0）后才发起校准 GET；
+ * - 校准 GET 返回时仅当仍处于对应写代次的静默期才接受服务端总数，避免与在途写请求重复加减或漏计。
+ */
+internal data class CommentCountSyncState(
+    val inFlightWrites: Int = 0,
+    val writeEpoch: Int = 0,
+    val activeCalibrationEpoch: Int? = null,
+    val pendingCalibration: Boolean = false,
+) {
+    fun onWriteStarted(): CommentCountSyncState = copy(
+        inFlightWrites = inFlightWrites + 1,
+        writeEpoch = writeEpoch + 1,
+        activeCalibrationEpoch = null,
+        pendingCalibration = pendingCalibration || activeCalibrationEpoch != null,
+    )
+
+    fun onWriteFinished(needsCalibration: Boolean): Pair<CommentCountSyncState, Int?> {
+        val nextInFlight = (inFlightWrites - 1).coerceAtLeast(0)
+        val shouldCalibrate = pendingCalibration || needsCalibration
+        return if (nextInFlight == 0 && shouldCalibrate) {
+            copy(
+                inFlightWrites = 0,
+                activeCalibrationEpoch = writeEpoch,
+                pendingCalibration = false,
+            ) to writeEpoch
+        } else {
+            copy(
+                inFlightWrites = nextInFlight,
+                pendingCalibration = shouldCalibrate,
+            ) to null
+        }
+    }
+
+    fun onCalibrationCompleted(epoch: Int): Pair<CommentCountSyncState, Boolean> {
+        val accepted = inFlightWrites == 0 && writeEpoch == epoch && activeCalibrationEpoch == epoch
+        val nextActive = if (activeCalibrationEpoch == epoch) null else activeCalibrationEpoch
+        return copy(activeCalibrationEpoch = nextActive) to accepted
+    }
+}
+
+/**
  * 帖子详情页的纯状态合并逻辑（无 Compose/Android 依赖，便于单测覆盖并发与幂等重放竞态）。
  */
 internal object PostDetailStateLogic {

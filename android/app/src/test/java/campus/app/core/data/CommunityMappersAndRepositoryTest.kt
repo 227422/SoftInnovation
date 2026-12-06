@@ -10,6 +10,7 @@ import campus.app.core.model.CommunityTextRules
 import campus.app.core.model.PostBookmarkResult
 import campus.app.core.model.PostLikeResult
 import campus.app.core.model.PostType
+import campus.app.feature.community.CommentCountSyncState
 import campus.app.feature.community.PostDetailStateLogic
 import campus.app.core.network.ApiClient
 import campus.app.core.network.ApiError
@@ -563,5 +564,119 @@ class CommunityMappersAndRepositoryTest {
             deletedCommentIds = deleted2,
         )
         assertFalse(afterStaleReload.any { it.commentId == "c-2" })
+    }
+
+    @Test
+    fun `CommentCountSyncState 静默期校准阻断乱序重复扣减与漏计，并保证失效后补发校准`() {
+        val author = CommunityAuthor(
+            authorId = "u1",
+            nickname = "林同学",
+            avatarKey = "campus_01",
+            grade = 3,
+            educationStage = "undergraduate",
+            regionName = "湖南长沙",
+        )
+        fun mkPost(count: Int) = CommunityPost(
+            postId = "p-1",
+            author = author,
+            body = "正文",
+            topicTags = listOf("competition"),
+            postType = null,
+            noticeId = null,
+            contestId = null,
+            noticeTitle = null,
+            contestName = null,
+            status = CommunityStatus.VISIBLE,
+            createdAt = "2026-12-06T04:00:00Z",
+            version = 1L,
+            liked = false,
+            likeCount = 0,
+            bookmarked = false,
+            bookmarkCount = 0,
+            commentCount = count,
+            previewComments = emptyList(),
+        )
+
+        // 乱序场景 A：校准 GET 读到删除后的 11 先返回，DELETE 回调后返回 —— 绝不能重复扣减成 10
+        var sync = CommentCountSyncState()
+        var post = mkPost(12)
+        sync = sync.onWriteStarted() // 重放评论开始
+        val (s1, epoch1) = sync.onWriteFinished(needsCalibration = true)
+        sync = s1
+        assertNotNull(epoch1)
+
+        // 校准 GET #1 尚未返回时，用户发起删评
+        sync = sync.onWriteStarted()
+        // 校准 GET #1 读到服务端删除后的 11 先到达，但此时删评仍在途，必须丢弃
+        val (s2, accepted1) = sync.onCalibrationCompleted(epoch1!!)
+        sync = s2
+        assertFalse(accepted1)
+        assertEquals(12, post.commentCount)
+
+        // DELETE 成功回调后到，正常扣减 12 -> 11，并在进入静默期后自动补发 GET #2
+        val (_, postAfterDel) = PostDetailStateLogic.onCommentDeleted(post, "p-1", "c-1", emptySet())
+        post = postAfterDel!!
+        assertEquals(11, post.commentCount)
+        val (s3, epoch2) = sync.onWriteFinished(needsCalibration = false)
+        sync = s3
+        assertNotNull(epoch2)
+        assertTrue(epoch2!! > epoch1)
+
+        val (s4, accepted2) = sync.onCalibrationCompleted(epoch2)
+        sync = s4
+        assertTrue(accepted2)
+        post = PostDetailStateLogic.calibrateCommentCount(post, mkPost(11))!!
+        assertEquals(11, post.commentCount)
+
+        // 乱序场景 B：422 重放后旧校准被下一条全新评论打断失效，仍自动补发静默校准得到准确总数 13
+        var syncB = CommentCountSyncState()
+        var postB = mkPost(11)
+        syncB = syncB.onWriteStarted() // 422 返回后重放第 12 条（服务端 11 -> 12，本地等待校准仍为 11）
+        val (sb1, bEpoch1) = syncB.onWriteFinished(needsCalibration = true)
+        syncB = sb1
+        assertNotNull(bEpoch1)
+
+        // 校准 #1 返回前，用户发出全新第 13 条评论（needsCalibration = false）
+        syncB = syncB.onWriteStarted()
+        val (sb2, bAccepted1) = syncB.onCalibrationCompleted(bEpoch1!!)
+        syncB = sb2
+        assertFalse(bAccepted1) // 旧校准失效被丢弃
+        postB = postB.copy(commentCount = postB.commentCount + 1) // 第 13 条即时 +1 -> 12
+        val (sb3, bEpoch2) = syncB.onWriteFinished(needsCalibration = false)
+        syncB = sb3
+        assertNotNull(bEpoch2) // 虽然第 13 条本身无需校准，但因打断了旧校准仍必须补发替代校准
+        val (sb4, bAccepted2) = syncB.onCalibrationCompleted(bEpoch2!!)
+        syncB = sb4
+        assertTrue(bAccepted2)
+        postB = PostDetailStateLogic.calibrateCommentCount(postB, mkPost(13))!!
+        assertEquals(13, postB.commentCount)
+
+        // 乱序场景 C：陈旧 GET #1 在新 GET #2 启动后才迟到，不得误清 GET #2 的活跃标记
+        var syncC = CommentCountSyncState()
+        syncC = syncC.onWriteStarted()
+        val (sc1, cEpoch1) = syncC.onWriteFinished(needsCalibration = true)
+        syncC = sc1
+        syncC = syncC.onWriteStarted() // 新写请求打断 cEpoch1
+        val (sc2, cEpoch2) = syncC.onWriteFinished(needsCalibration = false) // 新写快速完成并启动 cEpoch2
+        syncC = sc2
+        assertNotNull(cEpoch2)
+        val (sc3, lateAccepted) = syncC.onCalibrationCompleted(cEpoch1!!) // cEpoch1 迟到
+        syncC = sc3
+        assertFalse(lateAccepted)
+        val (sc4, currentAccepted) = syncC.onCalibrationCompleted(cEpoch2!!) // cEpoch2 随后返回仍有效
+        syncC = sc4
+        assertTrue(currentAccepted)
+        assertNull(syncC.activeCalibrationEpoch)
+
+        // 乱序场景 D：两个评论写请求重叠在途时，不提前发起校准，待全部落定后只发一次静默校准
+        var syncD = CommentCountSyncState()
+        syncD = syncD.onWriteStarted() // 写 1 开始
+        syncD = syncD.onWriteStarted() // 写 2 开始
+        val (sd1, dEpochWhileBusy) = syncD.onWriteFinished(needsCalibration = true) // 写 1 完成但写 2 仍在途
+        syncD = sd1
+        assertNull(dEpochWhileBusy)
+        val (sd2, dEpochQuiescent) = syncD.onWriteFinished(needsCalibration = false) // 写 2 完成进入静默期
+        syncD = sd2
+        assertNotNull(dEpochQuiescent)
     }
 }

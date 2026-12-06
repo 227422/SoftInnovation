@@ -1,6 +1,6 @@
 # 模块 6 安卓社区接入与公开资料编辑验收记录
 
-实现基线为 `5320fa6`，并已在源码层修正复审指出的 9 + 2 项 P1（含评论幂等重放计数校准与评论重载不丢弃同页在途写结果）。仅改动 `android/` 与项目文档，未改动后端代码、数据库迁移、竞赛工作簿或新增外部 Gradle 依赖。
+实现基线为 `5320fa6`，并已在源码层修正各轮复审指出的安卓 P1（含草稿与返回栈恢复、评论静默期计数校准与评论重载并发写隔离）。仅改动 `android/` 与项目文档，未改动后端代码、数据库迁移、竞赛工作簿或新增外部 Gradle 依赖。
 
 ## 现行交付内容
 
@@ -16,14 +16,14 @@
    - `feature/community/CommunityScreen.kt`：替换底部「社区」占位页，支持 `推荐 / 最新 / 关注 / 收藏` 切换、极简关键词搜索、话题与求助/解惑筛选、游标翻页、互动操作、撤回防连点与右下角 `+` 发帖；同时复用于「某条通知的相关讨论」独立页。
    - `feature/community/CommunityComponents.kt`：预设头像圆标、作者头（头像+昵称+年级+地域+时间）、关联通知/竞赛小蓝条（点击跳通知详情）、最多 2 条评论预览与举报弹窗（5–200 码点校验）。
    - `feature/community/PostComposerScreen.kt`：发帖/编辑页，支持关联通知带入、1–3 话题选择、可选求助/解惑、跨页与旋转草稿恢复、幂等键重试保留、409 版本冲突提示与 422 `profile_incomplete` 学籍补全引导。
-   - `feature/community/PostDetailScreen.kt` 与 `feature/community/PostDetailStateLogic.kt`：完整正文（支持长按复制）、关联通知直达、每页 10 条分页评论、单层回复与 422 学籍引导；新发表评论保存在 `localNewComments` 立即展示并与后页去重合并；复用幂等键重放评论或命中已加载 ID 时不盲目 `+1`，改为向服务端校准权威 `commentCount`（不覆写并行点赞/收藏）；评论首屏重试与续页 `requiresPageReset` 走独立 `commentsGate` 重载评论，不清空 `postState` 也不丢弃同页在途点赞/收藏/发评/删评结果；删评通过 `deletingCommentIds` + `deletedCommentIds` 防连点且不受陈旧重载回流影响。
+   - `feature/community/PostDetailScreen.kt` 与 `feature/community/PostDetailStateLogic.kt`：完整正文（支持长按复制）、关联通知直达、每页 10 条分页评论、单层回复与 422 学籍引导；新发表评论保存在 `localNewComments` 立即展示并与后页去重合并；复用幂等键重放评论或命中已加载 ID 时通过 `CommentCountSyncState` 走静默期校准（仅在全部在途发评/删评落定后发起并接受权威 `commentCount`，被打断的旧校准自动在静默后补发，不覆写并行点赞/收藏）；评论首屏重试与续页 `requiresPageReset` 走独立 `commentsGate` 重载评论，不清空 `postState` 也不丢弃同页在途写结果；删评通过 `deletingCommentIds` + `deletedCommentIds` 防连点且不受陈旧重载回流影响。
    - `feature/community/UserProfileScreen.kt`：同学公开主页，展示公开资料/签名/统计/关注与 TA 的公开帖子；关注回调按目标 `userId` 与最新状态合并（不绑定读重载门禁），作者帖子首屏或翻页失败显式提示并提供重试，不再误显“暂时还没有公开发布的帖子”，续页遇游标失效自动重置重拉。
    - `feature/community/PublicProfileDialog.kt` 与 `feature/mine/MineScreen.kt`：「我的」页新增「公开昵称与预设头像」编辑卡片及「我的主页 / 收藏的帖子」快捷入口。
    - `feature/detail/DetailScreen.kt` 与 `navigation/{Screen,AppRoot}.kt`：通知详情页底部新增「聊聊这条通知 / 找队友」入口，且 `AppRoot` 的 `backStack` 接入 `rememberSaveable`（`ScreenBackStackSaver`），旋转屏幕后完整保留多层返回路径。
 
 ## 静态核查与待复验命令
 
-- **已编写精准单测**：`android/app/src/test/java/campus/app/core/data/CommunityMappersAndRepositoryTest.kt`，覆盖严格 JSON 映射、错误码解码、Unicode 码点代理对、UTC→北京时间转换、`RealCommunityRepository` 请求头/参数（`MockWebServer`）、`CommunityDraftStore` 跨页/旋转恢复与账号隔离清除、`PostDetailStateLogic` 评论重放计数校准与并发点赞/收藏/删评/陈旧重载过滤，以及 `OfflineCommunityRepository` 学籍门禁、同值编辑不增版、重建实例持久恢复、删除首屏评论后键集翻页不漏评、坏游标与跨帖游标报错、防自关注、撤回级联 404 与公开资料持久化。
+- **已编写精准单测**：`android/app/src/test/java/campus/app/core/data/CommunityMappersAndRepositoryTest.kt`，覆盖严格 JSON 映射、错误码解码、Unicode 码点代理对、UTC→北京时间转换、`RealCommunityRepository` 请求头/参数（`MockWebServer`）、`CommunityDraftStore` 跨页/旋转恢复与账号隔离清除、`PostDetailStateLogic` 与 `CommentCountSyncState` 评论重放计数校准、乱序交错发评/删评静默补发及并发点赞/收藏/陈旧重载过滤，以及 `OfflineCommunityRepository` 学籍门禁、同值编辑不增版、重建实例持久恢复、删除首屏评论后键集翻页不漏评、坏游标与跨帖游标报错、防自关注、撤回级联 404 与公开资料持久化。
 - **本机已执行检查**：全部改动 Kotlin 文件的括号/引号/注释平衡与顶层声明核查通过、`ApiError`/`Screen` 分支与函数调用签名核查通过、`tools/test_project_docs.py` 8/8 通过、`git diff --check` 通过。
 - **环境限制**：本机未安装 JDK 与 Android SDK，Gradle 编译与单测尚未实跑。请具备 `toolchainVersion=25` 与 Android SDK 的环境在 `android/` 目录执行：
 

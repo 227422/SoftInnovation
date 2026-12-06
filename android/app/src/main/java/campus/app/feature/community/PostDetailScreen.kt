@@ -101,8 +101,7 @@ fun PostDetailScreen(
     var nextCommentCursor by remember(postId) { mutableStateOf<String?>(null) }
     var commentsLoading by remember(postId) { mutableStateOf(false) }
     var commentsError by remember(postId) { mutableStateOf<String?>(null) }
-    var commentMutationSeq by remember(postId) { mutableIntStateOf(0) }
-    var calibratingCount by remember(postId) { mutableStateOf(false) }
+    var countSyncState by remember(postId) { mutableStateOf(CommentCountSyncState()) }
 
     var likeBusy by remember(postId) { mutableStateOf(false) }
     var bookmarkBusy by remember(postId) { mutableStateOf(false) }
@@ -144,26 +143,16 @@ fun PostDetailScreen(
         )
     }
 
-    fun calibrateCommentCount(targetPostId: String) {
-        val calibSeq = commentMutationSeq
-        calibratingCount = true
+    fun launchCommentCountCalibration(targetPostId: String, epoch: Int) {
         scope.launch {
-            try {
-                when (val fresh = container.community.postDetail(targetPostId)) {
-                    is ApiResult.Success -> {
-                        if (currentPostId == targetPostId && commentMutationSeq == calibSeq) {
-                            val latest = (postState as? PostDetailUiState.Content)?.post
-                            PostDetailStateLogic.calibrateCommentCount(latest, fresh.value)?.let {
-                                postState = PostDetailUiState.Content(it)
-                            }
-                        }
-                    }
-
-                    is ApiResult.Failure -> Unit
-                }
-            } finally {
-                if (currentPostId == targetPostId && commentMutationSeq == calibSeq) {
-                    calibratingCount = false
+            val fresh = container.community.postDetail(targetPostId)
+            if (currentPostId != targetPostId) return@launch
+            val (nextSync, accepted) = countSyncState.onCalibrationCompleted(epoch)
+            countSyncState = nextSync
+            if (accepted && fresh is ApiResult.Success) {
+                val latest = (postState as? PostDetailUiState.Content)?.post
+                PostDetailStateLogic.calibrateCommentCount(latest, fresh.value)?.let {
+                    postState = PostDetailUiState.Content(it)
                 }
             }
         }
@@ -224,6 +213,7 @@ fun PostDetailScreen(
         comments = emptyList()
         localNewComments = emptyList()
         deletedCommentIds = emptySet()
+        countSyncState = CommentCountSyncState()
         nextCommentCursor = null
         commentsLoading = false
         commentsError = null
@@ -302,52 +292,64 @@ fun PostDetailScreen(
         val reusedKey = commentKey != null
         sendingComment = true
         needProfileFix = false
+        countSyncState = countSyncState.onWriteStarted()
         val key = commentKey ?: container.community.newIdempotencyKey().also { commentKey = it }
         persistCommentDraft(key = key)
         scope.launch {
-            val res = container.community.createComment(
-                postId = targetPostId,
-                body = check.cleaned,
-                replyToCommentId = replyToId,
-                idempotencyKey = key,
-            )
-            if (currentPostId != targetPostId) return@launch
-            sendingComment = false
-            when (res) {
-                is ApiResult.Success -> {
-                    commentKey = null
-                    commentDraft = ""
-                    replyTarget = null
-                    container.communityDrafts.clearCommentDraft(currentUserId ?: container.currentUserId(), targetPostId)
-                    commentMutationSeq += 1
-                    val current = (postState as? PostDetailUiState.Content)?.post
-                    val outcome = PostDetailStateLogic.onCommentCreated(
-                        currentPost = current,
-                        pagedComments = comments,
-                        localNewComments = localNewComments,
-                        deletedCommentIds = deletedCommentIds,
-                        created = res.value,
-                        reusedIdempotencyKey = reusedKey,
-                    )
-                    localNewComments = outcome.localNewComments
-                    outcome.updatedPost?.let { postState = PostDetailUiState.Content(it) }
-                    toast("评论已发布")
-                    if (outcome.needsServerCountCalibration) {
-                        calibrateCommentCount(targetPostId)
+            var needsCalibration = false
+            try {
+                val res = container.community.createComment(
+                    postId = targetPostId,
+                    body = check.cleaned,
+                    replyToCommentId = replyToId,
+                    idempotencyKey = key,
+                )
+                if (currentPostId != targetPostId) return@launch
+                when (res) {
+                    is ApiResult.Success -> {
+                        commentKey = null
+                        commentDraft = ""
+                        replyTarget = null
+                        container.communityDrafts.clearCommentDraft(
+                            currentUserId ?: container.currentUserId(),
+                            targetPostId,
+                        )
+                        val current = (postState as? PostDetailUiState.Content)?.post
+                        val outcome = PostDetailStateLogic.onCommentCreated(
+                            currentPost = current,
+                            pagedComments = comments,
+                            localNewComments = localNewComments,
+                            deletedCommentIds = deletedCommentIds,
+                            created = res.value,
+                            reusedIdempotencyKey = reusedKey,
+                        )
+                        localNewComments = outcome.localNewComments
+                        outcome.updatedPost?.let { postState = PostDetailUiState.Content(it) }
+                        needsCalibration = outcome.needsServerCountCalibration
+                        toast("评论已发布")
+                    }
+
+                    is ApiResult.Failure -> {
+                        if (res.error == ApiError.ProfileIncomplete) {
+                            needProfileFix = true
+                            persistCommentDraft()
+                            toast("评论前请先完善学校、学院、专业和年级资料")
+                        } else {
+                            if (!res.error.isRetryable) {
+                                commentKey = null
+                                persistCommentDraft(key = null)
+                            }
+                            toast(res.error.describe())
+                        }
                     }
                 }
-
-                is ApiResult.Failure -> {
-                    if (res.error == ApiError.ProfileIncomplete) {
-                        needProfileFix = true
-                        persistCommentDraft()
-                        toast("评论前请先完善学校、学院、专业和年级资料")
-                    } else {
-                        if (!res.error.isRetryable) {
-                            commentKey = null
-                            persistCommentDraft(key = null)
-                        }
-                        toast(res.error.describe())
+            } finally {
+                if (currentPostId == targetPostId) {
+                    sendingComment = false
+                    val (nextSync, calibEpoch) = countSyncState.onWriteFinished(needsCalibration)
+                    countSyncState = nextSync
+                    if (calibEpoch != null) {
+                        launchCommentCountCalibration(targetPostId, calibEpoch)
                     }
                 }
             }
@@ -358,13 +360,12 @@ fun PostDetailScreen(
         if (comment.commentId in deletingCommentIds || comment.commentId in deletedCommentIds) return
         val targetPostId = postId
         deletingCommentIds = deletingCommentIds + comment.commentId
+        countSyncState = countSyncState.onWriteStarted()
         scope.launch {
             try {
                 when (val res = container.community.deleteComment(comment.commentId)) {
                     is ApiResult.Success -> {
                         if (currentPostId != targetPostId) return@launch
-                        commentMutationSeq += 1
-                        val wasCalibrating = calibratingCount
                         val current = (postState as? PostDetailUiState.Content)?.post
                         val (nextDeleted, nextPost) = PostDetailStateLogic.onCommentDeleted(
                             currentPost = current,
@@ -381,9 +382,6 @@ fun PostDetailScreen(
                             persistCommentDraft(reply = null, key = null)
                         }
                         nextPost?.let { postState = PostDetailUiState.Content(it) }
-                        if (wasCalibrating) {
-                            calibrateCommentCount(targetPostId)
-                        }
                         toast("已删除评论")
                     }
 
@@ -392,6 +390,11 @@ fun PostDetailScreen(
             } finally {
                 if (currentPostId == targetPostId) {
                     deletingCommentIds = deletingCommentIds - comment.commentId
+                    val (nextSync, calibEpoch) = countSyncState.onWriteFinished(needsCalibration = false)
+                    countSyncState = nextSync
+                    if (calibEpoch != null) {
+                        launchCommentCountCalibration(targetPostId, calibEpoch)
+                    }
                 }
             }
         }
