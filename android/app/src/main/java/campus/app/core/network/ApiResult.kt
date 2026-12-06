@@ -29,6 +29,9 @@ sealed interface ApiError {
     /** 403 origin_forbidden：请求来源不在允许名单。 */
     data object OriginForbidden : ApiError
 
+    /** 403 not_author：无权修改或撤回他人的社区内容。 */
+    data object NotAuthor : ApiError
+
     /** 400 request_rejected：请求无法处理（含非法 UTF-8）。保留草稿，不当作登录失效。 */
     data object RequestRejected : ApiError
 
@@ -67,6 +70,9 @@ sealed interface ApiError {
 
     /** 404 notice_not_found：详情不可用。与"正文受限"分开。 */
     data object NoticeNotFound : ApiError
+
+    /** 404 community_not_found：帖子、评论或用户不存在，或当前不可见。 */
+    data object CommunityNotFound : ApiError
 
     /** 413 payload_too_large：提交内容过大。 */
     data object PayloadTooLarge : ApiError
@@ -129,11 +135,13 @@ object ErrorDecoder {
             status == 401 && normalized == "invalid_credentials" -> ApiError.InvalidCredentials
             status == 401 -> ApiError.SessionInvalid
             status == 403 && normalized == "origin_forbidden" -> ApiError.OriginForbidden
+            status == 403 && normalized == "not_author" -> ApiError.NotAuthor
             status == 403 && normalized == "csrf_invalid" -> ApiError.CsrfInvalid
             status == 403 -> ApiError.CsrfInvalid
             status == 404 && normalized == "school_not_supported" -> ApiError.SchoolNotSupported
             status == 404 && normalized == "college_not_available" -> ApiError.CollegeNotAvailable
             status == 404 && normalized == "notice_not_found" -> ApiError.NoticeNotFound
+            status == 404 && normalized == "community_not_found" -> ApiError.CommunityNotFound
             // 未上线的 planned 路由与未知路由都返回 404 request_rejected，按"请求无法处理"归类。
             status == 404 && normalized == "request_rejected" -> ApiError.RequestRejected
             status == 404 -> ApiError.Unknown(normalized ?: "not_found", message ?: "资源不存在", requestId)

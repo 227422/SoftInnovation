@@ -27,11 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import campus.app.core.model.CommunityQuery
 import campus.app.core.model.NoticeQuery
 import campus.app.feature.common.BellTabIcon
 import campus.app.feature.common.CalendarTabIcon
 import campus.app.feature.common.ChatTabIcon
 import campus.app.feature.common.PersonTabIcon
+import campus.app.feature.community.CommunityScreen
 import campus.app.feature.home.HomeScreen
 import campus.app.feature.mine.MineScreen
 
@@ -53,8 +55,15 @@ fun MainScreen(
     tab: MainTab,
     noticeQuery: NoticeQuery,
     onNoticeQueryChange: (NoticeQuery) -> Unit,
+    communityQuery: CommunityQuery,
+    onCommunityQueryChange: (CommunityQuery) -> Unit,
     onTabSelected: (MainTab) -> Unit,
     onOpenNotice: (String) -> Unit,
+    onOpenPost: (String) -> Unit,
+    onOpenAuthor: (String) -> Unit,
+    onCreatePost: () -> Unit,
+    onEditPost: (String) -> Unit,
+    onOpenBookmarkedPosts: () -> Unit,
     onEditProfile: () -> Unit,
     onOpenGoals: () -> Unit,
     onLoggedOut: () -> Unit,
@@ -72,13 +81,23 @@ fun MainScreen(
                     onOpenQuestionnaire = onOpenGoals,
                 )
 
-                MainTab.COMMUNITY -> CommunityScreen()
+                MainTab.COMMUNITY -> CommunityScreen(
+                    query = communityQuery,
+                    onQueryChange = onCommunityQueryChange,
+                    onOpenPost = onOpenPost,
+                    onOpenAuthor = onOpenAuthor,
+                    onOpenNotice = onOpenNotice,
+                    onCreatePost = onCreatePost,
+                    onEditPost = onEditPost,
+                )
 
                 MainTab.SCHEDULE -> SchedulePlaceholderScreen()
 
                 MainTab.MINE -> MineScreen(
                     onEditProfile = onEditProfile,
                     onOpenGoals = onOpenGoals,
+                    onOpenBookmarkedPosts = onOpenBookmarkedPosts,
+                    onOpenMyPublicProfile = onOpenAuthor,
                     onLoggedOut = onLoggedOut,
                 )
             }
@@ -136,15 +155,6 @@ private fun BottomNav(
             }
         }
     }
-}
-
-/** 社区：等待模块 6 业务实现，保留入口。 */
-@Composable
-fun CommunityScreen() {
-    PlaceholderTabScreen(
-        title = "社区即将上线",
-        detail = "正在按个人画像与话题标签准备发帖、评论、互助解惑与找队友能力。",
-    )
 }
 
 /** 个性化日程表（预留）：规划为竞赛备赛指南与往届时间轴，与通知、社区无依赖。 */

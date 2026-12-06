@@ -1,11 +1,13 @@
 package campus.app.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -16,13 +18,20 @@ import androidx.compose.ui.platform.LocalContext
 import campus.app.core.AppContainer
 import campus.app.core.LocalAppContainer
 import campus.app.core.model.Category
+import campus.app.core.model.CommunityFeedTab
+import campus.app.core.model.CommunityQuery
 import campus.app.core.model.ContestBadgeStatus
 import campus.app.core.model.NoticeQuery
 import campus.app.core.model.NoticeView
+import campus.app.core.model.PostType
 import campus.app.core.network.ApiResult
 import campus.app.core.network.Env
 import campus.app.core.session.SessionState
 import campus.app.feature.auth.AuthScreen
+import campus.app.feature.community.CommunityScreen
+import campus.app.feature.community.PostComposerScreen
+import campus.app.feature.community.PostDetailScreen
+import campus.app.feature.community.UserProfileScreen
 import campus.app.feature.detail.DetailScreen
 import campus.app.feature.main.MainScreen
 import campus.app.feature.main.MainTab
@@ -59,9 +68,13 @@ private fun AppNavigation() {
     var current by rememberSaveable(stateSaver = ScreenSaver) {
         mutableStateOf<Screen>(Screen.Auth)
     }
+    val backStack = remember { mutableStateListOf<Screen>() }
     var mainTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var noticeQuery by rememberSaveable(stateSaver = NoticeQuerySaver) {
         mutableStateOf(NoticeQuery())
+    }
+    var communityQuery by rememberSaveable(stateSaver = CommunityQuerySaver) {
+        mutableStateOf(CommunityQuery())
     }
     var lastUserId by remember { mutableStateOf<String?>(null) }
     val gate = remember { RequestGate() }
@@ -76,7 +89,9 @@ private fun AppNavigation() {
             is SessionState.LoggedIn -> {
                 if (lastUserId != null && lastUserId != s.session.userId) {
                     container.clearSessionVolatileState()
+                    backStack.clear()
                     noticeQuery = NoticeQuery()
+                    communityQuery = CommunityQuery()
                     mainTabIndex = 0
                 }
                 lastUserId = s.session.userId
@@ -85,24 +100,48 @@ private fun AppNavigation() {
 
             is SessionState.LoggedOut -> {
                 container.clearSessionVolatileState()
+                backStack.clear()
                 lastUserId = null
                 current = Screen.Auth
                 mainTabIndex = 0
                 noticeQuery = NoticeQuery()
+                communityQuery = CommunityQuery()
             }
 
             else -> Unit
         }
     }
 
-    fun navigateTo(screen: Screen) {
+    fun navigateRoot(screen: Screen) {
+        gate.next()
+        backStack.clear()
+        current = screen
+    }
+
+    fun pushScreen(screen: Screen) {
+        gate.next()
+        backStack.add(current)
+        current = screen
+    }
+
+    fun replaceTop(screen: Screen) {
         gate.next()
         current = screen
+    }
+
+    fun popScreen() {
+        gate.next()
+        current = if (backStack.isNotEmpty()) {
+            backStack.removeAt(backStack.lastIndex)
+        } else {
+            Screen.Main
+        }
     }
 
     fun afterAuthenticated() {
         mainTabIndex = 0
         noticeQuery = NoticeQuery()
+        communityQuery = CommunityQuery()
         scope.launch {
             val next = when (val result = container.profile.load()) {
                 is ApiResult.Success ->
@@ -110,7 +149,7 @@ private fun AppNavigation() {
 
                 is ApiResult.Failure -> Screen.ProfileSetup(onboarding = true)
             }
-            navigateTo(next)
+            navigateRoot(next)
         }
     }
 
@@ -124,48 +163,51 @@ private fun AppNavigation() {
         is Screen.ProfileSetup -> ProfileSetupScreen(
             continueLabel = when {
                 screen.returnToQuestionnaire -> "保存并返回问卷"
+                screen.returnToPrevious -> "保存并返回"
                 screen.onboarding -> "下一步"
                 else -> "保存"
             },
             onBack = when {
-                screen.returnToQuestionnaire -> ({ navigateTo(Screen.Questionnaire(onboarding = false)) })
-                !screen.onboarding -> ({ navigateTo(Screen.Main) })
+                screen.returnToQuestionnaire -> ({ navigateRoot(Screen.Questionnaire(onboarding = false)) })
+                screen.returnToPrevious -> ({ popScreen() })
+                !screen.onboarding -> ({ navigateRoot(Screen.Main) })
                 else -> null
             },
             onSkipToBrowse = if (screen.onboarding) {
                 {
                     noticeQuery = NoticeQuery(view = NoticeView.BROWSE)
                     mainTabIndex = MainTab.HOME.ordinal
-                    navigateTo(Screen.Main)
+                    navigateRoot(Screen.Main)
                 }
             } else {
                 null
             },
             onContinue = {
                 when {
-                    screen.returnToQuestionnaire -> navigateTo(Screen.Questionnaire(onboarding = false))
-                    screen.onboarding -> navigateTo(Screen.Intro())
-                    else -> navigateTo(Screen.Main)
+                    screen.returnToQuestionnaire -> navigateRoot(Screen.Questionnaire(onboarding = false))
+                    screen.returnToPrevious -> popScreen()
+                    screen.onboarding -> navigateRoot(Screen.Intro())
+                    else -> navigateRoot(Screen.Main)
                 }
             },
         )
 
         is Screen.Intro -> IntroScreen(
-            onStart = { navigateTo(Screen.Questionnaire(onboarding = screen.onboarding)) },
+            onStart = { navigateRoot(Screen.Questionnaire(onboarding = screen.onboarding)) },
         )
 
         is Screen.Questionnaire -> QuestionnaireScreen(
             onboarding = screen.onboarding,
             onDone = {
                 container.questionnaireDrafts.clearFor(container.currentUserId())
-                navigateTo(Screen.Main)
+                navigateRoot(Screen.Main)
             },
             onBack = {
                 container.questionnaireDrafts.clearFor(container.currentUserId())
-                navigateTo(Screen.Main)
+                navigateRoot(Screen.Main)
             },
             onFixProfile = {
-                navigateTo(Screen.ProfileSetup(onboarding = false, returnToQuestionnaire = true))
+                navigateRoot(Screen.ProfileSetup(onboarding = false, returnToQuestionnaire = true))
             },
         )
 
@@ -173,25 +215,102 @@ private fun AppNavigation() {
             tab = mainTab,
             noticeQuery = noticeQuery,
             onNoticeQueryChange = { noticeQuery = it.normalized() },
+            communityQuery = communityQuery,
+            onCommunityQueryChange = { communityQuery = it.normalized() },
             onTabSelected = { mainTabIndex = it.ordinal },
-            onOpenNotice = { noticeId -> navigateTo(Screen.Detail(noticeId)) },
-            onEditProfile = { navigateTo(Screen.ProfileSetup(onboarding = false)) },
-            onOpenGoals = { navigateTo(Screen.Questionnaire(onboarding = false)) },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
+            onOpenPost = { postId -> pushScreen(Screen.CommunityPostDetail(postId)) },
+            onOpenAuthor = { userId -> pushScreen(Screen.CommunityUser(userId)) },
+            onCreatePost = { pushScreen(Screen.CommunityComposer()) },
+            onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
+            onOpenBookmarkedPosts = {
+                communityQuery = CommunityQuery(tab = CommunityFeedTab.BOOKMARKED)
+                mainTabIndex = MainTab.COMMUNITY.ordinal
+            },
+            onEditProfile = { navigateRoot(Screen.ProfileSetup(onboarding = false)) },
+            onOpenGoals = { navigateRoot(Screen.Questionnaire(onboarding = false)) },
             onLoggedOut = {
                 container.clearSessionVolatileState()
                 noticeQuery = NoticeQuery()
-                navigateTo(Screen.Auth)
+                communityQuery = CommunityQuery()
+                navigateRoot(Screen.Auth)
             },
         )
 
         is Screen.MoreCategories -> MoreCategoriesScreen(
-            onBack = { navigateTo(Screen.Main) },
-            onOpenNotice = { noticeId -> navigateTo(Screen.Detail(noticeId)) },
+            onBack = { popScreen() },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
         )
 
         is Screen.Detail -> DetailScreen(
             noticeId = screen.noticeId,
-            onBack = { navigateTo(Screen.Main) },
+            onBack = { popScreen() },
+            onOpenDiscussions = { nId, title, contestId, initialTopic ->
+                pushScreen(
+                    Screen.NoticeDiscussions(
+                        noticeId = nId,
+                        noticeTitle = title,
+                        contestId = contestId,
+                        initialTopicTag = initialTopic,
+                    ),
+                )
+            },
+        )
+
+        is Screen.NoticeDiscussions -> CommunityScreen(
+            query = CommunityQuery(noticeId = screen.noticeId),
+            onQueryChange = { /* 该页固定按此通知筛选 */ },
+            onOpenPost = { postId -> pushScreen(Screen.CommunityPostDetail(postId)) },
+            onOpenAuthor = { userId -> pushScreen(Screen.CommunityUser(userId)) },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
+            onCreatePost = {
+                pushScreen(
+                    Screen.CommunityComposer(
+                        linkedNoticeId = screen.noticeId,
+                        linkedNoticeTitle = screen.noticeTitle,
+                        linkedContestId = screen.contestId,
+                        initialTopicTag = screen.initialTopicTag,
+                    ),
+                )
+            },
+            onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
+            headerTitle = "通知讨论",
+            headerSubtitle = screen.noticeTitle,
+            onBack = { popScreen() },
+        )
+
+        is Screen.CommunityPostDetail -> PostDetailScreen(
+            postId = screen.postId,
+            onBack = { popScreen() },
+            onOpenAuthor = { userId -> pushScreen(Screen.CommunityUser(userId)) },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
+            onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
+            onFixProfile = { pushScreen(Screen.ProfileSetup(onboarding = false, returnToPrevious = true)) },
+        )
+
+        is Screen.CommunityComposer -> PostComposerScreen(
+            editPostId = screen.editPostId,
+            linkedNoticeId = screen.linkedNoticeId,
+            linkedNoticeTitle = screen.linkedNoticeTitle,
+            linkedContestId = screen.linkedContestId,
+            initialTopicTag = screen.initialTopicTag,
+            onBack = { popScreen() },
+            onFixProfile = { pushScreen(Screen.ProfileSetup(onboarding = false, returnToPrevious = true)) },
+            onSaved = { savedPostId ->
+                if (screen.editPostId != null) {
+                    popScreen()
+                } else {
+                    replaceTop(Screen.CommunityPostDetail(savedPostId))
+                }
+            },
+        )
+
+        is Screen.CommunityUser -> UserProfileScreen(
+            userId = screen.userId,
+            onBack = { popScreen() },
+            onOpenPost = { postId -> pushScreen(Screen.CommunityPostDetail(postId)) },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
+            onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
         )
     }
 }
@@ -217,17 +336,56 @@ private val NoticeQuerySaver = Saver<NoticeQuery, String>(
     },
 )
 
+private val CommunityQuerySaver = Saver<CommunityQuery, String>(
+    save = { q ->
+        val norm = q.normalized()
+        listOf(
+            norm.tab.name,
+            Uri.encode(norm.topicTag.orEmpty()),
+            Uri.encode(norm.postType?.wire.orEmpty()),
+            Uri.encode(norm.searchQuery.orEmpty()),
+        ).joinToString("|")
+    },
+    restore = { raw ->
+        val parts = raw.split("|")
+        val tab = parts.getOrNull(0)?.let { name ->
+            CommunityFeedTab.entries.firstOrNull { it.name == name }
+        } ?: CommunityFeedTab.RECOMMENDED
+        val topic = parts.getOrNull(1)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() }
+        val postType = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() }?.let { PostType.from(it) }
+        val search = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() }
+        CommunityQuery(tab = tab, topicTag = topic, postType = postType, searchQuery = search).normalized()
+    },
+)
+
 /** 只保存"当前在哪个页面"，不带业务草稿；问卷草稿由 [AppContainer.questionnaireDrafts] 按账号隔离保留。 */
 private val ScreenSaver = Saver<Screen, String>(
     save = { screen ->
         when (screen) {
             is Screen.Auth -> "auth"
-            is Screen.ProfileSetup -> "profile:${screen.onboarding}:${screen.returnToQuestionnaire}"
+            is Screen.ProfileSetup -> "profile:${screen.onboarding}:${screen.returnToQuestionnaire}:${screen.returnToPrevious}"
             is Screen.Intro -> "intro"
             is Screen.Questionnaire -> "questionnaire:${screen.onboarding}"
             is Screen.Main -> "main"
             is Screen.MoreCategories -> "more"
-            is Screen.Detail -> "detail:${screen.noticeId}"
+            is Screen.Detail -> "detail:${Uri.encode(screen.noticeId)}"
+            is Screen.CommunityPostDetail -> "cpost:${Uri.encode(screen.postId)}"
+            is Screen.CommunityComposer -> listOf(
+                "ccomp",
+                Uri.encode(screen.editPostId.orEmpty()),
+                Uri.encode(screen.linkedNoticeId.orEmpty()),
+                Uri.encode(screen.linkedNoticeTitle.orEmpty()),
+                Uri.encode(screen.linkedContestId.orEmpty()),
+                Uri.encode(screen.initialTopicTag.orEmpty()),
+            ).joinToString(":")
+            is Screen.CommunityUser -> "cuser:${Uri.encode(screen.userId)}"
+            is Screen.NoticeDiscussions -> listOf(
+                "ndisc",
+                Uri.encode(screen.noticeId),
+                Uri.encode(screen.noticeTitle),
+                Uri.encode(screen.contestId.orEmpty()),
+                Uri.encode(screen.initialTopicTag.orEmpty()),
+            ).joinToString(":")
         }
     },
     restore = { raw ->
@@ -239,6 +397,7 @@ private val ScreenSaver = Saver<Screen, String>(
                 Screen.ProfileSetup(
                     onboarding = parts.getOrNull(0)?.toBoolean() ?: false,
                     returnToQuestionnaire = parts.getOrNull(1)?.toBoolean() ?: false,
+                    returnToPrevious = parts.getOrNull(2)?.toBoolean() ?: false,
                 )
             }
             raw == "intro" -> Screen.Intro()
@@ -246,7 +405,28 @@ private val ScreenSaver = Saver<Screen, String>(
             raw == "competition" || raw == "goals" -> Screen.Questionnaire()
             raw == "main" || raw == "home" -> Screen.Main
             raw == "more" -> Screen.MoreCategories
-            raw.startsWith("detail:") -> Screen.Detail(raw.removePrefix("detail:"))
+            raw.startsWith("detail:") -> Screen.Detail(Uri.decode(raw.removePrefix("detail:")))
+            raw.startsWith("cpost:") -> Screen.CommunityPostDetail(Uri.decode(raw.removePrefix("cpost:")))
+            raw.startsWith("ccomp:") -> {
+                val parts = raw.removePrefix("ccomp:").split(":")
+                Screen.CommunityComposer(
+                    editPostId = parts.getOrNull(0)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                    linkedNoticeId = parts.getOrNull(1)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                    linkedNoticeTitle = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                    linkedContestId = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                    initialTopicTag = parts.getOrNull(4)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                )
+            }
+            raw.startsWith("cuser:") -> Screen.CommunityUser(Uri.decode(raw.removePrefix("cuser:")))
+            raw.startsWith("ndisc:") -> {
+                val parts = raw.removePrefix("ndisc:").split(":")
+                Screen.NoticeDiscussions(
+                    noticeId = Uri.decode(parts.getOrNull(0).orEmpty()),
+                    noticeTitle = Uri.decode(parts.getOrNull(1).orEmpty()),
+                    contestId = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                    initialTopicTag = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+                )
+            }
             else -> Screen.Auth
         }
     },

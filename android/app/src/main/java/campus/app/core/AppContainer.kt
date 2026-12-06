@@ -1,7 +1,9 @@
 package campus.app.core
 
 import android.content.Context
+import campus.app.core.data.CommunityRepository
 import campus.app.core.data.FollowStore
+import campus.app.core.data.OfflineCommunityRepository
 import campus.app.core.data.OfflineNoticeRepository
 import campus.app.core.data.MockProfileRepository
 import campus.app.core.data.MockScenario
@@ -10,6 +12,7 @@ import campus.app.core.data.ProfileRepository
 import campus.app.core.data.QuestionnaireCatalogLoader
 import campus.app.core.data.QuestionnaireDraftStore
 import campus.app.core.data.ReadStateCoordinator
+import campus.app.core.data.RealCommunityRepository
 import campus.app.core.data.RegionCatalogLoader
 import campus.app.core.model.ProvinceOption
 import campus.app.core.model.QuestionnaireCatalog
@@ -101,6 +104,9 @@ class AppContainer(
     lateinit var notice: NoticeRepository
         private set
 
+    lateinit var community: CommunityRepository
+        private set
+
     private val followStore = FollowStore(store, envNamespace) { currentUserId() }
 
     val readCoordinator: ReadStateCoordinator = ReadStateCoordinator()
@@ -122,6 +128,18 @@ class AppContainer(
                     OfflineNoticeRepository.q2ToCategories(scenario.questionnaire.selected("q2"))
                 },
             )
+            community = OfflineCommunityRepository(
+                store = store,
+                storagePrefix = "demo.community.$envNamespace",
+                userIdProvider = { currentUserId() },
+                profileCompletedProvider = {
+                    (scenario.loadProfile() as? campus.app.core.network.ApiResult.Success)?.value?.completed == true
+                },
+                profileProvider = {
+                    (scenario.loadProfile() as? campus.app.core.network.ApiResult.Success)?.value?.profile
+                },
+                signatureProvider = { scenario.questionnaire.signature },
+            )
         } else {
             session = SessionRepositoryImpl(api, cookieJar, csrf, authGeneration)
             notice = RealNoticeRepository(
@@ -132,6 +150,11 @@ class AppContainer(
                 followStore = followStore,
                 authGeneration = authGeneration,
                 readCoordinator = readCoordinator,
+            )
+            community = RealCommunityRepository(
+                api = api,
+                userIdProvider = { currentUserId() },
+                authGeneration = authGeneration,
             )
             profile = RealProfileRepository(
                 api = api,

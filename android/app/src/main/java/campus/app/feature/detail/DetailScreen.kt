@@ -60,6 +60,7 @@ import campus.app.core.data.DetailResult
 import campus.app.core.model.AccessReason
 import campus.app.core.model.AttachmentInfo
 import campus.app.core.model.AttachmentStatus
+import campus.app.core.model.Category
 import campus.app.core.model.FollowState
 import campus.app.core.model.NoticeDetail
 import campus.app.core.model.NoticeItem
@@ -91,6 +92,7 @@ import kotlinx.coroutines.launch
 fun DetailScreen(
     noticeId: String,
     onBack: () -> Unit,
+    onOpenDiscussions: ((noticeId: String, title: String, contestId: String?, initialTopic: String?) -> Unit)? = null,
 ) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
@@ -306,6 +308,7 @@ fun DetailScreen(
                     onCalendarPlaceholderClick = {
                         notifyUser("日历提醒功能即将上线")
                     },
+                    onOpenDiscussions = onOpenDiscussions,
                 )
 
                 is DetailUiState.Failed -> WhenDetailFailed(
@@ -367,6 +370,7 @@ private fun DetailContent(
     offline: Boolean,
     cachedAt: String?,
     onCalendarPlaceholderClick: () -> Unit,
+    onOpenDiscussions: ((noticeId: String, title: String, contestId: String?, initialTopic: String?) -> Unit)? = null,
 ) {
     val item: NoticeItem = detail.item.copy(follow = follow)
     val semantic = LocalZhiYaoColors.current
@@ -522,9 +526,67 @@ private fun DetailContent(
                 }
             }
 
+            if (onOpenDiscussions != null) {
+                SectionTitle("校园讨论与找队友")
+                OutlinedCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onOpenDiscussions(
+                                item.noticeId,
+                                item.title,
+                                item.contestBadge?.contestId,
+                                defaultTopicForNotice(item.category),
+                            )
+                        },
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                    colors = CardDefaults.outlinedCardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.32f),
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "聊聊这条通知 / 找队友",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "查看同学避坑经验，或直接围绕这条通知发帖",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            text = "进入 ›",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+private fun defaultTopicForNotice(category: Category): String? = when (category) {
+    Category.COMPETITION -> "competition"
+    Category.FURTHER_STUDY -> "postgrad_recommendation"
+    Category.EMPLOYMENT -> "employment"
+    Category.DAILY -> "campus_life"
+    else -> null
 }
 
 private fun legacyTimeStatusText(item: NoticeItem): String = buildList {

@@ -1,5 +1,6 @@
 package campus.app.feature.mine
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,22 +26,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import campus.app.core.LocalAppContainer
 import campus.app.core.model.ProfileResponse
+import campus.app.core.model.PublicProfile
 import campus.app.core.network.ApiResult
 import campus.app.core.ui.describe
 import campus.app.feature.common.AppCard
+import campus.app.feature.community.PublicProfileEditDialog
+import campus.app.feature.community.UserAvatar
 import kotlinx.coroutines.launch
 
 /**
- * 「我的」：身份与目标两张卡片，都能点进去修改；底部只有退出登录。
+ * 「我的」：公开形象（昵称与预设头像）、社区快捷入口（主页与收藏帖）、学籍身份、画像问卷与退出登录。
  */
 @Composable
 fun MineScreen(
     onEditProfile: () -> Unit,
     onOpenGoals: () -> Unit,
+    onOpenBookmarkedPosts: () -> Unit = {},
+    onOpenMyPublicProfile: (String) -> Unit = {},
     onLoggedOut: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
+    val currentUserId = container.currentUserId()
+
+    var publicProfile by remember { mutableStateOf<PublicProfile?>(null) }
+    var showEditPublicProfile by remember { mutableStateOf(false) }
 
     var profileResponse by remember { mutableStateOf<ProfileResponse?>(null) }
     var profileError by remember { mutableStateOf<String?>(null) }
@@ -53,6 +63,11 @@ fun MineScreen(
         profileLoading = true
         profileError = null
         profileResponse = null
+
+        when (val res = container.community.publicProfile()) {
+            is ApiResult.Success -> publicProfile = res.value
+            is ApiResult.Failure -> Unit
+        }
 
         when (val result = container.profile.load()) {
             is ApiResult.Success -> profileResponse = result.value
@@ -98,6 +113,7 @@ fun MineScreen(
         profile?.collegeName?.takeIf { it.isNotBlank() },
         profile?.majorName?.takeIf { it.isNotBlank() },
         profile?.grade?.let { "第${it}年" },
+        profile?.regionName?.takeIf { it.isNotBlank() },
     ).joinToString(" · ")
 
     Column(
@@ -106,6 +122,88 @@ fun MineScreen(
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
+        // ------------------------------------------------ 公开形象（社区昵称与预设头像）
+        AppCard(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { showEditPublicProfile = true },
+            innerPadding = 16.dp,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                UserAvatar(
+                    avatarKey = publicProfile?.avatarKey,
+                    nickname = publicProfile?.displayNickname ?: "校园同学",
+                    size = 48.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = publicProfile?.displayNickname ?: "校园同学",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "社区公开昵称与预设头像（绝不展示邮箱）",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    text = "编辑",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // ------------------------------------------------ 我的社区快捷入口
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AppCard(
+                modifier = Modifier.weight(1f),
+                onClick = { currentUserId?.let { onOpenMyPublicProfile(it) } },
+                innerPadding = 14.dp,
+            ) {
+                Text(
+                    text = "我的主页",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "发过的帖与粉丝",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AppCard(
+                modifier = Modifier.weight(1f),
+                onClick = onOpenBookmarkedPosts,
+                innerPadding = 14.dp,
+            ) {
+                Text(
+                    text = "收藏的帖子",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "随时回看干货",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
         // ------------------------------------------------ 身份
         AppCard(
             modifier = Modifier.fillMaxWidth(),
@@ -207,5 +305,16 @@ fun MineScreen(
         }
 
         Spacer(Modifier.height(16.dp))
+    }
+
+    if (showEditPublicProfile) {
+        PublicProfileEditDialog(
+            initial = publicProfile,
+            onDismiss = { showEditPublicProfile = false },
+            onSaved = { saved ->
+                publicProfile = saved
+                showEditPublicProfile = false
+            },
+        )
     }
 }

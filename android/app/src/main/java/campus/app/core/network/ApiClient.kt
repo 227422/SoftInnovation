@@ -273,6 +273,182 @@ class ApiClient(
         )
     }
 
+    // ---------------------------------------------------------------- 社区与公开资料
+
+    suspend fun publicProfile(): ApiResult<JsonObject> =
+        call("GET", "/v2/me/public-profile")
+
+    suspend fun updatePublicProfile(
+        nickname: String?,
+        nicknameSpecified: Boolean,
+        avatarKey: String?,
+        avatarKeySpecified: Boolean,
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            if (nicknameSpecified) {
+                if (nickname == null) put("nickname", JsonNull) else put("nickname", nickname)
+            }
+            if (avatarKeySpecified) {
+                if (avatarKey == null) put("avatar_key", JsonNull) else put("avatar_key", avatarKey)
+            }
+        }
+        return call("PATCH", "/v2/me/public-profile", body = body, csrf = true)
+    }
+
+    suspend fun communityPosts(
+        sortWire: String = "recommended",
+        topicTag: String? = null,
+        postTypeWire: String? = null,
+        noticeId: String? = null,
+        contestId: String? = null,
+        followingOnly: Boolean = false,
+        bookmarkedOnly: Boolean = false,
+        authorId: String? = null,
+        searchQuery: String? = null,
+        cursor: String? = null,
+        limit: Int = 20,
+    ): ApiResult<JsonObject> {
+        val query = linkedMapOf(
+            "sort" to sortWire,
+            "limit" to limit.toString(),
+        )
+        topicTag?.takeIf { it.isNotEmpty() }?.let { query["topic_tag"] = it }
+        postTypeWire?.takeIf { it.isNotEmpty() }?.let { query["post_type"] = it }
+        noticeId?.takeIf { it.isNotEmpty() }?.let { query["notice_id"] = it }
+        contestId?.takeIf { it.isNotEmpty() }?.let { query["contest_id"] = it }
+        if (followingOnly) query["following_only"] = "true"
+        if (bookmarkedOnly) query["bookmarked_only"] = "true"
+        authorId?.takeIf { it.isNotEmpty() }?.let { query["author_id"] = it }
+        searchQuery?.takeIf { it.isNotEmpty() }?.let { query["q"] = it }
+        cursor?.takeIf { it.isNotEmpty() }?.let { query["cursor"] = it }
+        return call("GET", "/v2/community/posts", query = query)
+    }
+
+    suspend fun communityPostDetail(postId: String): ApiResult<JsonObject> =
+        call("GET", "/v2/community/posts/$postId")
+
+    suspend fun createCommunityPost(
+        bodyText: String,
+        topicTags: List<String>,
+        postTypeWire: String? = null,
+        noticeId: String? = null,
+        contestId: String? = null,
+        idempotencyKey: String = newIdempotencyKey(),
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            put("body", bodyText)
+            put("topic_tags", stringArray(topicTags))
+            if (postTypeWire != null) put("post_type", postTypeWire) else put("post_type", JsonNull)
+            if (noticeId != null) put("notice_id", noticeId) else put("notice_id", JsonNull)
+            if (contestId != null) put("contest_id", contestId) else put("contest_id", JsonNull)
+        }
+        return call(
+            method = "POST",
+            path = "/v2/community/posts",
+            body = body,
+            csrf = true,
+            idempotencyKey = idempotencyKey,
+        )
+    }
+
+    suspend fun updateCommunityPost(
+        postId: String,
+        expectedVersion: Long,
+        bodyText: String?,
+        bodySpecified: Boolean,
+        topicTags: List<String>?,
+        topicTagsSpecified: Boolean,
+        postTypeWire: String?,
+        postTypeSpecified: Boolean,
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            put("expected_version", expectedVersion)
+            if (bodySpecified && bodyText != null) put("body", bodyText)
+            if (topicTagsSpecified && topicTags != null) put("topic_tags", stringArray(topicTags))
+            if (postTypeSpecified) {
+                if (postTypeWire == null) put("post_type", JsonNull) else put("post_type", postTypeWire)
+            }
+        }
+        return call("PATCH", "/v2/community/posts/$postId", body = body, csrf = true)
+    }
+
+    suspend fun deleteCommunityPost(postId: String): ApiResult<JsonObject> =
+        call("DELETE", "/v2/community/posts/$postId", csrf = true, withBody = false)
+
+    suspend fun communityComments(
+        postId: String,
+        cursor: String? = null,
+        limit: Int = 10,
+    ): ApiResult<JsonObject> {
+        val query = linkedMapOf("limit" to limit.toString())
+        cursor?.takeIf { it.isNotEmpty() }?.let { query["cursor"] = it }
+        return call("GET", "/v2/community/posts/$postId/comments", query = query)
+    }
+
+    suspend fun createCommunityComment(
+        postId: String,
+        bodyText: String,
+        replyToCommentId: String? = null,
+        idempotencyKey: String = newIdempotencyKey(),
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            put("body", bodyText)
+            if (replyToCommentId != null) {
+                put("reply_to_comment_id", replyToCommentId)
+            } else {
+                put("reply_to_comment_id", JsonNull)
+            }
+        }
+        return call(
+            method = "POST",
+            path = "/v2/community/posts/$postId/comments",
+            body = body,
+            csrf = true,
+            idempotencyKey = idempotencyKey,
+        )
+    }
+
+    suspend fun deleteCommunityComment(commentId: String): ApiResult<JsonObject> =
+        call("DELETE", "/v2/community/comments/$commentId", csrf = true, withBody = false)
+
+    suspend fun putCommunityLike(postId: String, liked: Boolean): ApiResult<JsonObject> {
+        val body = buildJsonObject { put("liked", liked) }
+        return call("PUT", "/v2/community/posts/$postId/like", body = body, csrf = true)
+    }
+
+    suspend fun putCommunityBookmark(postId: String, bookmarked: Boolean): ApiResult<JsonObject> {
+        val body = buildJsonObject { put("bookmarked", bookmarked) }
+        return call("PUT", "/v2/community/posts/$postId/bookmark", body = body, csrf = true)
+    }
+
+    suspend fun createCommunityReport(
+        targetType: String,
+        targetId: String,
+        reason: String,
+        idempotencyKey: String = newIdempotencyKey(),
+    ): ApiResult<JsonObject> {
+        val body = buildJsonObject {
+            put("target_type", targetType)
+            put("target_id", targetId)
+            put("reason", reason)
+        }
+        return call(
+            method = "POST",
+            path = "/v2/community/reports",
+            body = body,
+            csrf = true,
+            idempotencyKey = idempotencyKey,
+        )
+    }
+
+    suspend fun communityUserPage(userId: String): ApiResult<JsonObject> =
+        call("GET", "/v2/community/users/$userId")
+
+    suspend fun putCommunityUserFollow(userId: String, following: Boolean): ApiResult<JsonObject> {
+        val body = buildJsonObject { put("following", following) }
+        return call("PUT", "/v2/community/users/$userId/follow", body = body, csrf = true)
+    }
+
     // ---------------------------------------------------------------- 类型化封装
 
     suspend fun loginSession(email: String, password: String): ApiResult<SessionView> =

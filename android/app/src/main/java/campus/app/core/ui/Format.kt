@@ -2,6 +2,11 @@ package campus.app.core.ui
 
 import campus.app.core.model.OpenState
 import campus.app.core.model.TimeWindowRow
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /**
  * 时间显示。
@@ -71,6 +76,36 @@ object DateDisplay {
 
     /** 发布时间：日期显示到日，带时刻显示到分钟。 */
     fun published(raw: String?): String = format(raw) ?: "发布时间未知"
+
+    private val beijingZone: ZoneId = ZoneId.of("Asia/Shanghai")
+    private val monthDayTimeFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
+    private val fullDateTimeFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+    /**
+     * 社区发帖/评论时间：将服务端 ISO-8601（含 UTC Z 或 +08:00）转为北京时间，
+     * 近期显示相对时间（刚刚 / X分钟前 / X小时前），较早显示月日或完整日期。
+     */
+    fun communityTime(raw: String?, now: Instant = Instant.now()): String {
+        val value = raw?.trim().orEmpty()
+        if (value.isEmpty()) return ""
+        val instant = runCatching { OffsetDateTime.parse(value).toInstant() }
+            .recoverCatching { Instant.parse(value) }
+            .getOrNull() ?: return format(value) ?: value
+
+        val minutes = ChronoUnit.MINUTES.between(instant, now)
+        if (minutes in 0..0) return "刚刚"
+        if (minutes in 1..59) return "${minutes}分钟前"
+        val hours = ChronoUnit.HOURS.between(instant, now)
+        if (hours in 1..23) return "${hours}小时前"
+
+        val zoned = instant.atZone(beijingZone)
+        val nowZoned = now.atZone(beijingZone)
+        return if (zoned.year == nowZoned.year) {
+            monthDayTimeFmt.format(zoned)
+        } else {
+            fullDateTimeFmt.format(zoned)
+        }
+    }
 
     /** 时间窗口的起止描述，保留原文明示的单端与精度。 */
     fun window(w: TimeWindowRow): String {
