@@ -23,10 +23,21 @@ import campus.app.core.network.ApiClient
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
 import campus.app.core.network.CommunityMappers
+import campus.app.core.network.JsonKit
+import campus.app.core.network.long
 import campus.app.core.network.map
+import campus.app.core.network.obj
+import campus.app.core.network.objList
+import campus.app.core.network.str
+import campus.app.core.network.strList
 import campus.app.core.session.AuthGeneration
 import campus.app.core.storage.KeyValueStore
 import campus.app.core.storage.MemoryKeyValueStore
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.time.Instant
 import java.util.UUID
 
@@ -320,6 +331,13 @@ class OfflineCommunityRepository(
         val createdAtEpochSec: Long,
         val createdAtIso: String,
         val replyToCommentId: String?,
+        val sequence: Long,
+    )
+
+    private data class CommentCursor(
+        val postId: String,
+        val boundary: Long,
+        val lastSeq: Long,
     )
 
     private val availableKeys: List<String> = AvatarPresets.all.map { it.key }
@@ -418,6 +436,7 @@ class OfflineCommunityRepository(
             createdAtEpochSec = 1796530600L,
             createdAtIso = "2026-12-06T04:16:40Z",
             replyToCommentId = null,
+            sequence = 1L,
         ),
         StoredComment(
             commentId = "demo-comment-2",
@@ -428,6 +447,7 @@ class OfflineCommunityRepository(
             createdAtEpochSec = 1796531200L,
             createdAtIso = "2026-12-06T04:26:40Z",
             replyToCommentId = "demo-comment-1",
+            sequence = 2L,
         ),
         StoredComment(
             commentId = "demo-comment-3",
@@ -438,8 +458,11 @@ class OfflineCommunityRepository(
             createdAtEpochSec = 1796526000L,
             createdAtIso = "2026-12-06T03:00:00Z",
             replyToCommentId = null,
+            sequence = 3L,
         ),
     )
+
+    private var nextCommentSeq: Long = 4L
 
     private val likes = mutableMapOf<String, MutableSet<String>>(
         "demo-post-1" to mutableSetOf("demo-author-lin", "demo-author-chen"),
@@ -452,8 +475,216 @@ class OfflineCommunityRepository(
         "demo-author-zhou" to mutableSetOf("demo-author-lin", "demo-author-chen"),
     )
     private val openReports = mutableMapOf<String, String>()
-    private val postIdempotency = mutableMapOf<String, Pair<String, CommunityPost>>()
-    private val commentIdempotency = mutableMapOf<String, Pair<String, CommunityComment>>()
+    private val postIdempotency = mutableMapOf<String, Pair<String, String>>()
+    private val commentIdempotency = mutableMapOf<String, Pair<String, String>>()
+
+    private val stateStorageKey: String = "$storagePrefix.state.v1"
+
+    init {
+        restoreState()
+    }
+
+    private fun restoreState() {
+        val raw = store.getString(stateStorageKey) ?: return
+        val root = JsonKit.parseObject(raw) ?: return
+        if (root["posts"] !is JsonArray) return
+
+        val restoredPosts = root.objList("posts").mapNotNull { obj ->
+            val postId = obj.str("post_id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val authorId = obj.str("author_id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val body = obj.str("body") ?: return@mapNotNull null
+            val status = CommunityStatus.from(obj.str("status")) ?: return@mapNotNull null
+            val epochSec = obj.long("created_at_epoch_sec") ?: return@mapNotNull null
+            val iso = obj.str("created_at_iso") ?: return@mapNotNull null
+            val version = obj.long("version") ?: 1L
+            StoredPost(
+                postId = postId,
+                authorId = authorId,
+                body = body,
+                topicTags = obj.strList("topic_tags"),
+                postType = PostType.from(obj.str("post_type")),
+                noticeId = obj.str("notice_id")?.takeIf { it.isNotBlank() },
+                contestId = obj.str("contest_id")?.takeIf { it.isNotBlank() },
+                status = status,
+                createdAtEpochSec = epochSec,
+                createdAtIso = iso,
+                version = version,
+            )
+        }
+
+        val restoredComments = root.objList("comments").mapIndexedNotNull { idx, obj ->
+            val commentId = obj.str("comment_id")?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
+            val postId = obj.str("post_id")?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
+            val authorId = obj.str("author_id")?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
+            val body = obj.str("body") ?: return@mapIndexedNotNull null
+            val status = CommunityStatus.from(obj.str("status")) ?: return@mapIndexedNotNull null
+            val epochSec = obj.long("created_at_epoch_sec") ?: return@mapIndexedNotNull null
+            val iso = obj.str("created_at_iso") ?: return@mapIndexedNotNull null
+            val seq = obj.long("sequence") ?: (idx + 1L)
+            StoredComment(
+                commentId = commentId,
+                postId = postId,
+                authorId = authorId,
+                body = body,
+                status = status,
+                createdAtEpochSec = epochSec,
+                createdAtIso = iso,
+                replyToCommentId = obj.str("reply_to_comment_id")?.takeIf { it.isNotBlank() },
+                sequence = seq,
+            )
+        }
+
+        posts.clear()
+        posts.addAll(restoredPosts)
+        comments.clear()
+        comments.addAll(restoredComments)
+        val maxSeq = comments.maxOfOrNull { it.sequence } ?: 0L
+        nextCommentSeq = maxOf(root.long("next_comment_seq") ?: 1L, maxSeq + 1L)
+
+        likes.clear()
+        root.obj("likes")?.let { mapObj ->
+            for (k in mapObj.keys) {
+                likes[k] = mapObj.strList(k).toMutableSet()
+            }
+        }
+        bookmarks.clear()
+        root.obj("bookmarks")?.let { mapObj ->
+            for (k in mapObj.keys) {
+                bookmarks[k] = mapObj.strList(k).toMutableSet()
+            }
+        }
+        follows.clear()
+        root.obj("follows")?.let { mapObj ->
+            for (k in mapObj.keys) {
+                follows[k] = mapObj.strList(k).toMutableSet()
+            }
+        }
+        openReports.clear()
+        root.obj("open_reports")?.let { mapObj ->
+            for (k in mapObj.keys) {
+                mapObj.str(k)?.let { openReports[k] = it }
+            }
+        }
+        postIdempotency.clear()
+        root.obj("post_idempotency")?.let { mapObj ->
+            for (k in mapObj.keys) {
+                val entry = mapObj.obj(k) ?: continue
+                val sig = entry.str("sig") ?: continue
+                val pid = entry.str("post_id") ?: continue
+                postIdempotency[k] = sig to pid
+            }
+        }
+        commentIdempotency.clear()
+        root.obj("comment_idempotency")?.let { mapObj ->
+            for (k in mapObj.keys) {
+                val entry = mapObj.obj(k) ?: continue
+                val sig = entry.str("sig") ?: continue
+                val cid = entry.str("comment_id") ?: continue
+                commentIdempotency[k] = sig to cid
+            }
+        }
+    }
+
+    private fun persistState() {
+        val payload = buildJsonObject {
+            put("next_comment_seq", nextCommentSeq)
+            put(
+                "posts",
+                JsonArray(
+                    posts.map { p ->
+                        buildJsonObject {
+                            put("post_id", p.postId)
+                            put("author_id", p.authorId)
+                            put("body", p.body)
+                            put("topic_tags", JsonArray(p.topicTags.map { JsonPrimitive(it) }))
+                            if (p.postType != null) put("post_type", p.postType.wire) else put("post_type", JsonNull)
+                            if (p.noticeId != null) put("notice_id", p.noticeId) else put("notice_id", JsonNull)
+                            if (p.contestId != null) put("contest_id", p.contestId) else put("contest_id", JsonNull)
+                            put("status", p.status.wire)
+                            put("created_at_epoch_sec", p.createdAtEpochSec)
+                            put("created_at_iso", p.createdAtIso)
+                            put("version", p.version)
+                        }
+                    },
+                ),
+            )
+            put(
+                "comments",
+                JsonArray(
+                    comments.map { c ->
+                        buildJsonObject {
+                            put("comment_id", c.commentId)
+                            put("post_id", c.postId)
+                            put("author_id", c.authorId)
+                            put("body", c.body)
+                            put("status", c.status.wire)
+                            put("created_at_epoch_sec", c.createdAtEpochSec)
+                            put("created_at_iso", c.createdAtIso)
+                            if (c.replyToCommentId != null) {
+                                put("reply_to_comment_id", c.replyToCommentId)
+                            } else {
+                                put("reply_to_comment_id", JsonNull)
+                            }
+                            put("sequence", c.sequence)
+                        }
+                    },
+                ),
+            )
+            put(
+                "likes",
+                buildJsonObject {
+                    likes.forEach { (k, v) -> put(k, JsonArray(v.map { JsonPrimitive(it) })) }
+                },
+            )
+            put(
+                "bookmarks",
+                buildJsonObject {
+                    bookmarks.forEach { (k, v) -> put(k, JsonArray(v.map { JsonPrimitive(it) })) }
+                },
+            )
+            put(
+                "follows",
+                buildJsonObject {
+                    follows.forEach { (k, v) -> put(k, JsonArray(v.map { JsonPrimitive(it) })) }
+                },
+            )
+            put(
+                "open_reports",
+                buildJsonObject {
+                    openReports.forEach { (k, v) -> put(k, v) }
+                },
+            )
+            put(
+                "post_idempotency",
+                buildJsonObject {
+                    postIdempotency.forEach { (k, pair) ->
+                        put(
+                            k,
+                            buildJsonObject {
+                                put("sig", pair.first)
+                                put("post_id", pair.second)
+                            },
+                        )
+                    }
+                },
+            )
+            put(
+                "comment_idempotency",
+                buildJsonObject {
+                    commentIdempotency.forEach { (k, pair) ->
+                        put(
+                            k,
+                            buildJsonObject {
+                                put("sig", pair.first)
+                                put("comment_id", pair.second)
+                            },
+                        )
+                    }
+                },
+            )
+        }
+        store.putString(stateStorageKey, payload.toString())
+    }
 
     private fun currentUid(): String = userIdProvider() ?: "sample-user-a"
 
@@ -494,7 +725,7 @@ class OfflineCommunityRepository(
         val visibleComments = comments.filter { it.postId == post.postId && it.status == CommunityStatus.VISIBLE }
         val previews = if (includePreview) {
             visibleComments
-                .sortedWith(compareByDescending<StoredComment> { it.createdAtEpochSec }.thenBy { it.commentId })
+                .sortedByDescending { it.sequence }
                 .take(2)
                 .map { c ->
                     val cAuthor = findUser(c.authorId)?.let(::toAuthor)
@@ -670,9 +901,9 @@ class OfflineCommunityRepository(
         val viewer = currentUid()
         val key = "$viewer:$idempotencyKey"
         val sig = "${bodyCheck.cleaned}|${uniqueTags.joinToString(",")}|${postType?.wire}|$noticeId|$contestId"
-        postIdempotency[key]?.let { (prevSig, prevPost) ->
+        postIdempotency[key]?.let { (prevSig, prevPostId) ->
             if (prevSig != sig) return ApiResult.Failure(ApiError.KeyPayloadConflict)
-            return postDetail(prevPost.postId)
+            return postDetail(prevPostId)
         }
 
         val now = Instant.now()
@@ -690,8 +921,9 @@ class OfflineCommunityRepository(
             version = 1L,
         )
         posts.add(0, created)
+        postIdempotency[key] = sig to created.postId
+        persistState()
         val view = toPostView(created, viewer, includePreview = false)
-        postIdempotency[key] = sig to view
         return ApiResult.Success(view)
     }
 
@@ -740,6 +972,7 @@ class OfflineCommunityRepository(
             version = existing.version + 1,
         )
         posts[idx] = updated
+        persistState()
         return ApiResult.Success(toPostView(updated, viewer, includePreview = false))
     }
 
@@ -754,6 +987,7 @@ class OfflineCommunityRepository(
             )
         }
         posts[idx] = existing.copy(status = CommunityStatus.REMOVED)
+        persistState()
         return ApiResult.Success(Unit)
     }
 
@@ -764,15 +998,27 @@ class OfflineCommunityRepository(
     ): ApiResult<CommunityPage<CommunityComment>> {
         val parent = posts.firstOrNull { it.postId == postId && it.status == CommunityStatus.VISIBLE }
             ?: return ApiResult.Failure(ApiError.CommunityNotFound)
-        val offset = parseOffsetCursor(cursor)
-            ?: return ApiResult.Failure(ApiError.InvalidCursor)
-        val ordered = comments
-            .filter { it.postId == parent.postId && it.status == CommunityStatus.VISIBLE }
-            .sortedWith(compareBy<StoredComment> { it.createdAtEpochSec }.thenBy { it.commentId })
+        val parsed = if (cursor == null) {
+            null
+        } else {
+            val c = parseCommentCursor(cursor) ?: return ApiResult.Failure(ApiError.InvalidCursor)
+            if (c.postId != parent.postId) return ApiResult.Failure(ApiError.ListChanged)
+            c
+        }
+        val visible = comments.filter { it.postId == parent.postId && it.status == CommunityStatus.VISIBLE }
+        val boundary = parsed?.boundary ?: (visible.maxOfOrNull { it.sequence } ?: 0L)
+        val lastSeq = parsed?.lastSeq
+        val ordered = visible
+            .filter { it.sequence <= boundary && (lastSeq == null || it.sequence > lastSeq) }
+            .sortedBy { it.sequence }
         val safeLimit = limit.coerceIn(1, 50)
-        val slice = ordered.drop(offset).take(safeLimit).map(::toCommentView)
-        val next = if (offset + slice.size < ordered.size) "off:${offset + slice.size}" else null
-        return ApiResult.Success(CommunityPage(items = slice, nextCursor = next))
+        val slice = ordered.take(safeLimit)
+        val next = if (ordered.size > safeLimit && slice.isNotEmpty()) {
+            "seq:$boundary:${slice.last().sequence}|${parent.postId}"
+        } else {
+            null
+        }
+        return ApiResult.Success(CommunityPage(items = slice.map(::toCommentView), nextCursor = next))
     }
 
     override suspend fun createComment(
@@ -800,9 +1046,12 @@ class OfflineCommunityRepository(
         val viewer = currentUid()
         val key = "$viewer:$postId:$idempotencyKey"
         val sig = "${check.cleaned}|$replyToCommentId"
-        commentIdempotency[key]?.let { (prevSig, prevCmt) ->
+        commentIdempotency[key]?.let { (prevSig, prevCommentId) ->
             if (prevSig != sig) return ApiResult.Failure(ApiError.KeyPayloadConflict)
-            return ApiResult.Success(prevCmt)
+            val existing = comments.firstOrNull {
+                it.commentId == prevCommentId && it.postId == parent.postId && it.status == CommunityStatus.VISIBLE
+            } ?: return ApiResult.Failure(ApiError.CommunityNotFound)
+            return ApiResult.Success(toCommentView(existing))
         }
 
         val now = Instant.now()
@@ -815,11 +1064,12 @@ class OfflineCommunityRepository(
             createdAtEpochSec = now.epochSecond,
             createdAtIso = now.toString(),
             replyToCommentId = replyToCommentId,
+            sequence = nextCommentSeq++,
         )
         comments.add(created)
-        val view = toCommentView(created)
-        commentIdempotency[key] = sig to view
-        return ApiResult.Success(view)
+        commentIdempotency[key] = sig to created.commentId
+        persistState()
+        return ApiResult.Success(toCommentView(created))
     }
 
     override suspend fun deleteComment(commentId: String): ApiResult<Unit> {
@@ -835,6 +1085,7 @@ class OfflineCommunityRepository(
             )
         }
         comments[idx] = existing.copy(status = CommunityStatus.REMOVED)
+        persistState()
         return ApiResult.Success(Unit)
     }
 
@@ -845,6 +1096,7 @@ class OfflineCommunityRepository(
         val viewer = currentUid()
         val set = likes.getOrPut(postId) { mutableSetOf() }
         if (liked) set.add(viewer) else set.remove(viewer)
+        persistState()
         return ApiResult.Success(PostLikeResult(postId = postId, liked = viewer in set, likeCount = set.size))
     }
 
@@ -855,6 +1107,7 @@ class OfflineCommunityRepository(
         val viewer = currentUid()
         val set = bookmarks.getOrPut(postId) { mutableSetOf() }
         if (bookmarked) set.add(viewer) else set.remove(viewer)
+        persistState()
         return ApiResult.Success(
             PostBookmarkResult(postId = postId, bookmarked = viewer in set, bookmarkCount = set.size),
         )
@@ -887,6 +1140,7 @@ class OfflineCommunityRepository(
         }
         val openKey = "${currentUid()}:$targetType:$targetId"
         val reportId = openReports.getOrPut(openKey) { "demo-report-${UUID.randomUUID().toString().take(8)}" }
+        persistState()
         return ApiResult.Success(ReportResult(reportId = reportId, status = "open"))
     }
 
@@ -915,6 +1169,7 @@ class OfflineCommunityRepository(
         if (viewer == userId) return ApiResult.Failure(ApiError.Validation("不能关注自己"))
         val set = follows.getOrPut(userId) { mutableSetOf() }
         if (following) set.add(viewer) else set.remove(viewer)
+        persistState()
         return ApiResult.Success(
             UserFollowResult(userId = userId, following = viewer in set, followerCount = set.size),
         )
@@ -924,6 +1179,18 @@ class OfflineCommunityRepository(
         if (cursor == null) return 0
         if (!cursor.startsWith("off:")) return null
         return cursor.removePrefix("off:").toIntOrNull()?.takeIf { it >= 0 }
+    }
+
+    private fun parseCommentCursor(cursor: String): CommentCursor? {
+        val segments = cursor.split("|", limit = 2)
+        if (segments.size != 2 || segments[1].isEmpty()) return null
+        val head = segments[0]
+        if (!head.startsWith("seq:")) return null
+        val parts = head.removePrefix("seq:").split(":")
+        if (parts.size != 2) return null
+        val boundary = parts[0].toLongOrNull()?.takeIf { it >= 0L } ?: return null
+        val lastSeq = parts[1].toLongOrNull()?.takeIf { it >= 0L } ?: return null
+        return CommentCursor(postId = segments[1], boundary = boundary, lastSeq = lastSeq)
     }
 
     companion object {

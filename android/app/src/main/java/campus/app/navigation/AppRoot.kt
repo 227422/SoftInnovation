@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
 import campus.app.core.AppContainer
 import campus.app.core.LocalAppContainer
@@ -68,7 +69,9 @@ private fun AppNavigation() {
     var current by rememberSaveable(stateSaver = ScreenSaver) {
         mutableStateOf<Screen>(Screen.Auth)
     }
-    val backStack = remember { mutableStateListOf<Screen>() }
+    val backStack = rememberSaveable(saver = ScreenBackStackSaver) {
+        mutableStateListOf<Screen>()
+    }
     var mainTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var noticeQuery by rememberSaveable(stateSaver = NoticeQuerySaver) {
         mutableStateOf(NoticeQuery())
@@ -358,76 +361,89 @@ private val CommunityQuerySaver = Saver<CommunityQuery, String>(
     },
 )
 
-/** 只保存"当前在哪个页面"，不带业务草稿；问卷草稿由 [AppContainer.questionnaireDrafts] 按账号隔离保留。 */
+/** 只保存页面路由栈，不带业务草稿；问卷与社区草稿分别由 DraftStore 按账号隔离保留。 */
+internal fun encodeScreen(screen: Screen): String = when (screen) {
+    is Screen.Auth -> "auth"
+    is Screen.ProfileSetup -> "profile:${screen.onboarding}:${screen.returnToQuestionnaire}:${screen.returnToPrevious}"
+    is Screen.Intro -> "intro"
+    is Screen.Questionnaire -> "questionnaire:${screen.onboarding}"
+    is Screen.Main -> "main"
+    is Screen.MoreCategories -> "more"
+    is Screen.Detail -> "detail:${Uri.encode(screen.noticeId)}"
+    is Screen.CommunityPostDetail -> "cpost:${Uri.encode(screen.postId)}"
+    is Screen.CommunityComposer -> listOf(
+        "ccomp",
+        Uri.encode(screen.editPostId.orEmpty()),
+        Uri.encode(screen.linkedNoticeId.orEmpty()),
+        Uri.encode(screen.linkedNoticeTitle.orEmpty()),
+        Uri.encode(screen.linkedContestId.orEmpty()),
+        Uri.encode(screen.initialTopicTag.orEmpty()),
+    ).joinToString(":")
+    is Screen.CommunityUser -> "cuser:${Uri.encode(screen.userId)}"
+    is Screen.NoticeDiscussions -> listOf(
+        "ndisc",
+        Uri.encode(screen.noticeId),
+        Uri.encode(screen.noticeTitle),
+        Uri.encode(screen.contestId.orEmpty()),
+        Uri.encode(screen.initialTopicTag.orEmpty()),
+    ).joinToString(":")
+}
+
+internal fun decodeScreen(raw: String): Screen = when {
+    raw == "auth" -> Screen.Auth
+    raw == "profile" -> Screen.ProfileSetup()
+    raw.startsWith("profile:") -> {
+        val parts = raw.removePrefix("profile:").split(":")
+        Screen.ProfileSetup(
+            onboarding = parts.getOrNull(0)?.toBoolean() ?: false,
+            returnToQuestionnaire = parts.getOrNull(1)?.toBoolean() ?: false,
+            returnToPrevious = parts.getOrNull(2)?.toBoolean() ?: false,
+        )
+    }
+    raw == "intro" -> Screen.Intro()
+    raw.startsWith("questionnaire:") -> Screen.Questionnaire(raw.removePrefix("questionnaire:").toBoolean())
+    raw == "competition" || raw == "goals" -> Screen.Questionnaire()
+    raw == "main" || raw == "home" -> Screen.Main
+    raw == "more" -> Screen.MoreCategories
+    raw.startsWith("detail:") -> Screen.Detail(Uri.decode(raw.removePrefix("detail:")))
+    raw.startsWith("cpost:") -> Screen.CommunityPostDetail(Uri.decode(raw.removePrefix("cpost:")))
+    raw.startsWith("ccomp:") -> {
+        val parts = raw.removePrefix("ccomp:").split(":")
+        Screen.CommunityComposer(
+            editPostId = parts.getOrNull(0)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+            linkedNoticeId = parts.getOrNull(1)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+            linkedNoticeTitle = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+            linkedContestId = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+            initialTopicTag = parts.getOrNull(4)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+        )
+    }
+    raw.startsWith("cuser:") -> Screen.CommunityUser(Uri.decode(raw.removePrefix("cuser:")))
+    raw.startsWith("ndisc:") -> {
+        val parts = raw.removePrefix("ndisc:").split(":")
+        Screen.NoticeDiscussions(
+            noticeId = Uri.decode(parts.getOrNull(0).orEmpty()),
+            noticeTitle = Uri.decode(parts.getOrNull(1).orEmpty()),
+            contestId = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+            initialTopicTag = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+        )
+    }
+    else -> Screen.Auth
+}
+
 private val ScreenSaver = Saver<Screen, String>(
-    save = { screen ->
-        when (screen) {
-            is Screen.Auth -> "auth"
-            is Screen.ProfileSetup -> "profile:${screen.onboarding}:${screen.returnToQuestionnaire}:${screen.returnToPrevious}"
-            is Screen.Intro -> "intro"
-            is Screen.Questionnaire -> "questionnaire:${screen.onboarding}"
-            is Screen.Main -> "main"
-            is Screen.MoreCategories -> "more"
-            is Screen.Detail -> "detail:${Uri.encode(screen.noticeId)}"
-            is Screen.CommunityPostDetail -> "cpost:${Uri.encode(screen.postId)}"
-            is Screen.CommunityComposer -> listOf(
-                "ccomp",
-                Uri.encode(screen.editPostId.orEmpty()),
-                Uri.encode(screen.linkedNoticeId.orEmpty()),
-                Uri.encode(screen.linkedNoticeTitle.orEmpty()),
-                Uri.encode(screen.linkedContestId.orEmpty()),
-                Uri.encode(screen.initialTopicTag.orEmpty()),
-            ).joinToString(":")
-            is Screen.CommunityUser -> "cuser:${Uri.encode(screen.userId)}"
-            is Screen.NoticeDiscussions -> listOf(
-                "ndisc",
-                Uri.encode(screen.noticeId),
-                Uri.encode(screen.noticeTitle),
-                Uri.encode(screen.contestId.orEmpty()),
-                Uri.encode(screen.initialTopicTag.orEmpty()),
-            ).joinToString(":")
-        }
-    },
+    save = { encodeScreen(it) },
+    restore = { decodeScreen(it) },
+)
+
+private val ScreenBackStackSaver = Saver<SnapshotStateList<Screen>, String>(
+    save = { stack -> stack.joinToString("\n") { encodeScreen(it) } },
     restore = { raw ->
-        when {
-            raw == "auth" -> Screen.Auth
-            raw == "profile" -> Screen.ProfileSetup()
-            raw.startsWith("profile:") -> {
-                val parts = raw.removePrefix("profile:").split(":")
-                Screen.ProfileSetup(
-                    onboarding = parts.getOrNull(0)?.toBoolean() ?: false,
-                    returnToQuestionnaire = parts.getOrNull(1)?.toBoolean() ?: false,
-                    returnToPrevious = parts.getOrNull(2)?.toBoolean() ?: false,
-                )
+        mutableStateListOf<Screen>().apply {
+            if (raw.isNotEmpty()) {
+                raw.split("\n").forEach { item ->
+                    if (item.isNotEmpty()) add(decodeScreen(item))
+                }
             }
-            raw == "intro" -> Screen.Intro()
-            raw.startsWith("questionnaire:") -> Screen.Questionnaire(raw.removePrefix("questionnaire:").toBoolean())
-            raw == "competition" || raw == "goals" -> Screen.Questionnaire()
-            raw == "main" || raw == "home" -> Screen.Main
-            raw == "more" -> Screen.MoreCategories
-            raw.startsWith("detail:") -> Screen.Detail(Uri.decode(raw.removePrefix("detail:")))
-            raw.startsWith("cpost:") -> Screen.CommunityPostDetail(Uri.decode(raw.removePrefix("cpost:")))
-            raw.startsWith("ccomp:") -> {
-                val parts = raw.removePrefix("ccomp:").split(":")
-                Screen.CommunityComposer(
-                    editPostId = parts.getOrNull(0)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                    linkedNoticeId = parts.getOrNull(1)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                    linkedNoticeTitle = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                    linkedContestId = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                    initialTopicTag = parts.getOrNull(4)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                )
-            }
-            raw.startsWith("cuser:") -> Screen.CommunityUser(Uri.decode(raw.removePrefix("cuser:")))
-            raw.startsWith("ndisc:") -> {
-                val parts = raw.removePrefix("ndisc:").split(":")
-                Screen.NoticeDiscussions(
-                    noticeId = Uri.decode(parts.getOrNull(0).orEmpty()),
-                    noticeTitle = Uri.decode(parts.getOrNull(1).orEmpty()),
-                    contestId = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                    initialTopicTag = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
-                )
-            }
-            else -> Screen.Auth
         }
     },
 )

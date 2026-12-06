@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import campus.app.core.model.CommunityUserPage
 import campus.app.core.model.PublicProfile
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
+import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import campus.app.feature.common.AppCard
 import campus.app.feature.common.LoadingBox
@@ -67,19 +69,23 @@ fun UserProfileScreen(
     onEditPost: (String) -> Unit,
 ) {
     val container = LocalAppContainer.current
+    val sessionState by container.session.state.collectAsState()
+    val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
     val scope = rememberCoroutineScope()
     val gate = remember { RequestGate() }
+    val postsGate = remember { RequestGate() }
     val snackbar = remember { SnackbarHostState() }
-    val currentUserId = container.currentUserId()
 
     var reloadKey by remember(userId) { mutableIntStateOf(0) }
     var userState by remember(userId) { mutableStateOf<UserPageUiState>(UserPageUiState.Loading) }
     var posts by remember(userId) { mutableStateOf<List<CommunityPost>>(emptyList()) }
     var nextCursor by remember(userId) { mutableStateOf<String?>(null) }
     var postsLoading by remember(userId) { mutableStateOf(false) }
+    var postsError by remember(userId) { mutableStateOf<String?>(null) }
     var followBusy by remember(userId) { mutableStateOf(false) }
     var busyLikeIds by remember { mutableStateOf(emptySet<String>()) }
     var busyBookmarkIds by remember { mutableStateOf(emptySet<String>()) }
+    var deletingPostIds by remember { mutableStateOf(emptySet<String>()) }
     var showEditPublicProfile by remember { mutableStateOf(false) }
     var reportTarget by remember { mutableStateOf<CommunityPost?>(null) }
     var reportBusy by remember { mutableStateOf(false) }
@@ -92,11 +98,40 @@ fun UserProfileScreen(
         }
     }
 
+    fun reloadAuthorPosts() {
+        val pageToken = gate.current()
+        val pToken = postsGate.next()
+        postsLoading = true
+        postsError = null
+        nextCursor = null
+        scope.launch {
+            val listRes = container.community.posts(
+                query = CommunityQuery(authorId = userId),
+                cursor = null,
+                limit = 20,
+            )
+            if (!gate.isCurrent(pageToken) || !postsGate.isCurrent(pToken)) return@launch
+            when (listRes) {
+                is ApiResult.Success -> {
+                    posts = listRes.value.items
+                    nextCursor = listRes.value.nextCursor
+                    postsError = null
+                }
+
+                is ApiResult.Failure -> postsError = listRes.error.describe()
+            }
+            postsLoading = false
+        }
+    }
+
     LaunchedEffect(container, userId, reloadKey) {
         val token = gate.next()
+        val pToken = postsGate.next()
         userState = UserPageUiState.Loading
         posts = emptyList()
         nextCursor = null
+        postsError = null
+        postsLoading = false
         val res = container.community.userPage(userId)
         if (!gate.isCurrent(token)) return@LaunchedEffect
         when (res) {
@@ -108,10 +143,15 @@ fun UserProfileScreen(
                     cursor = null,
                     limit = 20,
                 )
-                if (!gate.isCurrent(token)) return@LaunchedEffect
-                if (listRes is ApiResult.Success) {
-                    posts = listRes.value.items
-                    nextCursor = listRes.value.nextCursor
+                if (!gate.isCurrent(token) || !postsGate.isCurrent(pToken)) return@LaunchedEffect
+                when (listRes) {
+                    is ApiResult.Success -> {
+                        posts = listRes.value.items
+                        nextCursor = listRes.value.nextCursor
+                        postsError = null
+                    }
+
+                    is ApiResult.Failure -> postsError = listRes.error.describe()
                 }
                 postsLoading = false
             }
@@ -123,25 +163,40 @@ fun UserProfileScreen(
     fun loadMorePosts() {
         val cursor = nextCursor ?: return
         if (postsLoading) return
-        val token = gate.current()
+        val pageToken = gate.current()
+        val pToken = postsGate.current()
         postsLoading = true
+        postsError = null
         scope.launch {
             val res = container.community.posts(
                 query = CommunityQuery(authorId = userId),
                 cursor = cursor,
                 limit = 20,
             )
-            if (!gate.isCurrent(token)) return@launch
+            if (!gate.isCurrent(pageToken) || !postsGate.isCurrent(pToken)) return@launch
             when (res) {
                 is ApiResult.Success -> {
                     val existing = posts.map { it.postId }.toSet()
                     posts = posts + res.value.items.filterNot { it.postId in existing }
                     nextCursor = res.value.nextCursor
+                    postsError = null
+                    postsLoading = false
                 }
 
-                is ApiResult.Failure -> toast(res.error.describe())
+                is ApiResult.Failure -> {
+                    if (res.error.requiresPageReset) {
+                        nextCursor = null
+                        postsError = null
+                        postsLoading = false
+                        toast(res.error.describe())
+                        reloadAuthorPosts()
+                    } else {
+                        postsError = res.error.describe()
+                        postsLoading = false
+                        toast(res.error.describe())
+                    }
+                }
             }
-            postsLoading = false
         }
     }
 
@@ -224,16 +279,23 @@ fun UserProfileScreen(
                                             OutlinedButton(
                                                 enabled = !followBusy,
                                                 onClick = {
+                                                    if (followBusy) return@OutlinedButton
+                                                    val token = gate.current()
                                                     followBusy = true
                                                     scope.launch {
                                                         when (val res = container.community.setFollow(userId, false)) {
                                                             is ApiResult.Success -> {
-                                                                userState = UserPageUiState.Content(
-                                                                    page.copy(
-                                                                        isFollowing = res.value.following,
-                                                                        followerCount = res.value.followerCount,
-                                                                    ),
-                                                                )
+                                                                if (gate.isCurrent(token)) {
+                                                                    val latest = (userState as? UserPageUiState.Content)?.page
+                                                                    if (latest != null && latest.author.authorId == userId) {
+                                                                        userState = UserPageUiState.Content(
+                                                                            latest.copy(
+                                                                                isFollowing = res.value.following,
+                                                                                followerCount = res.value.followerCount,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                }
                                                                 toast("已取消关注")
                                                             }
 
@@ -247,16 +309,23 @@ fun UserProfileScreen(
                                             Button(
                                                 enabled = !followBusy,
                                                 onClick = {
+                                                    if (followBusy) return@Button
+                                                    val token = gate.current()
                                                     followBusy = true
                                                     scope.launch {
                                                         when (val res = container.community.setFollow(userId, true)) {
                                                             is ApiResult.Success -> {
-                                                                userState = UserPageUiState.Content(
-                                                                    page.copy(
-                                                                        isFollowing = res.value.following,
-                                                                        followerCount = res.value.followerCount,
-                                                                    ),
-                                                                )
+                                                                if (gate.isCurrent(token)) {
+                                                                    val latest = (userState as? UserPageUiState.Content)?.page
+                                                                    if (latest != null && latest.author.authorId == userId) {
+                                                                        userState = UserPageUiState.Content(
+                                                                            latest.copy(
+                                                                                isFollowing = res.value.following,
+                                                                                followerCount = res.value.followerCount,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                }
                                                                 toast("关注成功")
                                                             }
 
@@ -300,7 +369,7 @@ fun UserProfileScreen(
                             )
                         }
 
-                        if (posts.isEmpty() && !postsLoading) {
+                        if (posts.isEmpty() && !postsLoading && postsError == null) {
                             item(key = "posts-empty") {
                                 AppCard(modifier = Modifier.fillMaxWidth(), innerPadding = 16.dp) {
                                     Text(
@@ -308,6 +377,26 @@ fun UserProfileScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                }
+                            }
+                        }
+
+                        if (posts.isEmpty() && !postsLoading && postsError != null) {
+                            item(key = "posts-error") {
+                                AppCard(modifier = Modifier.fillMaxWidth(), innerPadding = 16.dp) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Text(
+                                            text = "帖子列表加载失败：$postsError",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
+                                        OutlinedButton(onClick = { reloadAuthorPosts() }) {
+                                            Text("重试")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -371,29 +460,35 @@ fun UserProfileScreen(
                                 },
                                 onEdit = { onEditPost(post.postId) },
                                 onDelete = {
+                                    if (post.postId in deletingPostIds) return@CommunityPostCard
+                                    deletingPostIds = deletingPostIds + post.postId
                                     scope.launch {
-                                        when (val res = container.community.deletePost(post.postId)) {
-                                            is ApiResult.Success -> {
-                                                posts = posts.filterNot { it.postId == post.postId }
-                                                reloadKey += 1
-                                                toast("已撤回帖子")
-                                            }
+                                        try {
+                                            when (val res = container.community.deletePost(post.postId)) {
+                                                is ApiResult.Success -> {
+                                                    posts = posts.filterNot { it.postId == post.postId }
+                                                    reloadKey += 1
+                                                    toast("已撤回帖子")
+                                                }
 
-                                            is ApiResult.Failure -> toast(res.error.describe())
+                                                is ApiResult.Failure -> toast(res.error.describe())
+                                            }
+                                        } finally {
+                                            deletingPostIds = deletingPostIds - post.postId
                                         }
                                     }
                                 },
                             )
                         }
 
-                        if (postsLoading || nextCursor != null) {
+                        if (postsLoading || nextCursor != null || (postsError != null && posts.isNotEmpty())) {
                             item(key = "user-posts-more") {
                                 Box(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (postsLoading) {
-                                        Row(
+                                    when {
+                                        postsLoading -> Row(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
@@ -403,8 +498,16 @@ fun UserProfileScreen(
                                             )
                                             Text("加载中…", style = MaterialTheme.typography.bodySmall)
                                         }
-                                    } else {
-                                        OutlinedButton(onClick = { loadMorePosts() }) {
+
+                                        postsError != null -> OutlinedButton(
+                                            onClick = {
+                                                if (nextCursor != null) loadMorePosts() else reloadAuthorPosts()
+                                            },
+                                        ) {
+                                            Text("加载失败，点击重试")
+                                        }
+
+                                        else -> OutlinedButton(onClick = { loadMorePosts() }) {
                                             Text("加载更多帖子")
                                         }
                                     }

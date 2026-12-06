@@ -308,4 +308,127 @@ class CommunityMappersAndRepositoryTest {
         val commentsAfterDelete = repo.comments(created.postId)
         assertTrue(commentsAfterDelete is ApiResult.Failure && commentsAfterDelete.error == ApiError.CommunityNotFound)
     }
+
+    @Test
+    fun `CommunityDraftStore 跨页与旋转恢复发帖和评论草稿并按账号隔离清除`() {
+        val store = MemoryKeyValueStore()
+        val drafts1 = CommunityDraftStore(envNamespace = "dev.local", store = store)
+        val postScope = CommunityDraftStore.postScopeKey(
+            editPostId = null,
+            linkedNoticeId = "n-1",
+            linkedContestId = null,
+        )
+
+        drafts1.savePostDraft(
+            userId = "u-1",
+            scopeKey = postScope,
+            draft = PostComposerDraft(
+                body = "求数模队友",
+                topicTags = listOf("competition", "course"),
+                postType = PostType.HELP,
+                expectedVersion = 1L,
+                idempotencyKey = "idem-post-001",
+            ),
+        )
+        drafts1.saveCommentDraft(
+            userId = "u-1",
+            postId = "p-1",
+            draft = CommentComposerDraft(
+                body = "我可以负责建模与论文",
+                replyTarget = CommentReplyTarget(
+                    commentId = "c-1",
+                    authorNickname = "陈工",
+                    bodyPreview = "有一起准备的同学吗",
+                ),
+                idempotencyKey = "idem-cmt-001",
+            ),
+        )
+
+        // 模拟旋转屏幕或导航返回后重建 DraftStore 实例
+        val drafts2 = CommunityDraftStore(envNamespace = "dev.local", store = store)
+        val restoredPost = drafts2.getPostDraft("u-1", postScope)
+        assertNotNull(restoredPost)
+        assertEquals("求数模队友", restoredPost!!.body)
+        assertEquals(listOf("competition", "course"), restoredPost.topicTags)
+        assertEquals(PostType.HELP, restoredPost.postType)
+        assertEquals("idem-post-001", restoredPost.idempotencyKey)
+
+        val restoredComment = drafts2.getCommentDraft("u-1", "p-1")
+        assertNotNull(restoredComment)
+        assertEquals("我可以负责建模与论文", restoredComment!!.body)
+        assertEquals("c-1", restoredComment.replyTarget?.commentId)
+        assertEquals("陈工", restoredComment.replyTarget?.authorNickname)
+        assertEquals("idem-cmt-001", restoredComment.idempotencyKey)
+
+        // 不同账号严格隔离
+        assertNull(drafts2.getPostDraft("u-2", postScope))
+        assertNull(drafts2.getCommentDraft("u-2", "p-1"))
+
+        // 退出登录/切号时 clearAll 全部清空
+        drafts2.clearAll()
+        assertNull(drafts2.getPostDraft("u-1", postScope))
+        assertNull(drafts2.getCommentDraft("u-1", "p-1"))
+    }
+
+    @Test
+    fun `OfflineCommunityRepository 重建实例后保留新帖评论与互动，且删首屏评论后翻页不漏评`() = runBlocking {
+        val store = MemoryKeyValueStore()
+        val repo1 = OfflineCommunityRepository(
+            store = store,
+            storagePrefix = "demo.community.test",
+            userIdProvider = { "u-me" },
+            profileCompletedProvider = { true },
+        )
+
+        val created = (repo1.createPost(
+            body = "旋转屏幕后不该消失的帖子",
+            topicTags = listOf("competition"),
+            postType = PostType.HELP,
+        ) as ApiResult.Success).value
+        assertTrue(repo1.setLike(created.postId, true) is ApiResult.Success)
+        assertTrue(repo1.setBookmark(created.postId, true) is ApiResult.Success)
+        assertTrue(repo1.setFollow("demo-author-zhou", true) is ApiResult.Success)
+
+        val createdComments = (1..12).map { idx ->
+            (repo1.createComment(created.postId, "第 $idx 条评论") as ApiResult.Success).value
+        }
+
+        // 模拟 Activity 旋转后重建 AppContainer / OfflineCommunityRepository
+        val repo2 = OfflineCommunityRepository(
+            store = store,
+            storagePrefix = "demo.community.test",
+            userIdProvider = { "u-me" },
+            profileCompletedProvider = { true },
+        )
+        val detail = (repo2.postDetail(created.postId) as ApiResult.Success).value
+        assertEquals("旋转屏幕后不该消失的帖子", detail.body)
+        assertTrue(detail.liked)
+        assertTrue(detail.bookmarked)
+        assertEquals(12, detail.commentCount)
+        val zhouPage = (repo2.userPage("demo-author-zhou") as ApiResult.Success).value
+        assertTrue(zhouPage.isFollowing)
+
+        // 首屏取前 10 条，删除首屏第 2 条并新建第 13 条，再翻下一页：
+        // 应准确返回原第 11、12 条（不因偏移前移漏掉第 11 条，且第 13 条超过首屏上界对齐后端游标）
+        val page1 = (repo2.comments(created.postId, limit = 10) as ApiResult.Success).value
+        assertEquals(10, page1.items.size)
+        assertNotNull(page1.nextCursor)
+
+        assertTrue(repo2.deleteComment(createdComments[1].commentId) is ApiResult.Success)
+        val c13 = (repo2.createComment(created.postId, "第 13 条评论") as ApiResult.Success).value
+
+        val page2 = (repo2.comments(created.postId, cursor = page1.nextCursor, limit = 10) as ApiResult.Success).value
+        assertEquals(
+            listOf(createdComments[10].commentId, createdComments[11].commentId),
+            page2.items.map { it.commentId },
+        )
+        assertNull(page2.nextCursor)
+        assertFalse(page2.items.any { it.commentId == c13.commentId })
+
+        // 坏游标返回 InvalidCursor，跨帖游标返回 ListChanged
+        val badCursor = repo2.comments(created.postId, cursor = "off:10", limit = 10)
+        assertTrue(badCursor is ApiResult.Failure && badCursor.error == ApiError.InvalidCursor)
+        val crossPost = repo2.comments("demo-post-1", cursor = page1.nextCursor, limit = 10)
+        assertTrue(crossPost is ApiResult.Failure && crossPost.error == ApiError.ListChanged)
+    }
 }

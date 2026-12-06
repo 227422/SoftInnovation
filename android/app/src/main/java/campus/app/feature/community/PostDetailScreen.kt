@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campus.app.core.LocalAppContainer
+import campus.app.core.data.CommentComposerDraft
+import campus.app.core.data.CommentReplyTarget
 import campus.app.core.model.CommunityComment
 import campus.app.core.model.CommunityPost
 import campus.app.core.model.CommunityTextRules
@@ -54,6 +57,7 @@ import campus.app.core.model.CommunityTopics
 import campus.app.core.model.PostType
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
+import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import campus.app.feature.common.AppCard
 import campus.app.feature.common.LoadingBox
@@ -80,26 +84,31 @@ fun PostDetailScreen(
     onFixProfile: () -> Unit,
 ) {
     val container = LocalAppContainer.current
+    val sessionState by container.session.state.collectAsState()
+    val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
     val scope = rememberCoroutineScope()
     val gate = remember { RequestGate() }
     val snackbar = remember { SnackbarHostState() }
-    val currentUserId = container.currentUserId()
 
     var reloadKey by remember(postId) { mutableIntStateOf(0) }
     var postState by remember(postId) { mutableStateOf<PostDetailUiState>(PostDetailUiState.Loading) }
     var comments by remember(postId) { mutableStateOf<List<CommunityComment>>(emptyList()) }
+    var localNewComments by remember(postId) { mutableStateOf<List<CommunityComment>>(emptyList()) }
     var nextCommentCursor by remember(postId) { mutableStateOf<String?>(null) }
     var commentsLoading by remember(postId) { mutableStateOf(false) }
     var commentsError by remember(postId) { mutableStateOf<String?>(null) }
 
     var likeBusy by remember(postId) { mutableStateOf(false) }
     var bookmarkBusy by remember(postId) { mutableStateOf(false) }
+    var deletingPost by remember(postId) { mutableStateOf(false) }
+    var deletingCommentIds by remember(postId) { mutableStateOf(emptySet<String>()) }
 
     var commentDraft by remember(postId) { mutableStateOf("") }
-    var replyTarget by remember(postId) { mutableStateOf<CommunityComment?>(null) }
+    var replyTarget by remember(postId) { mutableStateOf<CommentReplyTarget?>(null) }
     var sendingComment by remember(postId) { mutableStateOf(false) }
     var commentKey by remember(postId) { mutableStateOf<String?>(null) }
     var needProfileFix by remember(postId) { mutableStateOf(false) }
+    var draftRestoredForUser by remember(postId) { mutableStateOf<String?>(null) }
 
     var reportTarget by remember { mutableStateOf<Pair<String, String>?>(null) } // targetType to targetId
     var reportLabel by remember { mutableStateOf("帖子") }
@@ -113,11 +122,48 @@ fun PostDetailScreen(
         }
     }
 
+    fun persistCommentDraft(
+        body: String = commentDraft,
+        reply: CommentReplyTarget? = replyTarget,
+        key: String? = commentKey,
+    ) {
+        container.communityDrafts.saveCommentDraft(
+            userId = currentUserId ?: container.currentUserId(),
+            postId = postId,
+            draft = CommentComposerDraft(
+                body = body,
+                replyTarget = reply,
+                idempotencyKey = key,
+            ),
+        )
+    }
+
+    val sessionLoadKey = when (val s = sessionState) {
+        SessionState.Loading -> "loading"
+        SessionState.LoggedOut -> "logged_out"
+        is SessionState.Failed -> "failed:${s.message}"
+        is SessionState.LoggedIn -> "logged_in:${s.session.userId}"
+    }
+
+    LaunchedEffect(container, postId, sessionLoadKey) {
+        val uid = currentUserId ?: return@LaunchedEffect
+        if (draftRestoredForUser == uid) return@LaunchedEffect
+        val saved = container.communityDrafts.getCommentDraft(uid, postId)
+        if (saved != null && commentDraft.isEmpty() && replyTarget == null) {
+            commentDraft = saved.body
+            replyTarget = saved.replyTarget
+            commentKey = saved.idempotencyKey
+        }
+        draftRestoredForUser = uid
+    }
+
     LaunchedEffect(container, postId, reloadKey) {
         val token = gate.next()
         postState = PostDetailUiState.Loading
         comments = emptyList()
+        localNewComments = emptyList()
         nextCommentCursor = null
+        commentsLoading = false
         commentsError = null
         val detailRes = container.community.postDetail(postId)
         if (!gate.isCurrent(token)) return@LaunchedEffect
@@ -155,11 +201,23 @@ fun PostDetailScreen(
             when (res) {
                 is ApiResult.Success -> {
                     val existing = comments.map { it.commentId }.toSet()
-                    comments = comments + res.value.items.filterNot { it.commentId in existing }
+                    val merged = comments + res.value.items.filterNot { it.commentId in existing }
+                    val mergedIds = merged.map { it.commentId }.toSet()
+                    comments = merged
+                    localNewComments = localNewComments.filterNot { it.commentId in mergedIds }
                     nextCommentCursor = res.value.nextCursor
                 }
 
-                is ApiResult.Failure -> commentsError = res.error.describe()
+                is ApiResult.Failure -> {
+                    if (res.error.requiresPageReset) {
+                        nextCommentCursor = null
+                        commentsError = null
+                        toast(res.error.describe())
+                        reloadKey += 1
+                    } else {
+                        commentsError = res.error.describe()
+                    }
+                }
             }
             commentsLoading = false
         }
@@ -168,9 +226,11 @@ fun PostDetailScreen(
     fun sendComment() {
         val check = CommunityTextRules.validateLength(commentDraft, 1, CommunityTextRules.COMMENT_BODY_MAX)
         if (!check.valid || sendingComment) return
+        val token = gate.current()
         sendingComment = true
         needProfileFix = false
         val key = commentKey ?: container.community.newIdempotencyKey().also { commentKey = it }
+        persistCommentDraft(key = key)
         scope.launch {
             val res = container.community.createComment(
                 postId = postId,
@@ -184,17 +244,21 @@ fun PostDetailScreen(
                     commentKey = null
                     commentDraft = ""
                     replyTarget = null
-                    // 若当前已翻到末页，直接追加到末尾；否则仅增加计数并提示可展开查看。
-                    if (nextCommentCursor == null) {
-                        if (comments.none { it.commentId == res.value.commentId }) {
-                            comments = comments + res.value
+                    container.communityDrafts.clearCommentDraft(currentUserId ?: container.currentUserId(), postId)
+                    if (gate.isCurrent(token)) {
+                        // 后端评论游标固定首屏上界，后续翻页不会返回新建评论；
+                        // 将新评论保留在 localNewComments 并展示在底部，翻页拉回的旧评论插入其前方并按 ID 去重。
+                        val alreadyPresent = comments.any { it.commentId == res.value.commentId } ||
+                            localNewComments.any { it.commentId == res.value.commentId }
+                        if (!alreadyPresent) {
+                            localNewComments = localNewComments + res.value
+                            val current = postState as? PostDetailUiState.Content
+                            if (current != null && current.post.postId == postId) {
+                                postState = PostDetailUiState.Content(
+                                    current.post.copy(commentCount = current.post.commentCount + 1),
+                                )
+                            }
                         }
-                    }
-                    val current = postState as? PostDetailUiState.Content
-                    if (current != null) {
-                        postState = PostDetailUiState.Content(
-                            current.post.copy(commentCount = current.post.commentCount + 1),
-                        )
                     }
                     toast("评论已发布")
                 }
@@ -202,9 +266,13 @@ fun PostDetailScreen(
                 is ApiResult.Failure -> {
                     if (res.error == ApiError.ProfileIncomplete) {
                         needProfileFix = true
+                        persistCommentDraft()
                         toast("评论前请先完善学校、学院、专业和年级资料")
                     } else {
-                        if (!res.error.isRetryable) commentKey = null
+                        if (!res.error.isRetryable) {
+                            commentKey = null
+                            persistCommentDraft(key = null)
+                        }
                         toast(res.error.describe())
                     }
                 }
@@ -213,24 +281,46 @@ fun PostDetailScreen(
     }
 
     fun deleteComment(comment: CommunityComment) {
+        if (comment.commentId in deletingCommentIds) return
+        val token = gate.current()
+        deletingCommentIds = deletingCommentIds + comment.commentId
         scope.launch {
-            when (val res = container.community.deleteComment(comment.commentId)) {
-                is ApiResult.Success -> {
-                    comments = comments.filterNot { it.commentId == comment.commentId }
-                    if (replyTarget?.commentId == comment.commentId) replyTarget = null
-                    val current = postState as? PostDetailUiState.Content
-                    if (current != null) {
-                        postState = PostDetailUiState.Content(
-                            current.post.copy(commentCount = (current.post.commentCount - 1).coerceAtLeast(0)),
-                        )
+            try {
+                when (val res = container.community.deleteComment(comment.commentId)) {
+                    is ApiResult.Success -> {
+                        if (!gate.isCurrent(token)) return@launch
+                        val existed = comments.any { it.commentId == comment.commentId } ||
+                            localNewComments.any { it.commentId == comment.commentId }
+                        comments = comments.filterNot { it.commentId == comment.commentId }
+                        localNewComments = localNewComments.filterNot { it.commentId == comment.commentId }
+                        if (replyTarget?.commentId == comment.commentId) {
+                            replyTarget = null
+                            commentKey = null
+                            persistCommentDraft(reply = null, key = null)
+                        }
+                        if (existed) {
+                            val current = postState as? PostDetailUiState.Content
+                            if (current != null && current.post.postId == postId) {
+                                postState = PostDetailUiState.Content(
+                                    current.post.copy(
+                                        commentCount = (current.post.commentCount - 1).coerceAtLeast(0),
+                                    ),
+                                )
+                            }
+                        }
+                        toast("已删除评论")
                     }
-                    toast("已删除评论")
-                }
 
-                is ApiResult.Failure -> toast(res.error.describe())
+                    is ApiResult.Failure -> toast(res.error.describe())
+                }
+            } finally {
+                deletingCommentIds = deletingCommentIds - comment.commentId
             }
         }
     }
+
+    val loadedCommentIds = comments.map { it.commentId }.toSet()
+    val displayedComments = comments + localNewComments.filterNot { it.commentId in loadedCommentIds }
 
     val loadedPost = (postState as? PostDetailUiState.Content)?.post
     val isSelfPost = loadedPost != null && currentUserId != null && loadedPost.author.authorId == currentUserId
@@ -247,15 +337,28 @@ fun PostDetailScreen(
                         if (isSelfPost) {
                             TextButton(onClick = { onEditPost(loadedPost.postId) }) { Text("编辑") }
                             TextButton(
+                                enabled = !deletingPost,
                                 onClick = {
+                                    if (deletingPost) return@TextButton
+                                    deletingPost = true
                                     scope.launch {
                                         when (val res = container.community.deletePost(loadedPost.postId)) {
-                                            is ApiResult.Success -> onBack()
-                                            is ApiResult.Failure -> toast(res.error.describe())
+                                            is ApiResult.Success -> {
+                                                container.communityDrafts.clearCommentDraft(
+                                                    currentUserId ?: container.currentUserId(),
+                                                    postId,
+                                                )
+                                                onBack()
+                                            }
+
+                                            is ApiResult.Failure -> {
+                                                deletingPost = false
+                                                toast(res.error.describe())
+                                            }
                                         }
                                     }
                                 },
-                            ) { Text("撤回", color = MaterialTheme.colorScheme.error) }
+                            ) { Text(if (deletingPost) "撤回中…" else "撤回", color = MaterialTheme.colorScheme.error) }
                         } else {
                             TextButton(
                                 onClick = {
@@ -289,7 +392,12 @@ fun PostDetailScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
-                                TextButton(onClick = onFixProfile) { Text("去完善") }
+                                TextButton(
+                                    onClick = {
+                                        persistCommentDraft()
+                                        onFixProfile()
+                                    },
+                                ) { Text("去完善") }
                             }
                         }
                         replyTarget?.let { target ->
@@ -299,12 +407,18 @@ fun PostDetailScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = "回复 ${target.author.nickname}：${target.body.take(24)}",
+                                    text = "回复 ${target.authorNickname}：${target.bodyPreview}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.weight(1f),
                                 )
-                                TextButton(onClick = { replyTarget = null }) { Text("取消") }
+                                TextButton(
+                                    onClick = {
+                                        replyTarget = null
+                                        commentKey = null
+                                        persistCommentDraft(reply = null, key = null)
+                                    },
+                                ) { Text("取消") }
                             }
                         }
                         val check = CommunityTextRules.validateLength(
@@ -322,11 +436,12 @@ fun PostDetailScreen(
                                 onValueChange = {
                                     commentDraft = it
                                     commentKey = null
+                                    persistCommentDraft(body = it, key = null)
                                 },
                                 placeholder = {
                                     Text(
                                         if (replyTarget != null) {
-                                            "回复 ${replyTarget!!.author.nickname}…"
+                                            "回复 ${replyTarget!!.authorNickname}…"
                                         } else {
                                             "写一条评论（最多 500 字）…"
                                         },
@@ -444,16 +559,24 @@ fun PostDetailScreen(
                                         enabled = !likeBusy,
                                         onClick = {
                                             if (likeBusy) return@ActionCountChip
+                                            val targetLiked = !post.liked
+                                            val targetPostId = post.postId
+                                            val token = gate.current()
                                             likeBusy = true
                                             scope.launch {
-                                                when (val res = container.community.setLike(post.postId, !post.liked)) {
+                                                when (val res = container.community.setLike(targetPostId, targetLiked)) {
                                                     is ApiResult.Success -> {
-                                                        postState = PostDetailUiState.Content(
-                                                            post.copy(
-                                                                liked = res.value.liked,
-                                                                likeCount = res.value.likeCount,
-                                                            ),
-                                                        )
+                                                        if (gate.isCurrent(token)) {
+                                                            val latest = (postState as? PostDetailUiState.Content)?.post
+                                                            if (latest != null && latest.postId == targetPostId) {
+                                                                postState = PostDetailUiState.Content(
+                                                                    latest.copy(
+                                                                        liked = res.value.liked,
+                                                                        likeCount = res.value.likeCount,
+                                                                    ),
+                                                                )
+                                                            }
+                                                        }
                                                     }
 
                                                     is ApiResult.Failure -> toast(res.error.describe())
@@ -468,16 +591,24 @@ fun PostDetailScreen(
                                         enabled = !bookmarkBusy,
                                         onClick = {
                                             if (bookmarkBusy) return@ActionCountChip
+                                            val targetBookmarked = !post.bookmarked
+                                            val targetPostId = post.postId
+                                            val token = gate.current()
                                             bookmarkBusy = true
                                             scope.launch {
-                                                when (val res = container.community.setBookmark(post.postId, !post.bookmarked)) {
+                                                when (val res = container.community.setBookmark(targetPostId, targetBookmarked)) {
                                                     is ApiResult.Success -> {
-                                                        postState = PostDetailUiState.Content(
-                                                            post.copy(
-                                                                bookmarked = res.value.bookmarked,
-                                                                bookmarkCount = res.value.bookmarkCount,
-                                                            ),
-                                                        )
+                                                        if (gate.isCurrent(token)) {
+                                                            val latest = (postState as? PostDetailUiState.Content)?.post
+                                                            if (latest != null && latest.postId == targetPostId) {
+                                                                postState = PostDetailUiState.Content(
+                                                                    latest.copy(
+                                                                        bookmarked = res.value.bookmarked,
+                                                                        bookmarkCount = res.value.bookmarkCount,
+                                                                    ),
+                                                                )
+                                                            }
+                                                        }
                                                         toast(if (res.value.bookmarked) "已收藏" else "已取消收藏")
                                                     }
 
@@ -512,7 +643,7 @@ fun PostDetailScreen(
                             }
                         }
 
-                        if (comments.isEmpty() && !commentsLoading && commentsError == null) {
+                        if (displayedComments.isEmpty() && !commentsLoading && commentsError == null) {
                             item(key = "comments-empty") {
                                 AppCard(modifier = Modifier.fillMaxWidth(), innerPadding = 16.dp) {
                                     Text(
@@ -524,8 +655,9 @@ fun PostDetailScreen(
                             }
                         }
 
-                        items(comments, key = { it.commentId }) { cmt ->
+                        items(displayedComments, key = { it.commentId }) { cmt ->
                             val isSelfComment = currentUserId != null && cmt.author.authorId == currentUserId
+                            val isDeleting = cmt.commentId in deletingCommentIds
                             AppCard(modifier = Modifier.fillMaxWidth(), innerPadding = 12.dp) {
                                 AuthorHeaderRow(
                                     author = cmt.author,
@@ -551,13 +683,27 @@ fun PostDetailScreen(
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { replyTarget = cmt }) {
+                                    TextButton(
+                                        onClick = {
+                                            val nextReply = CommentReplyTarget(
+                                                commentId = cmt.commentId,
+                                                authorNickname = cmt.author.nickname,
+                                                bodyPreview = cmt.body.take(24),
+                                            )
+                                            replyTarget = nextReply
+                                            commentKey = null
+                                            persistCommentDraft(reply = nextReply, key = null)
+                                        },
+                                    ) {
                                         Text("回复", style = MaterialTheme.typography.labelSmall)
                                     }
                                     if (isSelfComment) {
-                                        TextButton(onClick = { deleteComment(cmt) }) {
+                                        TextButton(
+                                            enabled = !isDeleting,
+                                            onClick = { deleteComment(cmt) },
+                                        ) {
                                             Text(
-                                                "删除",
+                                                if (isDeleting) "删除中…" else "删除",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.error,
                                             )
@@ -607,11 +753,11 @@ fun PostDetailScreen(
                                     ) { Text("评论加载失败，点击重试") }
 
                                     nextCommentCursor != null -> OutlinedButton(onClick = { loadMoreComments() }) {
-                                        val remaining = (post.commentCount - comments.size).coerceAtLeast(1)
+                                        val remaining = (post.commentCount - displayedComments.size).coerceAtLeast(1)
                                         Text("展开更多评论（剩余约 $remaining 条）")
                                     }
 
-                                    comments.isNotEmpty() -> Text(
+                                    displayedComments.isNotEmpty() -> Text(
                                         text = "已显示全部评论",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,6 +1,7 @@
 package campus.app.core
 
 import android.content.Context
+import campus.app.core.data.CommunityDraftStore
 import campus.app.core.data.CommunityRepository
 import campus.app.core.data.FollowStore
 import campus.app.core.data.OfflineCommunityRepository
@@ -113,6 +114,8 @@ class AppContainer(
 
     val questionnaireDrafts: QuestionnaireDraftStore = QuestionnaireDraftStore(envNamespace, store)
 
+    val communityDrafts: CommunityDraftStore = CommunityDraftStore(envNamespace, store)
+
     init {
         if (env.isMock) {
             val scenario = MockScenario.load(context.applicationContext)
@@ -168,6 +171,7 @@ class AppContainer(
 
     fun clearSessionVolatileState() {
         questionnaireDrafts.clearAll()
+        communityDrafts.clearAll()
         readCoordinator.clearAll()
     }
 

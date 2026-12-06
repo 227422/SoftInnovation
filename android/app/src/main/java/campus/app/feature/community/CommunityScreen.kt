@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import campus.app.core.model.CommunityTopics
 import campus.app.core.model.PostType
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
+import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import campus.app.feature.common.LoadingBox
 import campus.app.feature.common.MessageBox
@@ -84,10 +86,11 @@ fun CommunityScreen(
     onBack: (() -> Unit)? = null,
 ) {
     val container = LocalAppContainer.current
+    val sessionState by container.session.state.collectAsState()
+    val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
     val scope = rememberCoroutineScope()
     val gate = remember { RequestGate() }
     val snackbar = remember { SnackbarHostState() }
-    val currentUserId = container.currentUserId()
 
     val isScopedDiscussion = query.noticeId != null || query.contestId != null
     var reloadKey by remember { mutableIntStateOf(0) }
@@ -95,6 +98,7 @@ fun CommunityScreen(
     var state by remember { mutableStateOf<CommunityFeedUiState>(CommunityFeedUiState.Loading) }
     var busyLikeIds by remember { mutableStateOf(emptySet<String>()) }
     var busyBookmarkIds by remember { mutableStateOf(emptySet<String>()) }
+    var deletingPostIds by remember { mutableStateOf(emptySet<String>()) }
     var reportTarget by remember { mutableStateOf<CommunityPost?>(null) }
     var reportBusy by remember { mutableStateOf(false) }
     var reportError by remember { mutableStateOf<String?>(null) }
@@ -215,17 +219,23 @@ fun CommunityScreen(
     }
 
     fun deletePost(post: CommunityPost) {
+        if (post.postId in deletingPostIds) return
+        deletingPostIds = deletingPostIds + post.postId
         scope.launch {
-            when (val res = container.community.deletePost(post.postId)) {
-                is ApiResult.Success -> {
-                    val current = state as? CommunityFeedUiState.Content
-                    if (current != null) {
-                        state = current.copy(items = current.items.filterNot { it.postId == post.postId })
+            try {
+                when (val res = container.community.deletePost(post.postId)) {
+                    is ApiResult.Success -> {
+                        val current = state as? CommunityFeedUiState.Content
+                        if (current != null) {
+                            state = current.copy(items = current.items.filterNot { it.postId == post.postId })
+                        }
+                        toast("已撤回帖子")
                     }
-                    toast("已撤回帖子")
-                }
 
-                is ApiResult.Failure -> toast(res.error.describe())
+                    is ApiResult.Failure -> toast(res.error.describe())
+                }
+            } finally {
+                deletingPostIds = deletingPostIds - post.postId
             }
         }
     }

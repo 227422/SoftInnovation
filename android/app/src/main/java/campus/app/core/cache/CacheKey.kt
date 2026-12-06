@@ -67,4 +67,15 @@ object CacheKey {
 
     fun questionnaireDraftIndex(envNamespace: String): String =
         "v2.questionnaire.draft.index|$envNamespace"
+
+    /** 社区发帖/编辑跨页草稿（按环境 + 账号 + 场景隔离，用于补学籍或旋转屏幕后恢复）。 */
+    fun communityPostDraft(envNamespace: String, userId: String, scopeKey: String): String =
+        "v2.community.post.draft|$envNamespace|$userId|$scopeKey"
+
+    /** 社区评论跨页草稿（按环境 + 账号 + 帖子隔离，用于补学籍或旋转屏幕后恢复）。 */
+    fun communityCommentDraft(envNamespace: String, userId: String, postId: String): String =
+        "v2.community.comment.draft|$envNamespace|$userId|$postId"
+
+    fun communityDraftIndex(envNamespace: String): String =
+        "v2.community.draft.index|$envNamespace"
 }
