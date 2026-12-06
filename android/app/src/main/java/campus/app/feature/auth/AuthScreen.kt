@@ -1,5 +1,6 @@
 package campus.app.feature.auth
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,12 +31,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import campus.app.core.LocalAppContainer
 import campus.app.core.network.ApiResult
+import campus.app.core.network.AppEnv
+import campus.app.core.network.Env
+import campus.app.core.network.ServerAddress
 import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import kotlinx.coroutines.launch
@@ -115,7 +122,8 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp, vertical = 24.dp),
+                .padding(horizontal = 28.dp, vertical = 24.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -223,6 +231,11 @@ fun AuthScreen(
                 Text("演示账号进入")
             }
 
+            if (!container.env.isMock) {
+                Spacer(Modifier.height(28.dp))
+                ServerAddressSection()
+            }
+
             requestError?.let { message ->
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -260,3 +273,83 @@ fun AuthScreen(
 /** 演示账号：数据同样存在后端，只是省掉每次输入。 */
 private const val DEMO_EMAIL = "demo@csu.edu.cn"
 private const val DEMO_PASSWORD = "campus2026"
+
+/**
+ * 服务器地址入口（联调用）。
+ *
+ * 放在登录页最下方，方便内网穿透地址变化时直接在手机上改，不必重新打包。
+ * 交付正式版本时，删掉本函数与上面的调用即可复原。
+ */
+@Composable
+private fun ServerAddressSection() {
+    val context = LocalContext.current
+    val saved = remember { ServerAddress.override(context) }
+    val current = saved ?: Env.baseUrlOf(AppEnv.LOCAL)
+    var draft by rememberSaveable { mutableStateOf(saved.orEmpty()) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text("服务器地址（联调用）", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "当前：$current",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = draft,
+                onValueChange = {
+                    draft = it
+                    message = null
+                },
+                label = { Text("https://xxx.trycloudflare.com") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            message?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = {
+                        val error = ServerAddress.validate(draft)
+                        if (error != null) {
+                            message = error
+                        } else {
+                            ServerAddress.save(context, draft)
+                            (context as? Activity)?.recreate()
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text("保存并重启") }
+                TextButton(
+                    onClick = {
+                        ServerAddress.clear(context)
+                        (context as? Activity)?.recreate()
+                    },
+                ) { Text("恢复默认") }
+            }
+            Text(
+                text = "远程地址必须 https；本机联调可留空用默认。",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

@@ -44,6 +44,8 @@ object Env {
     fun baseUrlOf(env: AppEnv): String = baseUrlsOf(env).firstOrNull().orEmpty()
 
     /** 缓存/凭据隔离用的环境标识，包含规范化后的服务地址。 */
-    fun storageNamespaceOf(env: AppEnv): String =
-        "${env.name}:${baseUrlOf(env).trimEnd('/')}"
+    fun storageNamespaceOf(env: AppEnv, override: String? = null): String {
+        val base = override?.takeIf { it.isNotBlank() } ?: baseUrlOf(env)
+        return "${env.name}:${base.trimEnd('/')}"
+    }
 }
