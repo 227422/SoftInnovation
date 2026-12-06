@@ -1,10 +1,16 @@
 package campus.app.core.data
 
+import campus.app.core.model.CommunityAuthor
+import campus.app.core.model.CommunityComment
 import campus.app.core.model.CommunityFeedTab
+import campus.app.core.model.CommunityPost
 import campus.app.core.model.CommunityQuery
 import campus.app.core.model.CommunityStatus
 import campus.app.core.model.CommunityTextRules
+import campus.app.core.model.PostBookmarkResult
+import campus.app.core.model.PostLikeResult
 import campus.app.core.model.PostType
+import campus.app.feature.community.PostDetailStateLogic
 import campus.app.core.network.ApiClient
 import campus.app.core.network.ApiError
 import campus.app.core.network.ApiResult
@@ -430,5 +436,132 @@ class CommunityMappersAndRepositoryTest {
         assertTrue(badCursor is ApiResult.Failure && badCursor.error == ApiError.InvalidCursor)
         val crossPost = repo2.comments("demo-post-1", cursor = page1.nextCursor, limit = 10)
         assertTrue(crossPost is ApiResult.Failure && crossPost.error == ApiError.ListChanged)
+    }
+
+    @Test
+    fun `PostDetailStateLogic 重放评论不重复累加总数，且并发点赞收藏与删评互不覆盖`() {
+        val author = CommunityAuthor(
+            authorId = "u1",
+            nickname = "林同学",
+            avatarKey = "campus_01",
+            grade = 3,
+            educationStage = "undergraduate",
+            regionName = "湖南长沙",
+        )
+        fun mkComment(idx: Int) = CommunityComment(
+            commentId = "c-$idx",
+            postId = "p-1",
+            author = author,
+            body = "评论 $idx",
+            status = CommunityStatus.VISIBLE,
+            createdAt = "2026-12-06T05:00:${idx.toString().padStart(2, '0')}Z",
+            replyToCommentId = null,
+            replyToNickname = null,
+        )
+        val basePost = CommunityPost(
+            postId = "p-1",
+            author = author,
+            body = "正文",
+            topicTags = listOf("competition"),
+            postType = PostType.HELP,
+            noticeId = null,
+            contestId = null,
+            noticeTitle = null,
+            contestName = null,
+            status = CommunityStatus.VISIBLE,
+            createdAt = "2026-12-06T04:00:00Z",
+            version = 1L,
+            liked = false,
+            likeCount = 2,
+            bookmarked = false,
+            bookmarkCount = 1,
+            commentCount = 12,
+            previewComments = emptyList(),
+        )
+        val page1 = (1..10).map(::mkComment)
+        val replayed12 = mkComment(12)
+
+        // 场景 1：恢复草稿并用原幂等键重放第 12 条（服务端总数已是 12，首屏仅加载前 10 条）
+        val replayOutcome = PostDetailStateLogic.onCommentCreated(
+            currentPost = basePost,
+            pagedComments = page1,
+            localNewComments = emptyList(),
+            deletedCommentIds = emptySet(),
+            created = replayed12,
+            reusedIdempotencyKey = true,
+        )
+        assertTrue(replayOutcome.needsServerCountCalibration)
+        assertEquals(12, replayOutcome.updatedPost!!.commentCount)
+        assertEquals(
+            11,
+            PostDetailStateLogic.displayedComments(page1, replayOutcome.localNewComments, emptySet()).size,
+        )
+
+        // 并行点赞、收藏后，再用权威详情校准评论总数，不得覆写已生效的点赞/收藏状态
+        val likedPost = PostDetailStateLogic.mergeLike(
+            replayOutcome.updatedPost,
+            PostLikeResult(postId = "p-1", liked = true, likeCount = 3),
+        )
+        val bothPost = PostDetailStateLogic.mergeBookmark(
+            likedPost,
+            PostBookmarkResult(postId = "p-1", bookmarked = true, bookmarkCount = 2),
+        )
+        assertTrue(bothPost!!.liked)
+        assertEquals(3, bothPost.likeCount)
+        assertTrue(bothPost.bookmarked)
+        assertEquals(2, bothPost.bookmarkCount)
+
+        val calibrated = PostDetailStateLogic.calibrateCommentCount(
+            current = bothPost,
+            authoritative = basePost.copy(liked = false, likeCount = 2, bookmarked = false, bookmarkCount = 1, commentCount = 12),
+        )!!
+        assertEquals(12, calibrated.commentCount)
+        assertTrue(calibrated.liked)
+        assertEquals(3, calibrated.likeCount)
+        assertTrue(calibrated.bookmarked)
+        assertEquals(2, calibrated.bookmarkCount)
+
+        // 翻页拉回第 11、12 条后自动去重，不出现两条 c-12
+        val mergedAfterPage2 = PostDetailStateLogic.displayedComments(
+            pagedComments = page1 + listOf(mkComment(11), replayed12),
+            localNewComments = replayOutcome.localNewComments,
+            deletedCommentIds = emptySet(),
+        )
+        assertEquals(12, mergedAfterPage2.size)
+        assertEquals((1..12).map { "c-$it" }, mergedAfterPage2.map { it.commentId })
+
+        // 场景 2：全新提交即时 +1，无需强制校准
+        val freshOutcome = PostDetailStateLogic.onCommentCreated(
+            currentPost = calibrated,
+            pagedComments = page1 + listOf(mkComment(11), replayed12),
+            localNewComments = emptyList(),
+            deletedCommentIds = emptySet(),
+            created = mkComment(13),
+            reusedIdempotencyKey = false,
+        )
+        assertFalse(freshOutcome.needsServerCountCalibration)
+        assertEquals(13, freshOutcome.updatedPost!!.commentCount)
+
+        // 场景 3：同一评论重复触发删评仅扣减一次，且陈旧重载返回该 ID 时仍被过滤
+        val (deleted1, postAfterDel1) = PostDetailStateLogic.onCommentDeleted(
+            currentPost = freshOutcome.updatedPost,
+            postId = "p-1",
+            commentId = "c-2",
+            deletedCommentIds = emptySet(),
+        )
+        assertEquals(12, postAfterDel1!!.commentCount)
+        val (deleted2, postAfterDel2) = PostDetailStateLogic.onCommentDeleted(
+            currentPost = postAfterDel1,
+            postId = "p-1",
+            commentId = "c-2",
+            deletedCommentIds = deleted1,
+        )
+        assertEquals(12, postAfterDel2!!.commentCount)
+        val afterStaleReload = PostDetailStateLogic.displayedComments(
+            pagedComments = page1,
+            localNewComments = emptyList(),
+            deletedCommentIds = deleted2,
+        )
+        assertFalse(afterStaleReload.any { it.commentId == "c-2" })
     }
 }

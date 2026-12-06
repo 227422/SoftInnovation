@@ -41,6 +41,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,17 +87,22 @@ fun PostDetailScreen(
     val container = LocalAppContainer.current
     val sessionState by container.session.state.collectAsState()
     val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
+    val currentPostId by rememberUpdatedState(postId)
     val scope = rememberCoroutineScope()
     val gate = remember { RequestGate() }
+    val commentsGate = remember { RequestGate() }
     val snackbar = remember { SnackbarHostState() }
 
     var reloadKey by remember(postId) { mutableIntStateOf(0) }
     var postState by remember(postId) { mutableStateOf<PostDetailUiState>(PostDetailUiState.Loading) }
     var comments by remember(postId) { mutableStateOf<List<CommunityComment>>(emptyList()) }
     var localNewComments by remember(postId) { mutableStateOf<List<CommunityComment>>(emptyList()) }
+    var deletedCommentIds by remember(postId) { mutableStateOf(emptySet<String>()) }
     var nextCommentCursor by remember(postId) { mutableStateOf<String?>(null) }
     var commentsLoading by remember(postId) { mutableStateOf(false) }
     var commentsError by remember(postId) { mutableStateOf<String?>(null) }
+    var commentMutationSeq by remember(postId) { mutableIntStateOf(0) }
+    var calibratingCount by remember(postId) { mutableStateOf(false) }
 
     var likeBusy by remember(postId) { mutableStateOf(false) }
     var bookmarkBusy by remember(postId) { mutableStateOf(false) }
@@ -138,6 +144,60 @@ fun PostDetailScreen(
         )
     }
 
+    fun calibrateCommentCount(targetPostId: String) {
+        val calibSeq = commentMutationSeq
+        calibratingCount = true
+        scope.launch {
+            try {
+                when (val fresh = container.community.postDetail(targetPostId)) {
+                    is ApiResult.Success -> {
+                        if (currentPostId == targetPostId && commentMutationSeq == calibSeq) {
+                            val latest = (postState as? PostDetailUiState.Content)?.post
+                            PostDetailStateLogic.calibrateCommentCount(latest, fresh.value)?.let {
+                                postState = PostDetailUiState.Content(it)
+                            }
+                        }
+                    }
+
+                    is ApiResult.Failure -> Unit
+                }
+            } finally {
+                if (currentPostId == targetPostId && commentMutationSeq == calibSeq) {
+                    calibratingCount = false
+                }
+            }
+        }
+    }
+
+    fun reloadComments() {
+        val targetPostId = postId
+        val pageToken = gate.current()
+        val cToken = commentsGate.next()
+        comments = emptyList()
+        nextCommentCursor = null
+        commentsError = null
+        commentsLoading = true
+        scope.launch {
+            val cmtRes = container.community.comments(postId = targetPostId, cursor = null, limit = 10)
+            if (currentPostId != targetPostId || !gate.isCurrent(pageToken) || !commentsGate.isCurrent(cToken)) {
+                return@launch
+            }
+            when (cmtRes) {
+                is ApiResult.Success -> {
+                    val loaded = cmtRes.value.items
+                    val loadedIds = loaded.map { it.commentId }.toSet()
+                    comments = loaded
+                    localNewComments = localNewComments.filterNot { it.commentId in loadedIds }
+                    nextCommentCursor = cmtRes.value.nextCursor
+                    commentsError = null
+                }
+
+                is ApiResult.Failure -> commentsError = cmtRes.error.describe()
+            }
+            commentsLoading = false
+        }
+    }
+
     val sessionLoadKey = when (val s = sessionState) {
         SessionState.Loading -> "loading"
         SessionState.LoggedOut -> "logged_out"
@@ -159,9 +219,11 @@ fun PostDetailScreen(
 
     LaunchedEffect(container, postId, reloadKey) {
         val token = gate.next()
+        val cToken = commentsGate.next()
         postState = PostDetailUiState.Loading
         comments = emptyList()
         localNewComments = emptyList()
+        deletedCommentIds = emptySet()
         nextCommentCursor = null
         commentsLoading = false
         commentsError = null
@@ -172,10 +234,13 @@ fun PostDetailScreen(
                 postState = PostDetailUiState.Content(detailRes.value)
                 commentsLoading = true
                 val cmtRes = container.community.comments(postId = postId, cursor = null, limit = 10)
-                if (!gate.isCurrent(token)) return@LaunchedEffect
+                if (!gate.isCurrent(token) || !commentsGate.isCurrent(cToken)) return@LaunchedEffect
                 when (cmtRes) {
                     is ApiResult.Success -> {
-                        comments = cmtRes.value.items
+                        val loaded = cmtRes.value.items
+                        val loadedIds = loaded.map { it.commentId }.toSet()
+                        comments = loaded
+                        localNewComments = localNewComments.filterNot { it.commentId in loadedIds }
                         nextCommentCursor = cmtRes.value.nextCursor
                         commentsError = null
                     }
@@ -192,12 +257,16 @@ fun PostDetailScreen(
     fun loadMoreComments() {
         val cursor = nextCommentCursor ?: return
         if (commentsLoading) return
-        val token = gate.current()
+        val targetPostId = postId
+        val pageToken = gate.current()
+        val cToken = commentsGate.current()
         commentsLoading = true
         commentsError = null
         scope.launch {
-            val res = container.community.comments(postId = postId, cursor = cursor, limit = 10)
-            if (!gate.isCurrent(token)) return@launch
+            val res = container.community.comments(postId = targetPostId, cursor = cursor, limit = 10)
+            if (currentPostId != targetPostId || !gate.isCurrent(pageToken) || !commentsGate.isCurrent(cToken)) {
+                return@launch
+            }
             when (res) {
                 is ApiResult.Success -> {
                     val existing = comments.map { it.commentId }.toSet()
@@ -206,61 +275,66 @@ fun PostDetailScreen(
                     comments = merged
                     localNewComments = localNewComments.filterNot { it.commentId in mergedIds }
                     nextCommentCursor = res.value.nextCursor
+                    commentsLoading = false
                 }
 
                 is ApiResult.Failure -> {
                     if (res.error.requiresPageReset) {
                         nextCommentCursor = null
                         commentsError = null
+                        commentsLoading = false
                         toast(res.error.describe())
-                        reloadKey += 1
+                        reloadComments()
                     } else {
                         commentsError = res.error.describe()
+                        commentsLoading = false
                     }
                 }
             }
-            commentsLoading = false
         }
     }
 
     fun sendComment() {
         val check = CommunityTextRules.validateLength(commentDraft, 1, CommunityTextRules.COMMENT_BODY_MAX)
         if (!check.valid || sendingComment) return
-        val token = gate.current()
+        val targetPostId = postId
+        val replyToId = replyTarget?.commentId
+        val reusedKey = commentKey != null
         sendingComment = true
         needProfileFix = false
         val key = commentKey ?: container.community.newIdempotencyKey().also { commentKey = it }
         persistCommentDraft(key = key)
         scope.launch {
             val res = container.community.createComment(
-                postId = postId,
+                postId = targetPostId,
                 body = check.cleaned,
-                replyToCommentId = replyTarget?.commentId,
+                replyToCommentId = replyToId,
                 idempotencyKey = key,
             )
+            if (currentPostId != targetPostId) return@launch
             sendingComment = false
             when (res) {
                 is ApiResult.Success -> {
                     commentKey = null
                     commentDraft = ""
                     replyTarget = null
-                    container.communityDrafts.clearCommentDraft(currentUserId ?: container.currentUserId(), postId)
-                    if (gate.isCurrent(token)) {
-                        // 后端评论游标固定首屏上界，后续翻页不会返回新建评论；
-                        // 将新评论保留在 localNewComments 并展示在底部，翻页拉回的旧评论插入其前方并按 ID 去重。
-                        val alreadyPresent = comments.any { it.commentId == res.value.commentId } ||
-                            localNewComments.any { it.commentId == res.value.commentId }
-                        if (!alreadyPresent) {
-                            localNewComments = localNewComments + res.value
-                            val current = postState as? PostDetailUiState.Content
-                            if (current != null && current.post.postId == postId) {
-                                postState = PostDetailUiState.Content(
-                                    current.post.copy(commentCount = current.post.commentCount + 1),
-                                )
-                            }
-                        }
-                    }
+                    container.communityDrafts.clearCommentDraft(currentUserId ?: container.currentUserId(), targetPostId)
+                    commentMutationSeq += 1
+                    val current = (postState as? PostDetailUiState.Content)?.post
+                    val outcome = PostDetailStateLogic.onCommentCreated(
+                        currentPost = current,
+                        pagedComments = comments,
+                        localNewComments = localNewComments,
+                        deletedCommentIds = deletedCommentIds,
+                        created = res.value,
+                        reusedIdempotencyKey = reusedKey,
+                    )
+                    localNewComments = outcome.localNewComments
+                    outcome.updatedPost?.let { postState = PostDetailUiState.Content(it) }
                     toast("评论已发布")
+                    if (outcome.needsServerCountCalibration) {
+                        calibrateCommentCount(targetPostId)
+                    }
                 }
 
                 is ApiResult.Failure -> {
@@ -281,16 +355,24 @@ fun PostDetailScreen(
     }
 
     fun deleteComment(comment: CommunityComment) {
-        if (comment.commentId in deletingCommentIds) return
-        val token = gate.current()
+        if (comment.commentId in deletingCommentIds || comment.commentId in deletedCommentIds) return
+        val targetPostId = postId
         deletingCommentIds = deletingCommentIds + comment.commentId
         scope.launch {
             try {
                 when (val res = container.community.deleteComment(comment.commentId)) {
                     is ApiResult.Success -> {
-                        if (!gate.isCurrent(token)) return@launch
-                        val existed = comments.any { it.commentId == comment.commentId } ||
-                            localNewComments.any { it.commentId == comment.commentId }
+                        if (currentPostId != targetPostId) return@launch
+                        commentMutationSeq += 1
+                        val wasCalibrating = calibratingCount
+                        val current = (postState as? PostDetailUiState.Content)?.post
+                        val (nextDeleted, nextPost) = PostDetailStateLogic.onCommentDeleted(
+                            currentPost = current,
+                            postId = targetPostId,
+                            commentId = comment.commentId,
+                            deletedCommentIds = deletedCommentIds,
+                        )
+                        deletedCommentIds = nextDeleted
                         comments = comments.filterNot { it.commentId == comment.commentId }
                         localNewComments = localNewComments.filterNot { it.commentId == comment.commentId }
                         if (replyTarget?.commentId == comment.commentId) {
@@ -298,29 +380,28 @@ fun PostDetailScreen(
                             commentKey = null
                             persistCommentDraft(reply = null, key = null)
                         }
-                        if (existed) {
-                            val current = postState as? PostDetailUiState.Content
-                            if (current != null && current.post.postId == postId) {
-                                postState = PostDetailUiState.Content(
-                                    current.post.copy(
-                                        commentCount = (current.post.commentCount - 1).coerceAtLeast(0),
-                                    ),
-                                )
-                            }
+                        nextPost?.let { postState = PostDetailUiState.Content(it) }
+                        if (wasCalibrating) {
+                            calibrateCommentCount(targetPostId)
                         }
                         toast("已删除评论")
                     }
 
-                    is ApiResult.Failure -> toast(res.error.describe())
+                    is ApiResult.Failure -> if (currentPostId == targetPostId) toast(res.error.describe())
                 }
             } finally {
-                deletingCommentIds = deletingCommentIds - comment.commentId
+                if (currentPostId == targetPostId) {
+                    deletingCommentIds = deletingCommentIds - comment.commentId
+                }
             }
         }
     }
 
-    val loadedCommentIds = comments.map { it.commentId }.toSet()
-    val displayedComments = comments + localNewComments.filterNot { it.commentId in loadedCommentIds }
+    val displayedComments = PostDetailStateLogic.displayedComments(
+        pagedComments = comments,
+        localNewComments = localNewComments,
+        deletedCommentIds = deletedCommentIds,
+    )
 
     val loadedPost = (postState as? PostDetailUiState.Content)?.post
     val isSelfPost = loadedPost != null && currentUserId != null && loadedPost.author.authorId == currentUserId
@@ -561,27 +642,26 @@ fun PostDetailScreen(
                                             if (likeBusy) return@ActionCountChip
                                             val targetLiked = !post.liked
                                             val targetPostId = post.postId
-                                            val token = gate.current()
                                             likeBusy = true
                                             scope.launch {
-                                                when (val res = container.community.setLike(targetPostId, targetLiked)) {
-                                                    is ApiResult.Success -> {
-                                                        if (gate.isCurrent(token)) {
-                                                            val latest = (postState as? PostDetailUiState.Content)?.post
-                                                            if (latest != null && latest.postId == targetPostId) {
-                                                                postState = PostDetailUiState.Content(
-                                                                    latest.copy(
-                                                                        liked = res.value.liked,
-                                                                        likeCount = res.value.likeCount,
-                                                                    ),
-                                                                )
+                                                try {
+                                                    when (val res = container.community.setLike(targetPostId, targetLiked)) {
+                                                        is ApiResult.Success -> {
+                                                            if (currentPostId == targetPostId) {
+                                                                val latest = (postState as? PostDetailUiState.Content)?.post
+                                                                PostDetailStateLogic.mergeLike(latest, res.value)?.let {
+                                                                    postState = PostDetailUiState.Content(it)
+                                                                }
                                                             }
                                                         }
-                                                    }
 
-                                                    is ApiResult.Failure -> toast(res.error.describe())
+                                                        is ApiResult.Failure -> if (currentPostId == targetPostId) {
+                                                            toast(res.error.describe())
+                                                        }
+                                                    }
+                                                } finally {
+                                                    if (currentPostId == targetPostId) likeBusy = false
                                                 }
-                                                likeBusy = false
                                             }
                                         },
                                     )
@@ -593,28 +673,27 @@ fun PostDetailScreen(
                                             if (bookmarkBusy) return@ActionCountChip
                                             val targetBookmarked = !post.bookmarked
                                             val targetPostId = post.postId
-                                            val token = gate.current()
                                             bookmarkBusy = true
                                             scope.launch {
-                                                when (val res = container.community.setBookmark(targetPostId, targetBookmarked)) {
-                                                    is ApiResult.Success -> {
-                                                        if (gate.isCurrent(token)) {
-                                                            val latest = (postState as? PostDetailUiState.Content)?.post
-                                                            if (latest != null && latest.postId == targetPostId) {
-                                                                postState = PostDetailUiState.Content(
-                                                                    latest.copy(
-                                                                        bookmarked = res.value.bookmarked,
-                                                                        bookmarkCount = res.value.bookmarkCount,
-                                                                    ),
-                                                                )
+                                                try {
+                                                    when (val res = container.community.setBookmark(targetPostId, targetBookmarked)) {
+                                                        is ApiResult.Success -> {
+                                                            if (currentPostId == targetPostId) {
+                                                                val latest = (postState as? PostDetailUiState.Content)?.post
+                                                                PostDetailStateLogic.mergeBookmark(latest, res.value)?.let {
+                                                                    postState = PostDetailUiState.Content(it)
+                                                                }
+                                                                toast(if (res.value.bookmarked) "已收藏" else "已取消收藏")
                                                             }
                                                         }
-                                                        toast(if (res.value.bookmarked) "已收藏" else "已取消收藏")
-                                                    }
 
-                                                    is ApiResult.Failure -> toast(res.error.describe())
+                                                        is ApiResult.Failure -> if (currentPostId == targetPostId) {
+                                                            toast(res.error.describe())
+                                                        }
+                                                    }
+                                                } finally {
+                                                    if (currentPostId == targetPostId) bookmarkBusy = false
                                                 }
-                                                bookmarkBusy = false
                                             }
                                         },
                                     )
@@ -748,7 +827,7 @@ fun PostDetailScreen(
 
                                     commentsError != null -> OutlinedButton(
                                         onClick = {
-                                            if (nextCommentCursor != null) loadMoreComments() else reloadKey += 1
+                                            if (nextCommentCursor != null) loadMoreComments() else reloadComments()
                                         },
                                     ) { Text("评论加载失败，点击重试") }
 

@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +72,7 @@ fun UserProfileScreen(
     val container = LocalAppContainer.current
     val sessionState by container.session.state.collectAsState()
     val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
+    val currentProfileUserId by rememberUpdatedState(userId)
     val scope = rememberCoroutineScope()
     val gate = remember { RequestGate() }
     val postsGate = remember { RequestGate() }
@@ -280,28 +282,33 @@ fun UserProfileScreen(
                                                 enabled = !followBusy,
                                                 onClick = {
                                                     if (followBusy) return@OutlinedButton
-                                                    val token = gate.current()
+                                                    val targetUserId = userId
                                                     followBusy = true
                                                     scope.launch {
-                                                        when (val res = container.community.setFollow(userId, false)) {
-                                                            is ApiResult.Success -> {
-                                                                if (gate.isCurrent(token)) {
-                                                                    val latest = (userState as? UserPageUiState.Content)?.page
-                                                                    if (latest != null && latest.author.authorId == userId) {
-                                                                        userState = UserPageUiState.Content(
-                                                                            latest.copy(
-                                                                                isFollowing = res.value.following,
-                                                                                followerCount = res.value.followerCount,
-                                                                            ),
-                                                                        )
+                                                        try {
+                                                            when (val res = container.community.setFollow(targetUserId, false)) {
+                                                                is ApiResult.Success -> {
+                                                                    if (currentProfileUserId == targetUserId) {
+                                                                        val latest = (userState as? UserPageUiState.Content)?.page
+                                                                        if (latest != null && latest.author.authorId == targetUserId) {
+                                                                            userState = UserPageUiState.Content(
+                                                                                latest.copy(
+                                                                                    isFollowing = res.value.following,
+                                                                                    followerCount = res.value.followerCount,
+                                                                                ),
+                                                                            )
+                                                                        }
+                                                                        toast("已取消关注")
                                                                     }
                                                                 }
-                                                                toast("已取消关注")
-                                                            }
 
-                                                            is ApiResult.Failure -> toast(res.error.describe())
+                                                                is ApiResult.Failure -> if (currentProfileUserId == targetUserId) {
+                                                                    toast(res.error.describe())
+                                                                }
+                                                            }
+                                                        } finally {
+                                                            if (currentProfileUserId == targetUserId) followBusy = false
                                                         }
-                                                        followBusy = false
                                                     }
                                                 },
                                             ) { Text("已关注") }
@@ -310,28 +317,33 @@ fun UserProfileScreen(
                                                 enabled = !followBusy,
                                                 onClick = {
                                                     if (followBusy) return@Button
-                                                    val token = gate.current()
+                                                    val targetUserId = userId
                                                     followBusy = true
                                                     scope.launch {
-                                                        when (val res = container.community.setFollow(userId, true)) {
-                                                            is ApiResult.Success -> {
-                                                                if (gate.isCurrent(token)) {
-                                                                    val latest = (userState as? UserPageUiState.Content)?.page
-                                                                    if (latest != null && latest.author.authorId == userId) {
-                                                                        userState = UserPageUiState.Content(
-                                                                            latest.copy(
-                                                                                isFollowing = res.value.following,
-                                                                                followerCount = res.value.followerCount,
-                                                                            ),
-                                                                        )
+                                                        try {
+                                                            when (val res = container.community.setFollow(targetUserId, true)) {
+                                                                is ApiResult.Success -> {
+                                                                    if (currentProfileUserId == targetUserId) {
+                                                                        val latest = (userState as? UserPageUiState.Content)?.page
+                                                                        if (latest != null && latest.author.authorId == targetUserId) {
+                                                                            userState = UserPageUiState.Content(
+                                                                                latest.copy(
+                                                                                    isFollowing = res.value.following,
+                                                                                    followerCount = res.value.followerCount,
+                                                                                ),
+                                                                            )
+                                                                        }
+                                                                        toast("关注成功")
                                                                     }
                                                                 }
-                                                                toast("关注成功")
-                                                            }
 
-                                                            is ApiResult.Failure -> toast(res.error.describe())
+                                                                is ApiResult.Failure -> if (currentProfileUserId == targetUserId) {
+                                                                    toast(res.error.describe())
+                                                                }
+                                                            }
+                                                        } finally {
+                                                            if (currentProfileUserId == targetUserId) followBusy = false
                                                         }
-                                                        followBusy = false
                                                     }
                                                 },
                                             ) { Text("关注") }
