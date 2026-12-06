@@ -90,7 +90,7 @@ def test_post_version_and_membership_include_only_visible_posts(store_factory):
         assert make_store(db).get_post('post', 'viewer')['sequence'] == first_sequence
 
 
-def test_post_snapshot_keeps_withdrawn_and_pending_rows_for_pagination(store_factory):
+def test_post_list_preserves_viewer_interactions_for_visible_rows(store_factory):
     sessions, make_store = store_factory
     with sessions() as db:
         store = make_store(db)
@@ -98,16 +98,14 @@ def test_post_snapshot_keeps_withdrawn_and_pending_rows_for_pagination(store_fac
             tx.add_post(_post())
             tx.add_post(_post('pending', status='pending'))
             tx.add_post(_post('visible'))
-            tx.set_bookmark('viewer', 'post', True)
-            before = next(row for row in tx.list_posts('viewer') if row['post_id'] == 'post')
+            tx.set_bookmark('viewer', 'visible', True)
             tx.set_post_status('post', 'removed')
 
-            snapshot = {row['post_id']: row for row in tx.list_post_snapshot('viewer')}
-            assert {key: row['status'] for key, row in snapshot.items()} == {
-                'post': 'removed', 'pending': 'pending', 'visible': 'visible',
-            }
-            assert snapshot['post'] == {**before, 'status': 'removed', 'version': 2}
-            assert tx.list_posts('viewer') == [snapshot['visible']]
+            [visible] = tx.list_posts('viewer')
+            assert visible['post_id'] == 'visible'
+            assert visible['status'] == 'visible'
+            assert visible['bookmarked'] is True
+            assert visible['bookmark_count'] == 1
 
 
 def test_read_snapshot_keeps_comment_count_and_rows_consistent_during_commit(store_factory):
@@ -214,23 +212,43 @@ def test_report_has_unique_open_record_and_preserves_resolution_history(store_fa
         'report_id': 'report', 'reporter_id': 'viewer', 'target_type': 'post', 'target_id': 'post',
         'reason': '举报原因', 'status': 'open', 'created_at': 101.25,
     }
+    change_id = '9c68d398-30fe-4619-a4ef-33fd05c0822b'
+    other_change_id = 'c8cdf4a2-4111-4781-a4ca-51eff141d304'
     with sessions() as db:
         store = make_store(db)
         with store.transaction() as tx:
             tx.add_post(_post())
             tx.add_report(report)
-            assert tx.find_open_report('viewer', 'post', 'post')['report_id'] == 'report'
+            opened = tx.find_open_report('viewer', 'post', 'post')
+            assert opened == {
+                **report, 'version': 1, 'change_id': None, 'action': None, 'moderator_id': None,
+                'resolution_reason': None, 'resolved_at': None,
+            }
 
         with pytest.raises(StorageConflict):
             with store.transaction() as tx:
                 tx.add_report({**report, 'report_id': 'duplicate'})
 
         with store.transaction() as tx:
-            tx.resolve_report('report', 'keep', 'maintainer', '处理理由', 102.50)
+            assert tx.resolve_report(
+                'report', 'remove', 'other', '版本冲突', 102.00,
+                expected_version=0, change_id=other_change_id,
+            ) is False
+            assert tx.get_report('report') == opened
+            assert tx.resolve_report(
+                'report', 'keep', 'maintainer', '处理理由', 102.50,
+                expected_version=1, change_id=change_id,
+            ) is True
             assert tx.find_open_report('viewer', 'post', 'post') is None
+            for expected_version in (1, 2):
+                assert tx.resolve_report(
+                    'report', 'remove', 'other', '重复处理', 103.00,
+                    expected_version=expected_version, change_id=other_change_id,
+                ) is False
             tx.add_report({**report, 'report_id': 'next'})
         assert store.get_report('report') == {
-            **report, 'status': 'resolved', 'action': 'keep', 'moderator_id': 'maintainer',
+            **report, 'status': 'resolved', 'version': 2, 'change_id': change_id,
+            'action': 'keep', 'moderator_id': 'maintainer',
             'resolution_reason': '处理理由', 'resolved_at': 102.50,
         }
         assert store.find_open_report('viewer', 'post', 'post')['report_id'] == 'next'

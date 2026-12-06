@@ -94,6 +94,8 @@ class CommunityReport(Base):
     moderator_id: Mapped[str | None] = mapped_column(String)
     resolution_reason: Mapped[str | None] = mapped_column(Text)
     resolved_at: Mapped[float | None] = mapped_column(Float)
+    version: Mapped[int] = mapped_column(Integer, server_default=text('1'))
+    change_id: Mapped[str | None] = mapped_column(String(36))
 
 
 class CommunityIdempotency(Base):

@@ -77,6 +77,8 @@ def upgrade():
         sa.Column('moderator_id', sa.String()),
         sa.Column('resolution_reason', sa.Text()),
         sa.Column('resolved_at', sa.Float()),
+        sa.Column('version', sa.Integer(), nullable=False, server_default=sa.text('1')),
+        sa.Column('change_id', sa.String(36)),
         sa.CheckConstraint("target_type IN ('post', 'comment')", name='ck_community_report_target'),
         sa.CheckConstraint("status IN ('open', 'resolved')", name='ck_community_report_status'),
         sa.CheckConstraint("action IN ('remove', 'keep')", name='ck_community_report_action'),

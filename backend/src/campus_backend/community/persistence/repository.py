@@ -119,9 +119,6 @@ class SQLAlchemyCommunityStore:
     def list_posts(self, viewer_id: str) -> list[dict]:
         return self._all(_post_query(viewer_id).where(CommunityPost.status == 'visible'))
 
-    def list_post_snapshot(self, viewer_id: str) -> list[dict]:
-        return self._all(_post_query(viewer_id))
-
     def add_post(self, values: dict) -> None:
         self.db.execute(insert(CommunityPost).values(**values))
 
@@ -197,9 +194,15 @@ class SQLAlchemyCommunityStore:
     def add_report(self, values: dict) -> None:
         self.db.execute(insert(CommunityReport).values(**values))
 
-    def resolve_report(self, report_id: str, action: str, moderator_id: str, reason: str, now: float) -> None:
-        self.db.execute(update(CommunityReport).where(
+    def resolve_report(
+        self, report_id: str, action: str, moderator_id: str, reason: str, now: float,
+        *, expected_version: int, change_id: str,
+    ) -> bool:
+        changed = self.db.execute(update(CommunityReport).where(
             CommunityReport.report_id == report_id, CommunityReport.status == 'open',
+            CommunityReport.version == expected_version,
         ).values(
             status='resolved', action=action, moderator_id=moderator_id, resolution_reason=reason, resolved_at=now,
+            version=CommunityReport.version + 1, change_id=change_id,
         ))
+        return changed.rowcount == 1

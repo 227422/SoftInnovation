@@ -4,7 +4,9 @@ import sqlite3
 
 import pytest
 from alembic import command
+from sqlalchemy import inspect
 
+from campus_backend.community.persistence.models import CommunityReport
 from campus_backend.core.config import Settings
 from campus_backend.core.db import build_engine
 from campus_backend.database import migration_config
@@ -48,6 +50,17 @@ def test_community_round_trip_preserves_prior_tables_and_user_references(tmp_pat
         with engine.begin() as connection:
             config.attributes['connection'] = connection
             command.upgrade(config, '0012_community')
+            report_columns = {
+                column['name']: (column['type'].compile(dialect=engine.dialect), column['nullable'], column['default'])
+                for column in inspect(connection).get_columns('community_reports')
+            }
+            assert report_columns['version'] == ('INTEGER', False, '1')
+            assert report_columns['change_id'] == ('VARCHAR(36)', True, None)
+            assert report_columns == {
+                column.name: (column.type.compile(dialect=engine.dialect), column.nullable,
+                              str(column.server_default.arg) if column.server_default is not None else None)
+                for column in CommunityReport.__table__.columns
+            }
         with sqlite3.connect(path) as db:
             db.execute('PRAGMA foreign_keys=ON')
             assert _tables(db) == tables | COMMUNITY_TABLES | {'alembic_version'}
@@ -72,6 +85,7 @@ def test_community_round_trip_preserves_prior_tables_and_user_references(tmp_pat
             db.execute("""INSERT INTO community_reports
                           (report_id,reporter_id,target_type,target_id,reason,status,created_at)
                           VALUES ('r','u','comment','c','审核文字','open',6)""")
+            assert db.execute('SELECT version,change_id FROM community_reports').fetchall() == [(1, None)]
             db.execute("""INSERT INTO community_idempotency(user_id,scope,key,request_hash,result)
                           VALUES ('u','posts','request-1','fixture-hash','{"post_id":"p"}')""")
         with engine.begin() as connection:

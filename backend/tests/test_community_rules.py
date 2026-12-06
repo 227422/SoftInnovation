@@ -43,8 +43,10 @@ def test_ranking_type_then_any_topic_then_newest_then_id():
 
 def test_cursor_authentication_shape_and_binding():
     codec = CommunityCursor(b'test-secret')
-    token = codec.encode('a' * 64, 3, (1, 'p'), 'r' * 64)
-    assert codec.decode(token, 'a' * 64)['last'] == [1, 'p']
+    token = codec.encode('a' * 64, 3, (1, 'p'))
+    decoded = codec.decode(token, 'a' * 64)
+    assert set(decoded) == {'v', 'query', 'boundary', 'last'}
+    assert decoded['last'] == [1, 'p']
     with pytest.raises(AppError) as error:
         codec.decode(token, 'b' * 64)
     assert (error.value.status_code,error.value.code) == (409,'list_changed')

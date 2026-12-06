@@ -150,6 +150,10 @@ class CommunityService:
             self._owned(row, user_id)
             changes = payload.model_dump(exclude_unset=True)
             version = changes.pop('expected_version')
+            if row['version'] != version:
+                raise AppError(409, 'version_conflict', '帖子已更新，请重新读取后再保存')
+            if all(row[field] == value for field, value in changes.items()):
+                return self._post_view(row)
             if not self.store.update_post(post_id, changes, version):
                 raise AppError(409, 'version_conflict', '帖子已更新，请重新读取后再保存')
             return self._post_view(self._visible_post(post_id, user_id))
@@ -184,42 +188,25 @@ class CommunityService:
             raise invalid('赛事编号不在现有竞赛目录中')
         if q is not None:
             try:
-                q = clean_text(q, 0, 50) or None
+                q = clean_text(q, 0, 50).casefold() or None
             except ValueError:
                 raise invalid('关键词最多 50 个 Unicode 码点') from None
         filters = dict(sort=sort, topic_tag=topic_tag, post_type=post_type, notice_id=notice_id,
                        contest_id=contest_id, following_only=following_only, bookmarked_only=bookmarked_only,
                        author_id=author_id, q=q)
-        preferences = self._preferences(user_id) if sort == 'recommended' else {}
+        preferences = self._preferences(user_id)
         query = fingerprint(dict(user_id=user_id, resource='posts', preferences=preferences, **filters))
         following = self.store.following_ids(user_id) if following_only else set()
-        # These bindings cannot be edited, so unrelated authors/notices/contests
-        # never contribute to this page's boundary or change digest.
-        source = [row for row in self.store.list_post_snapshot(user_id)
-                  if (notice_id is None or notice_id == row['notice_id'])
-                  and (contest_id is None or contest_id == row['contest_id'])
-                  and (author_id is None or author_id == row['author_id'])]
-
-        def matches(row):
-            return ((topic_tag is None or topic_tag in row['topic_tags'])
-                    and (post_type is None or post_type == row['post_type'])
-                    and (q is None or q in row['body']))
-
-        rows = [row for row in source if row['status'] == 'visible' and matches(row)
+        rows = [row for row in self.store.list_posts(user_id)
+                if (notice_id is None or notice_id == row['notice_id'])
+                and (contest_id is None or contest_id == row['contest_id'])
+                and (author_id is None or author_id == row['author_id'])
+                and (topic_tag is None or topic_tag in row['topic_tags'])
+                and (post_type is None or post_type == row['post_type'])
+                and (q is None or q in row['body'].casefold())
                 and (not following_only or row['author_id'] in following)
                 and (not bookmarked_only or row['bookmarked'])]
-        types = set(preferences.get('preferred_post_types', ()))
-        topics = set(preferences.get('topic_tags', ()))
-
-        def match_group(row):
-            # A change within a still-unmatched intersection is immaterial.
-            if not matches(row):
-                return (False, None)
-            return (True, (row['post_type'] in types, bool(topics.intersection(row['topic_tags']))))
-
-        track_matches = bool(types or topics or topic_tag is not None or post_type is not None or q is not None)
-        items, next_cursor = self.cursors.page(rows, query, limit, cursor, source=source,
-                                              match_key=match_group if track_matches else None,
+        items, next_cursor = self.cursors.page(rows, query, limit, cursor,
                                               key=lambda row: self.ranking.key(row, sort, preferences))
         return dict(items=[self._post_view(row, preview=True) for row in items], next_cursor=next_cursor)
 
@@ -317,7 +304,7 @@ class CommunityService:
             return dict(user_id=target_user_id, following=following,
                         follower_count=self.store.user_counts(target_user_id)['follower_count'])
 
-    def moderate_report(self, report_id, action='remove', *, moderator_id, reason):
+    def moderate_report(self, report_id, action='remove', *, moderator_id, reason, expected_version):
         """Trusted module 7 port only; HTTP callers cannot invoke moderation.
 
         Module 7 authenticates its maintainer before calling. Keep never revives a
@@ -325,12 +312,20 @@ class CommunityService:
         """
         if action not in ('remove', 'keep') or not isinstance(moderator_id, str) or not moderator_id.strip():
             raise invalid('审核动作或操作人无效')
-        if not isinstance(reason, str) or not reason.strip() or len(reason) > 200:
+        if type(expected_version) is not int or expected_version < 1:
+            raise invalid('审核版本须为正整数')
+        if not isinstance(reason, str):
             raise invalid('审核理由须为 1–200 码点')
+        try:
+            reason = clean_text(reason, 1, 200)
+        except ValueError:
+            raise invalid('审核理由须为 1–200 码点') from None
         with self.store.transaction():
             report = self.store.get_report(report_id)
             if report is None:
                 raise missing()
+            if report['version'] != expected_version:
+                raise AppError(409, 'version_conflict', '举报已更新，请重新读取后再处理')
             if report['status'] != 'open':
                 if report['action'] == action:
                     return report
@@ -340,5 +335,7 @@ class CommunityService:
                     self.store.set_post_status(report['target_id'], 'removed')
                 else:
                     self.store.set_comment_status(report['target_id'], 'removed')
-            self.store.resolve_report(report_id, action, moderator_id, reason, self.clock().timestamp())
+            if not self.store.resolve_report(report_id, action, moderator_id, reason, self.clock().timestamp(),
+                                             expected_version=expected_version, change_id=str(uuid4())):
+                raise AppError(409, 'version_conflict', '举报已更新，请重新读取后再处理')
             return self.store.get_report(report_id)

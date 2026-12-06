@@ -487,13 +487,14 @@ def test_report_deduplicates_open_target_and_rejects_conflicting_key(app, client
                          json=payload | {"target_id": str(uuid4())}), 404)
 
 
-def moderate(app, report_id, action):
+def moderate(app, report_id, action, *, expected_version=1, reason='本次审核处理'):
     from campus_backend.community.persistence.repository import SQLAlchemyCommunityStore
     from campus_backend.community.service import CommunityService
 
     with app.state.session_factory() as db:
         service = CommunityService(SQLAlchemyCommunityStore(db), clock=app.state.clock)
-        return service.moderate_report(report_id, action=action, moderator_id="maintainer", reason="本次审核处理")
+        return service.moderate_report(report_id, action=action, moderator_id="maintainer", reason=reason,
+                                       expected_version=expected_version)
 
 
 def test_keep_resolves_a_report_and_preserves_visibility(app, client):
