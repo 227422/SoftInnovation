@@ -137,8 +137,14 @@ def test_date_deadline_is_not_the_news_time_word():
     assert assess_student_scope(notice)['status'] == 'not_excluded'
 
 
-@pytest.mark.parametrize('time_word', ['日前', '近日'])
-def test_actual_past_news_time_word_remains_excluded(time_word):
-    notice = {'title': '学院活动动态', 'content': f'{time_word}学院成功举办交流活动。',
+@pytest.mark.parametrize('statement', ['近日学院成功举办交流活动。', '学院成功举办交流活动，以下为活动报道。'])
+def test_actual_past_news_signals_remain_excluded(statement):
+    notice = {'title': '学院活动动态', 'content': statement,
               'body_status': 'complete'}
     assert assess_student_scope(notice)['status'] == 'excluded'
+
+
+def test_days_ago_alone_no_longer_establishes_news_exclusion():
+    notice = {'title': '学院活动动态', 'content': '日前学院成功举办交流活动。',
+              'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'not_excluded'

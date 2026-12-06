@@ -11,6 +11,7 @@ from campus_backend.classification.admission import (
 from campus_backend.classification.service import analyze_document, personalize
 from campus_backend.classification.student_scope import student_evidence
 from campus_backend.core.artifacts import make_artifact
+from campus_backend.notice_decisions import decide
 
 NOW = datetime.fromisoformat('2026-11-30T12:00:00+08:00')
 PROFILE = {'school': '中南大学', 'college': '计算机学院', 'major': '计算机科学与技术', 'grade': 2}
@@ -185,8 +186,11 @@ def test_news_with_a_real_followup_student_invitation_is_not_pure_news():
     assert assess_admission(payload('我校团队取得佳绩暨经验分享会报名通知', body))['status'] == 'eligible'
 
 
-@pytest.mark.parametrize('line_number', [1974, 1554, 1541, 76, 1422, 943])
-def test_original_student_notices_remain_eligible(line_number):
+@pytest.mark.parametrize('line_number,expected', [
+    (1974, 'eligible'), (1554, 'eligible'), (1541, 'eligible'),
+    (76, 'eligible'), (1422, 'eligible'), (943, 'eligible'), (1790, 'excluded'),
+])
+def test_original_notice_admission_matches_its_audience(line_number, expected):
     corpus = (Path(__file__).resolve().parents[2]
               / 'docs/quality/corpus/module3-student/labeled-notices-3354.jsonl')
     with corpus.open(encoding='utf-8') as source:
@@ -194,8 +198,50 @@ def test_original_student_notices_remain_eligible(line_number):
                    if number == line_number)
     notice = payload(row['title'], row['body'])
     result = assess_admission(notice)
-    assert result['status'] == 'eligible', (row['title'], result)
+    assert result['status'] == expected, (row['title'], result)
+    assert decide(document(row['title'], row['body']), now=NOW, backend='rules')['admission'] == expected
     assert all(item['quote'] in notice[item['source']] for item in result['evidence'])
+
+
+@pytest.mark.parametrize('project', ['教学改革项目', '教学改革研究项目', '教改项目'])
+def test_teacher_reform_projects_are_not_student_competition_opportunities(project):
+    title = f'关于本年度{project}申报的通知'
+    body = (f'全校在职在岗教师均可申报{project}。在大学生创新大赛中获奖的指导教师可获得项目奖励。'
+            '各单位审核申请材料后统一报送，项目立项结果将在官方网站公示，具体工作要求以通知为准。')
+    result = assess_admission(payload(title, body))
+    assert result['status'] == 'excluded'
+    assert all(item['quote'] in {'title': title, 'content': body}[item['source']]
+               for item in result['evidence'])
+
+
+@pytest.mark.parametrize('invitation', ['欢迎有意参与的同学报名参加。', '招募对象为全校本科生。'])
+def test_reform_project_with_a_real_student_recruitment_remains_eligible(invitation):
+    body = ('本教学改革项目由在岗教师申报，现招募研究助理。' + invitation +
+            '请按公布的安排准备材料并核对个人信息，学院将统一审核，后续安排另行通知。')
+    assert assess_admission(payload('教学改革项目学生助理招募通知', body))['status'] == 'eligible'
+
+
+@pytest.mark.parametrize('verb', ['请', '欢迎'])
+@pytest.mark.parametrize('instruction', ['各学院统计', '各单位核对', '各部门核对', '统计', '汇总', '报送'])
+def test_internal_student_statistics_cannot_bypass_administrative_exclusion(verb, instruction):
+    title = '关于报送年度工作总结的通知'
+    body = (f'{verb}{instruction}学生转专业人数，汇总本年度教学管理工作情况。'
+            '报送材料由各单位负责人审核签字后统一提交至教务处，用于内部工作考核与资料归档，'
+            '学生无需提交任何材料。')
+    assert assess_admission(payload(title, body))['status'] == 'excluded'
+    assert decide(document(title, body), now=NOW, backend='rules')['admission'] == 'excluded'
+
+
+@pytest.mark.parametrize('separator', [' ', '\n'])
+def test_original_competition_deadline_spacing_does_not_make_it_news(separator):
+    corpus = (Path(__file__).resolve().parents[2]
+              / 'docs/quality/corpus/module3-student/labeled-notices-3354.jsonl')
+    with corpus.open(encoding='utf-8') as source:
+        row = next(json.loads(line) for number, line in enumerate(source, 1) if number == 1974)
+    assert '2026年10月25日前' in row['body']
+    body = row['body'].replace('2026年10月25日前', f'2026年10月25{separator}日前')
+    assert assess_admission(payload(row['title'], body))['status'] == 'eligible'
+    assert decide(document(row['title'], body), now=NOW, backend='rules')['admission'] == 'eligible'
 
 
 @pytest.mark.parametrize('title,statement', [
