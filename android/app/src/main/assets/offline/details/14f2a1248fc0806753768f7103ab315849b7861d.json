@@ -85,17 +85,10 @@
       "url": "https://cse.csu.edu.cn/info/1040/11379.htm"
     }
   ],
-  "assets": [
-    {
-      "asset_id": "eba006cdd9c8f47bb348a9505ed5e23e0d47aa0d1cefe4d929193f97a3cf0de8",
-      "path": "eb/eba006cdd9c8f47bb348a9505ed5e23e0d47aa0d1cefe4d929193f97a3cf0de8",
-      "sha256": "eba006cdd9c8f47bb348a9505ed5e23e0d47aa0d1cefe4d929193f97a3cf0de8",
-      "media_type": "text/html",
-      "filename": "original.html",
-      "url": "https://cse.csu.edu.cn/info/1040/11379.htm",
-      "size": 56525,
-      "status": "complete",
-      "role": "original_html"
-    }
-  ]
+  "assets": [],
+  "source_id": "csu-cse-eabf451238db",
+  "source_ids": [
+    "csu-cse-eabf451238db"
+  ],
+  "school_id": "csu"
 }

@@ -30,7 +30,7 @@ def notice(app, key='n', **kwargs):
     insert(app, key, **kwargs)
     with app.state.session_factory.begin() as db:
         row = db.get(NoticeVersion, (key, 'v1'))
-        payload = row.document['payload'] | {'source_name': '学校', 'source_id': 's',
+        payload = row.document['payload'] | {'source_name': '学校',
                     'source_url': 'https://example.org/'+key, 'assets': []}
         row.document = make_artifact('document', key, 'v1', payload, now=NOW)
         row.raw = make_artifact('raw', key, 'v1', payload, now=NOW)

@@ -55,37 +55,25 @@
   ],
   "assets": [
     {
-      "asset_id": "91c2ca0eaa4751dc7b64de8ba55ef1d5337df147657b6377a3a2bf6461212a4e",
-      "path": "91/91c2ca0eaa4751dc7b64de8ba55ef1d5337df147657b6377a3a2bf6461212a4e",
-      "sha256": "91c2ca0eaa4751dc7b64de8ba55ef1d5337df147657b6377a3a2bf6461212a4e",
-      "media_type": "text/html",
-      "filename": "original.html",
-      "url": "https://cse.csu.edu.cn/info/1040/11459.htm",
-      "size": 39434,
-      "status": "complete",
-      "role": "original_html"
-    },
-    {
       "asset_id": "74a3670f0df46e86fe67dfe9044d907608ec93fc4e1fa98b63387041c3f8427b",
-      "path": "74/74a3670f0df46e86fe67dfe9044d907608ec93fc4e1fa98b63387041c3f8427b",
-      "sha256": "74a3670f0df46e86fe67dfe9044d907608ec93fc4e1fa98b63387041c3f8427b",
       "media_type": "application/pdf",
       "filename": "embedded.pdf",
       "url": "https://cse.csu.edu.cn/__local/3/64/E1/251DD3554A849C28458F9438BB7_3BA62877_251BF.pdf",
-      "size": 151999,
       "status": "complete",
       "role": "attachment"
     },
     {
       "asset_id": "71cf56954ef519c42d120ecc5caee83f72134282c10093af30507f3f27e0df71",
-      "path": "71/71cf56954ef519c42d120ecc5caee83f72134282c10093af30507f3f27e0df71",
-      "sha256": "71cf56954ef519c42d120ecc5caee83f72134282c10093af30507f3f27e0df71",
       "media_type": "application/octet-stream",
       "filename": "计算机学院推免加分方案（暂行）.pdf",
       "url": "https://cse.csu.edu.cn/system/_content/download.jsp?urltype=news.DownloadAttachUrl&owner=1556422056&wbfileid=18205202",
-      "size": 112228,
       "status": "complete",
       "role": "attachment"
     }
-  ]
+  ],
+  "source_id": "csu-cse-eabf451238db",
+  "source_ids": [
+    "csu-cse-eabf451238db"
+  ],
+  "school_id": "csu"
 }

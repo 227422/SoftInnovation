@@ -84,7 +84,8 @@ def _current_row(row, decisions, now):
 
 
 def _visible(row, result, profile, document):
-    decision = row.get('decision') or {'admission': result['admission']['status'], 'audience': None}
+    decision = row.get('decision') or {'admission': result['admission']['status'], 'audience': None,
+                                     'category': result['student_category']}
     return student_visible(decision, notice_identity(profile), document['payload'])
 
 

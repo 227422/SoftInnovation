@@ -400,7 +400,7 @@
       "unit_id": "csu-intl",
       "name": "国际教育学院",
       "url": "https://intl.csu.edu.cn/",
-      "unit_type": "department",
+      "unit_type": "education",
       "status": "public_sources_audited",
       "reason": "核验10个公开学生相关来源及每源至少一个正文/附件或明确仅标题样本。历史全量及政策现行效力另由采集/规则环节判断。"
     },
@@ -456,7 +456,7 @@
       "unit_id": "csu-xysm",
       "name": "湘雅医学院",
       "url": "https://xysm.csu.edu.cn/",
-      "unit_type": "department",
+      "unit_type": "education",
       "status": "public_sources_audited",
       "reason": "核验3个公开学生相关来源及每源至少一个正文/附件或明确仅标题样本。历史全量及政策现行效力另由采集/规则环节判断。"
     },

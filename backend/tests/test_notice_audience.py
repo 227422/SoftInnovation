@@ -169,3 +169,26 @@ def test_partial_conflicting_known_constraints_are_not_relaxed_to_unknown():
     internal = normalize_audience(None, {'school_id': 'csu',
         'content': '面向计算机学院三年级本科生。仅限二年级本科生。仅限2024届毕业生。'})
     assert audience_match(internal, IDENTITY) == 'mismatch'
+
+
+def test_registry_only_college_constraint_is_internal_without_expanding_wire_directory():
+    from campus_backend.notice_decisions.audience import audience_match, normalize_audience
+    payload = {'school_id': 'csu', 'content': '仅限人工智能学院全日制2024级本科生报名。'}
+    wire, _ = audience_for(payload, [('body', payload['content'])])
+    assert wire is None
+    internal = normalize_audience(wire, payload)
+    assert audience_match(internal, IDENTITY) == 'mismatch'
+    assert audience_match(internal, IDENTITY | {'college_id': 'csu-ai'}) == 'unknown'
+
+
+@pytest.mark.parametrize('text', [
+    '面向计算机学院非全日制2024级本科生。',
+    '面向计算机学院全日制非2024级本科生。',
+    '面向计算机学院全日制2024届毕业生。',
+    '面向计算机学院本科其他符合2024级条件的学生。',
+])
+def test_modifier_scan_does_not_turn_negative_or_unresolved_qualifiers_into_positive_year(text):
+    from campus_backend.notice_decisions.audience import audience_match, normalize_audience
+    internal = normalize_audience(None, {'school_id': 'csu', 'content': text})
+    assert audience_match(internal, IDENTITY | {'admission_year': 2026}) == 'unknown'
+    assert audience_match(internal, IDENTITY | {'college_id': 'other'}) == 'mismatch'

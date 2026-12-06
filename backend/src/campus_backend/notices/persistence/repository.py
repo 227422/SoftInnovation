@@ -13,6 +13,7 @@ from campus_backend.notice_decisions import infer_topics, topic_backend
 from campus_backend.notice_decisions.persistence.models import DecisionRow
 from campus_backend.notice_decisions.persistence.repository import publish_decision
 from .models import Notice, NoticeSource, NoticeVersion
+from .source_context import source_ids_for, with_source_ids
 
 
 def iso(value):
@@ -146,14 +147,16 @@ class SQLAlchemyNoticeStore:
     def _record(self, db, row):
         current = db.get(NoticeVersion, (row.id, row.current_version or row.latest_version))
         snapshot = db.get(DecisionRow, (row.id, row.current_version)) if row.current_version else None
+        source_ids = source_ids_for(db, row)
         return {'decision':snapshot.decision if snapshot else None, 'notice_id':row.id, 'school_id':row.school_id, 'source_id':row.source_id,
-                'source_ids':list(db.scalars(select(NoticeSource.source_id).where(NoticeSource.notice_id==row.id))),
+                'source_ids':source_ids,
                 'source_url':row.source_url, 'title':row.title, 'first_seen_at':iso(row.first_seen_at),
                 'last_seen_at':iso(row.last_seen_at), 'last_success_at':iso(row.last_success_at),
                 'admitted_at':iso(row.admitted_at),
                 'latest_version':row.latest_version, 'current_version':row.current_version,
                 'fetch_status':row.fetch_status, 'fetch_error':row.fetch_error,
-                'raw':current.raw if current else None, 'document':current.document if current else None,
+                'raw':with_source_ids(current.raw, source_ids) if current else None,
+                'document':with_source_ids(current.document, source_ids) if current else None,
                 'analysis':current.analysis if current else None}
 
     def get(self, notice_id):

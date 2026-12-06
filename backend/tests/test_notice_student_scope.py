@@ -75,3 +75,24 @@ def test_staff_gate_does_not_treat_student_employment_or_teacher_mentions_as_sta
         ('教师答疑时间安排', '同学可以在每周三前往办公室咨询课程问题。'),
     ]:
         assert assess_student_scope({'title': title, 'content': content, 'body_status': 'full'})['status'] == 'not_excluded'
+
+
+@pytest.mark.parametrize('title,content', [
+    ('学生宿舍家具采购公告', '本次采购用于改善学生住宿条件，请供应商提交投标材料。'),
+    ('学院召开学生管理工作会议', '会议总结了学生培养工作，部署下一阶段任务，各部门负责人参加会议。'),
+    ('学生工作教师职称评审办法', '本办法适用于从事学生管理工作的教职工，申报材料由人事部门审核。'),
+])
+def test_student_word_cannot_bypass_clear_administrative_scope(title, content):
+    result = assess_student_scope({'title': title, 'content': content, 'body_status': 'full'})
+    assert result['status'] == 'excluded'
+    assert all(item['quote'] in {'title': title, 'content': content}[item['source']]
+               for item in result['evidence'])
+
+
+def test_unavailable_body_cannot_create_student_participation_exception():
+    result = assess_student_scope({
+        'title': '教职工出访手续办理通知',
+        'content': '欢迎全校学生报名参加，学生可以申请。',
+        'body_status': 'unavailable',
+    })
+    assert result['status'] == 'excluded'

@@ -1,0 +1,26 @@
+{
+  "notice_id": "demo-cse-employment",
+  "title": "【离线演示】计算机学院毕业生实习岗位说明会",
+  "source": "计算机学院（离线演示）",
+  "source_id": "csu-cse-eabf451238db",
+  "source_ids": [
+    "csu-cse-eabf451238db"
+  ],
+  "school_id": "csu",
+  "source_url": null,
+  "published_at": null,
+  "category": "daily",
+  "student_category": "employment",
+  "deadline": null,
+  "body_status": "full",
+  "content": "本条仅用于离线演示，不对应真实招聘、报名或录用安排。演示场景：计算机学院面向本院应届毕业生举办实习岗位说明会，学生可了解软件开发岗位要求、实习申请材料和求职准备方法。参加说明会的同学可以准备个人简历，并在交流环节咨询实习与就业问题。实际招聘安排请以学校和用人单位正式通知为准。",
+  "access_reason": "离线演示样例，无真实招聘或官网报名链接。",
+  "assets": [],
+  "sources": [],
+  "follow": {
+    "notice_id": "demo-cse-employment",
+    "starred": false,
+    "followed_at": null,
+    "version": 0
+  }
+}

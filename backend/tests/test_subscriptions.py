@@ -11,20 +11,23 @@ from campus_backend.notice_decisions.persistence.models import DecisionRow
 NOW = datetime(2026, 11, 29, 2, tzinfo=timezone.utc)
 COLLEGE = 'csu-college-70de3a80ef24d4d4'
 IDENTITY = dict(school_id='csu', college_id=COLLEGE, major_id='major', grade=1, admission_year=None)
+OWN_SOURCE = 'csu-cse-eabf451238db'
+SCHOOL_SOURCE = 'csu-bksy-26e95e730347'
 
 
-def insert(app, key, *, published='2026-11-28', first=None, processed=None, **decision):
+def insert(app, key, *, published='2026-11-28', first=None, processed=None, source_id=None, **decision):
     first = first or NOW - timedelta(days=1)
     processed = processed or first
+    source_id = source_id or (OWN_SOURCE if decision.get('category') == 'competition' else SCHOOL_SOURCE)
     payload = dict(title='本科生奖学金申请通知', content='中南大学全体本科生可申请。',
-                   school_id='csu', published_at=published, body_status='complete', segments=[])
+                   source_id=source_id, school_id='csu', published_at=published, body_status='complete', segments=[])
     doc = dict(content_version='v1', notice_id=key, payload=payload)
     value = dict(notice_id=key, content_version='v1', version=1, admission='eligible', category='daily',
                  audience=None, open_state='unknown', closes_at=None, contest_id=None,
                  contest_policy='not_applicable', competition_matches=[], reason='学生通知', evidence=[])
     value.update(decision)
     with app.state.session_factory.begin() as db:
-        db.add(Notice(id=key, school_id='csu', source_id='s', source_url='https://example.org/'+key,
+        db.add(Notice(id=key, school_id='csu', source_id=source_id, source_url='https://example.org/'+key,
                       title=payload['title'], first_seen_at=first.timestamp(), last_seen_at=first.timestamp(),
                       latest_version='v1', current_version='v1', fetch_status='complete'))
         db.flush()
@@ -206,10 +209,11 @@ def test_strict_identity_gate_defers_unknown_cohort_but_app_allows_it():
     decision = dict(admission='eligible', category='daily', open_state='open', closes_at=None,
                     audience=[dict(school_id='csu',college_ids=[],major_ids=[],grades=[],admission_years=[2024])])
     identity = IDENTITY | {'notice_categories':['daily']}
-    assert subscription_eligible(decision, identity, {}, NOW)
-    assert not subscription_eligible(decision, identity, {}, NOW, strict=True)
-    assert subscription_eligible(decision, identity | {'admission_year':2024}, {}, NOW, strict=True)
-    assert not subscription_eligible(decision, identity | {'admission_year':2024}, {}, NOW, strict=True, updating=True)
+    payload = {'source_id': SCHOOL_SOURCE}
+    assert subscription_eligible(decision, identity, payload, NOW)
+    assert not subscription_eligible(decision, identity, payload, NOW, strict=True)
+    assert subscription_eligible(decision, identity | {'admission_year':2024}, payload, NOW, strict=True)
+    assert not subscription_eligible(decision, identity | {'admission_year':2024}, payload, NOW, strict=True, updating=True)
 
 
 def test_available_old_version_remains_readable_while_latest_pending(app):

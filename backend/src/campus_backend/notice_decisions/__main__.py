@@ -25,6 +25,10 @@ def main(argv=None):
     current = commands.add_parser('current', help='读取当前可展示原文对应的判定')
     current.add_argument('notice_id')
     current.add_argument('--at', type=datetime.fromisoformat)
+    rejudge = commands.add_parser('rejudge', help='以当前 rules 重算 SQLite 当前原文准入，保留人工修正')
+    rejudge.add_argument('--dry-run', action='store_true', help='只报告预计变化，不写数据库')
+    rejudge.add_argument('--notice-id', action='append', help='仅处理指定通知，可重复传入；默认全部当前版本')
+    rejudge.add_argument('--at', type=datetime.fromisoformat)
     for name in ('correct', 'set-policy'):
         write = commands.add_parser(name, help='按模块 7 的 JSON 修订单更新本地数据库')
         write.add_argument('input', type=Path)
@@ -48,6 +52,10 @@ def main(argv=None):
             store = DecisionStore(make_session_factory(engine))
             if args.command == 'current':
                 result = store.current(args.notice_id, now=now)
+            elif args.command == 'rejudge':
+                from .persistence.rejudge import rejudge_current
+                result = rejudge_current(make_session_factory(engine), now=now,
+                                         dry_run=args.dry_run, notice_ids=args.notice_id)
             elif args.command == 'change':
                 result = store.change(args.change_id)
             elif args.command == 'correct':

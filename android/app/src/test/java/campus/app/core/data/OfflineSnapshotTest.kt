@@ -2,6 +2,7 @@ package campus.app.core.data
 
 import campus.app.core.network.JsonKit
 import campus.app.core.network.Mappers
+import campus.app.core.model.Category
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -20,7 +21,9 @@ class OfflineSnapshotTest {
     fun `快照列表能解析出全部通知`() {
         val raw = File(assets, "feed.json").readText()
         val page = Mappers.appPage(JsonKit.parseObject(raw)!!)
-        assertEquals(11, page.total)
+        assertEquals(page.items.size, page.total)
+        assertEquals(setOf(Category.COMPETITION, Category.FURTHER_STUDY, Category.EMPLOYMENT, Category.DAILY),
+            page.items.map { it.category }.toSet())
         assertTrue(page.items.all { it.noticeId.isNotBlank() })
         assertTrue(page.items.all { it.title.isNotBlank() })
         assertTrue(page.items.all { it.category != campus.app.core.model.Category.UNKNOWN })

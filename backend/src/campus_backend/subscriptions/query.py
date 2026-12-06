@@ -4,9 +4,11 @@ from datetime import datetime
 
 from campus_backend.core.errors import AppError
 from campus_backend.notice_decisions.audience import audience_match, normalize_audience
+from campus_backend.notice_decisions.contests import match_contest_whitelist
 from campus_backend.questionnaire.catalog import load_questionnaire_catalog
 from campus_backend.questionnaire.projection import project
-from .contests import contest_features
+from campus_backend.sources.visibility import bind_relative_college, publication_matches
+from .contests import COLLEGE_CONTESTS, contest_features
 from .cursor import fingerprint
 
 CATEGORIES = {'competition', 'further_study', 'employment', 'daily'}
@@ -18,12 +20,23 @@ def notice_identity(profile, user_id=None, answers=None):
 
 
 def student_visible(decision, identity, payload):
-    """Unknown dimensions are allowed; explicit school/identity exclusions are not."""
+    """Apply shared identity exclusions, then publication/college contest scope."""
     school = identity.get('school_id')
     if school and payload.get('school_id') and school != payload['school_id']:
         return False
-    return (decision['admission'] == 'eligible'
-            and audience_match(normalize_audience(decision['audience'], payload), identity) != 'mismatch')
+    if decision['admission'] != 'eligible':
+        return False
+    if payload.get('body_status') in ('title_only', 'unavailable', 'restricted', 'login_required'):
+        payload = payload | {'content': '', 'segments': []}
+    bound = bind_relative_college(payload)
+    if (audience_match(normalize_audience(decision['audience'], bound), identity) == 'mismatch'
+            or audience_match(normalize_audience(None, bound), identity) == 'mismatch'):
+        return False
+    own, school_source = publication_matches(payload, identity)
+    if decision.get('category') != 'competition':
+        return own or school_source
+    catalog = COLLEGE_CONTESTS.get(identity.get('college_id'))
+    return catalog is None or own or match_contest_whitelist(payload, catalog)
 
 
 def time_key(published_at, notice_id):

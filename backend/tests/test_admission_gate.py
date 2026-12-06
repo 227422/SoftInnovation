@@ -7,6 +7,7 @@ from campus_backend.classification.admission import (
     assess_admission, assess_evidence, summarize,
 )
 from campus_backend.classification.service import analyze_document, personalize
+from campus_backend.classification.student_scope import student_evidence
 from campus_backend.core.artifacts import make_artifact
 
 NOW = datetime.fromisoformat('2026-11-30T12:00:00+08:00')
@@ -32,6 +33,169 @@ def test_ordinary_student_notice_is_eligible():
     result = assess_admission(payload('程序设计竞赛报名通知', STUDENT_BODY))
     assert result['status'] == 'eligible'
     assert result['rules_version']
+
+
+def test_complete_body_without_student_evidence_requires_review():
+    body = ('本次项目接受报名，申请人应仔细阅读工作安排并按要求准备材料。'
+            '请在规定时间内将申请表提交至办公室，工作人员将统一审核并公布结果，'
+            '具体工作时间如有调整，将通过官方网站另行通知。')
+    result = assess_admission(payload('项目申报工作通知', body))
+    assert assess_evidence(payload('项目申报工作通知', body))['status'] == 'sufficient'
+    assert result['status'] == 'review'
+    assert result['evidence']
+
+
+@pytest.mark.parametrize('title,body', [
+    ('学生宿舍空调采购公告',
+     '为改善学生住宿条件，学校拟采购空调设备，现向符合条件的供应商公开征集报价。'
+     '请各投标单位按要求提交报价文件与企业资质，后勤部门负责组织评审，并按照采购程序公布成交结果。'),
+    ('学院召开学生工作专题会议',
+     '学院召开学生工作专题会议，党委书记、分管领导及各系负责人参加会议。'
+     '会上总结学生培养经验，部署下一阶段重点工作，各部门将认真落实会议要求，持续提升管理服务水平。'),
+    ('我校学生在创新大赛中取得佳绩',
+     '近日，我校学生在创新大赛中取得佳绩，荣获一等奖。学校领导向获奖团队表示祝贺，'
+     '参赛团队分享了备赛经验，充分展示了学校创新教育的成果。本次赛事已经圆满结束，报道由宣传部门发布。'),
+    ('关于报送学生工作年度总结的通知',
+     '各学院、各部门：请学生工作负责人汇总本单位年度工作情况，报送年度总结和人员考核材料。'
+     '本次报送由各单位负责人审核签字后提交至办公室，办公室将统一汇总，用于内部工作考核与资料归档。'),
+])
+def test_student_mentions_do_not_admit_administration_or_news(title, body):
+    result = assess_admission(payload(title, body))
+    assert result['status'] == 'excluded'
+    assert result['evidence']
+    assert all(item['quote'] in {'title': title, 'content': body}[item['source']]
+               for item in result['evidence'])
+
+
+@pytest.mark.parametrize('title,body', [
+    ('师生共同出国交流活动报名通知',
+     '欢迎全校学生和教师报名参加本次交流活动，请有意参加的同学在12月5日前提交申请。'
+     '学院将组织报名资格审核并统一安排交流行程，参加人员应提前核对个人信息，具体行程安排另行公布。'),
+    ('研究生学业奖学金评审通知',
+     '面向全体在校研究生开展学业奖学金评审，请符合条件的研究生提交申请材料。'
+     '学院将组织资格审核与评议，评审结果在官方网站公示，申请人如对评审结果有异议可在公示期间提出复核申请。'),
+    ('国家励志奖学金拟推荐名单公示',
+     '根据学校奖助学金评定办法，经个人申请、班级评议、学院审核，现将国家励志奖学金拟推荐名单予以公示。'
+     '公示期为五个工作日，如对结果有异议，请在公示期内向学院办公室实名反映。'),
+    ('关于修订学生宿舍管理规定的通知',
+     '本规定适用于全体在校学生，学生应按规定办理入住手续并遵守宿舍安全要求。'
+     '住宿期间如需调整床位，请按规定提交申请，由学院审核后办理，违反住宿管理要求的按照有关制度处理。'),
+])
+def test_student_and_joint_matters_require_and_return_positive_evidence(title, body):
+    result = assess_admission(payload(title, body))
+    assert result['status'] == 'eligible'
+    assert result['evidence']
+    assert all(item['quote'] in {'title': title, 'content': body}[item['source']]
+               for item in result['evidence'])
+
+
+def test_bare_student_mention_without_a_student_matter_requires_review():
+    body = ('本项目介绍了近年来学校的建设情况，资料中涉及学生、教师及合作单位等多方面内容。'
+            '具体项目内容、时间安排和相关背景已经汇总在本页，后续安排尚未确定，'
+            '现将有关说明发布供查阅，详细信息请关注官方网站。')
+    assert assess_admission(payload('项目情况介绍', body))['status'] == 'review'
+
+
+@pytest.mark.parametrize('statement', [
+    '学生不得报名此次活动。',
+    '学校不面向学生报名。',
+    '不允许学生报名此次活动。',
+    '本次活动禁止学生申请。',
+    '请学生不要申请此次活动。',
+    '本次活动不适用于在校研究生。',
+])
+def test_negated_student_participation_is_not_positive_evidence(statement):
+    body = statement + ('本次活动的时间安排与材料要求以官方通知为准。相关信息已经公布，'
+                        '如对办理流程或审核结果有疑问，请联系办公室，后续安排如有调整将另行通知。')
+    notice = payload('活动安排说明', body)
+    assert assess_evidence(notice)['status'] == 'sufficient'
+    assert assess_admission(notice)['status'] == 'review'
+    assert student_evidence(notice) == []
+
+
+@pytest.mark.parametrize('separator', ['。', '，', '；', '，但', '但'])
+@pytest.mark.parametrize('invitation', ['欢迎学生报名参加公开交流会。', '学生可以报名公开交流会。'])
+def test_local_student_exclusion_does_not_hide_a_separate_opportunity(separator, invitation):
+    body = ('学生不得报名内部培训' + separator + invitation +
+            '学院将组织活动资格审核并统一安排交流行程，参加人员应提前核对个人信息。'
+            '具体时间和地点已经公布，后续安排如有调整将通过官方网站另行通知。')
+    notice = payload('教职工培训及公开交流活动安排', body)
+    result = assess_admission(notice)
+    assert result['status'] == 'eligible'
+    assert any('欢迎学生' in item['quote'] or '学生可以' in item['quote'] for item in result['evidence'])
+    assert all('不得' not in item['quote'] for item in result['evidence'])
+
+
+@pytest.mark.parametrize('audience', [
+    '仅限研究生参加。',
+    '活动对象为全校在校学生。',
+    '参赛对象为全日制研究生。',
+])
+def test_explicit_student_audience_does_not_require_an_invitation_verb(audience):
+    body = audience + ('本次活动的时间安排与材料要求以官方通知为准。相关信息已经公布，'
+                       '如对办理流程或审核结果有疑问，请联系办公室，后续安排如有调整将另行通知。')
+    result = assess_admission(payload('暑期夏令营通知', body))
+    assert result['status'] == 'eligible'
+    assert any(item['quote'] in audience for item in result['evidence'])
+
+
+def test_student_administration_department_is_not_a_student_audience():
+    body = ('活动对象为研究生院工作人员。请按要求提交年度管理材料。'
+            '本次活动的时间安排与材料要求以官方通知为准。相关信息已经公布，'
+            '如对办理流程或审核结果有疑问，请联系办公室，后续安排如有调整将另行通知。')
+    assert assess_admission(payload('材料更新工作安排', body))['status'] == 'review'
+
+
+@pytest.mark.parametrize('title,body', [
+    ('教职工年度考核工作通知',
+     '本次年度考核仅限在职教职工，请各部门按要求组织填报材料并开展年度考核。'
+     '各单位负责人审核汇总后统一提交人事办公室，逾期不再受理，人事部门将按规定完成审核与归档工作。'),
+    ('学生工作干部培训通知',
+     '本次培训面向学生工作干部和辅导员，参训人员为各学院分管领导及学生管理工作人员。'
+     '请各单位统一汇总参加人员名单并报送至办公室，培训结束后将集中开展工作交流并部署年度考核任务。'),
+    ('内部系统材料更新通知',
+     '办理对象仅限在职教职工，学生无需提交材料。请按要求更新个人岗位信息。'
+     '各单位负责人审核汇总后统一提交人事办公室，逾期不再受理，人事部门将按规定完成审核与归档工作。'),
+    ('学院举办大学生创新竞赛',
+     '近日，学院举办大学生创新竞赛。来自各专业的学生参加了比赛，比赛现场气氛热烈。'
+     '活动已经圆满结束，参赛队伍展示了研究成果，充分展现了学院创新人才培养成效。本次报道由学院宣传部门发布。'),
+])
+def test_explicit_staff_only_scope_and_past_news_are_excluded(title, body):
+    result = assess_admission(payload(title, body))
+    assert result['status'] == 'excluded'
+    assert all(item['quote'] in {'title': title, 'content': body}[item['source']]
+               for item in result['evidence'])
+
+
+def test_news_with_a_real_followup_student_invitation_is_not_pure_news():
+    body = ('近日我校团队在创新大赛中取得佳绩，现举办经验分享活动。欢迎全校学生报名参加分享会，'
+            '请有意参加的同学在12月5日前提交报名信息。学院将统一安排活动场地，'
+            '参加人员应提前核对个人信息，具体时间安排另行公布。')
+    assert assess_admission(payload('我校团队取得佳绩暨经验分享会报名通知', body))['status'] == 'eligible'
+
+
+@pytest.mark.parametrize('body_status', ['title_only', 'unavailable', 'restricted', 'login_required'])
+def test_unread_student_body_cannot_supply_admission_evidence(body_status):
+    result = assess_admission(payload('程序设计竞赛报名通知', STUDENT_BODY, body_status))
+    assert result['status'] == 'review'
+
+
+@pytest.mark.parametrize('title,subject', [
+    ('优秀团干、优秀团员评选名单公示', '经个人申报、学院评议，现将名单公示如下：\n本科生：一人\n研究生：一人'),
+    ('学生会、研究生会五四评优拟推荐名单公示', '经个人申请、学院评议，现将拟推荐名单公示如下，名单按各组织分别列示。'),
+    ('团员发展对象名单公示', '经本人申请、团支部推荐、学院考察，拟将以下7名同学列为团员发展对象，现将名单公示。'),
+    ('入党积极分子名单公示', '经本人申请、团支部推荐、学院考察，拟将以下92名同学列为入党积极分子，现将名单公示。'),
+    ('大学生体育文化节评优推荐名单公示', '经本人申请和学院评审会讨论，现将个人和班级拟推荐名单公示。'),
+    ('优秀毕业生评选名单公示', '经过班级推荐、民主评议和学院评选，现将拟推荐名单予以公示。'),
+    ('团支部“百强”主题团日活动创新大赛初评结果公示', '根据学校有关要求，经参赛材料审核与学院评议，拟推荐汉语言文学2303团支部参与校级评审，现将拟推荐名单予以公示。'),
+    ('博士开放日报名通知', '面向对象：\n2027年12月31日前毕业的应届博士研究生。\n活动时间：12月20日，欢迎参加企业参访。'),
+])
+def test_student_results_and_multiline_audience_are_positive_evidence(title, subject):
+    body = subject + '公示期或报名期内如有疑问，请向学院办公室反馈，学院将统一核对材料并给出答复，具体安排以官方网站后续通知为准。'
+    result = assess_admission(payload(title, body))
+    assert result['status'] == 'eligible'
+    assert all(item['quote'] in {'title': title, 'content': body}[item['source']]
+               for item in result['evidence'])
 
 
 @pytest.mark.parametrize('title,content,body_status', [

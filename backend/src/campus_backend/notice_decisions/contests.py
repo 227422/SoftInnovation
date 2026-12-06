@@ -81,6 +81,77 @@ def _normalize(text):
     return re.sub(r"""[\s“”‘’「」《》"']+""", '', unicodedata.normalize('NFKC', text)).casefold()
 
 
+# Visibility recognizes the event family without borrowing track, policy or Q4 rules.
+# Key aliases by family, not row ID: another college may use its own row numbering.
+WHITELIST_ALIASES = {
+    CONTESTS['C06'].name: '挑战杯',
+    CONTESTS['C07'].name: '挑战杯',
+    CONTESTS['C10'].name: '服创大赛',
+    CONTESTS['C14'].name: '中国机器人大赛',
+    CONTESTS['C16'].name: '工创赛',
+    CONTESTS['N03'].name: '全国大学生嵌入式芯片与系统设计大赛',
+    CONTESTS['N05'].name: '集创赛',
+    CONTESTS['C04'].name: '正大杯(?:全国)?大学生市场调查与分析大赛',
+}
+WHITELIST_HISTORY = re.compile(r'去年|往届|历届|上届|上年度|历史上|以往|往年|上学年')
+WHITELIST_CLAUSE = re.compile(r'[，,。；;！!？?\n—–]+')
+WHITELIST_RELATION_BREAK = re.compile(r'但(?:是)?|而是|而(?!非)')
+WHITELIST_RELATION = re.compile(
+    r'(?P<denied>(?:不|未)(?:包含|包括|含|涉及|属于|是)|并非|而非)|包含|包括|涉及|属于|是'
+)
+WHITELIST_DENIED_AFTER = re.compile(
+    r'(?:(?:的)?(?:报名|赛事|竞赛|活动))?'
+    r'(?:(?:与|和|跟)(?:本次|此次|本轮)(?:活动|报名|赛事|竞赛|通知))?'
+    r'(?:(?:完全|毫)?无关|没有关系|无(?:直接)?关系|'
+    r'不在(?:本次|此次|本轮).{0,12}(?:范围|之列))'
+)
+
+
+def _whitelist_denied(sentence, name, start, end):
+    """Negation applies to this mention; a contrast or a new relation resets it."""
+    before = WHITELIST_RELATION_BREAK.split(sentence[start:name.start()])[-1]
+    after = WHITELIST_RELATION_BREAK.split(sentence[name.end():end])[0]
+    relations = list(WHITELIST_RELATION.finditer(before))
+    return bool((relations and relations[-1].group('denied'))
+                or WHITELIST_DENIED_AFTER.match(after))
+
+
+def match_contest_whitelist(payload: dict, catalog: Mapping[str, Contest]) -> bool:
+    """Match this college's event families, independently of strict recognition.
+
+    A historical mention cannot admit a notice, but history in a separate clause
+    does not erase a current event name. Unreadable bodies supply no evidence.
+    """
+    texts = [payload.get('title') or '']
+    if payload.get('body_status') not in ('title_only', 'unavailable', 'restricted', 'login_required'):
+        texts.append(payload.get('content') or '')
+        texts.extend(segment.get('text') or '' for segment in payload.get('segments') or [])
+    families = {rule.name for rule in catalog.values()}
+    patterns = [re.compile(f'(?:{family})|(?:{WHITELIST_ALIASES[family]})')
+                if family in WHITELIST_ALIASES else re.compile(family)
+                for family in families]
+    for text in texts:
+        # Split before normalizing so a line break remains a context boundary.
+        for sentence in re.split(r'[。；;！!？?\n]+', text):
+            sentence = EDITION.sub('', _normalize(sentence))
+            for pattern in patterns:
+                for name in pattern.finditer(sentence):
+                    before = list(WHITELIST_CLAUSE.finditer(sentence, 0, name.start()))
+                    after = WHITELIST_CLAUSE.search(sentence, name.end())
+                    start = before[-1].end() if before else 0
+                    end = after.start() if after else len(sentence)
+                    if before:
+                        previous = before[-2].end() if len(before) > 1 else 0
+                        prefix = sentence[previous:before[-1].start()]
+                        # A detached time phrase ("去年，…") still modifies this clause.
+                        if re.fullmatch(rf'(?:在|于)?(?:{WHITELIST_HISTORY.pattern})(?:中|时)?', prefix):
+                            start = previous
+                    if (not WHITELIST_HISTORY.search(sentence, start, end)
+                            and not _whitelist_denied(sentence, name, start, end)):
+                        return True
+    return False
+
+
 def edition_key(value: str) -> str:
     """Canonical policy key shared by storage and text matching; ordinals retain 第…届."""
     value = _normalize(value)

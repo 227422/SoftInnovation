@@ -7,6 +7,7 @@ from sqlalchemy import and_, select
 from campus_backend.core.errors import AppError
 from campus_backend.core.persistence import storage_errors, write_transaction
 from campus_backend.notices.persistence.models import Notice, NoticeVersion
+from campus_backend.notices.persistence.source_context import source_ids_for, with_source_ids
 
 from .. import _readable_payload, assemble_decision, infer_topics
 from ..categories import current_category
@@ -111,7 +112,8 @@ class DecisionStore:
             row = db.get(DecisionRow, key)
             decision = (_present(row, source.document, now) if row else
                         _automatic(db, source.document, _legacy_topic(source.document), now=now))
-            return dict(decision=decision, document=source.document,
+            document = with_source_ids(source.document, source_ids_for(db, notice))
+            return dict(decision=decision, document=document,
                         latest_version=notice.latest_version, edition=row.edition if row else None,
                         policies=_policies(db, decision['contest_id']) if decision['contest_id'] else [])
 

@@ -9,13 +9,22 @@ from .audience import ADMISSION_YEAR, GRADE, admission_year_values, grade_values
 
 
 @cache
-def _directory():
+def _directory(*, include_source_units=False):
     catalog = load_seed()
-    return ({c["name"]: c["id"] for c in catalog["colleges"]}, catalog["majors"])
+    colleges = {c['name']: c['id'] for c in catalog['colleges']}
+    if include_source_units:
+        from campus_backend.sources.service import load_registry
+        # Internal visibility also recognizes teaching units not selectable in
+        # the undergraduate profile catalog, without adding wire audience IDs.
+        for unit in load_registry()['units']:
+            if unit['unit_type'] == 'education':
+                colleges.setdefault(unit['name'], unit['unit_id'])
+    return colleges, catalog['majors']
 
 
 _STUDENTS = re.compile(r'(?:全日制|在校|在读|全体|所有|普通)*'
                        r'(?:本科学生|本科生|大学生|学生|同学)')
+_IDENTITY_MODIFIERS = re.compile(r'^(?:(?:全日制|在校|在读|全体|所有|普通|本科)\s*)+')
 _TARGET = re.compile(r'面向|仅限|只限|限于|(?:报名|参赛|招募|申请|参与|参加)?对象[为是：:]')
 _RESTRICTIONS = re.compile(
     r'除外|除(?!夕).{1,20}外|不得(?:参加|报名|申请)|不能(?:参加|报名|申请)|'
@@ -55,9 +64,13 @@ _UNRESOLVED_END = re.compile(r'(?:截止|截至).{0,16}(?:待定|另行|待通�
 def _parse_group(phrase, school_id, *, partial=False):
     """Only consume an entire positive identity expression. Leftover qualifiers matter."""
     phrase = phrase.strip()
+    if partial:
+        phrase = _IDENTITY_MODIFIERS.sub('', phrase)
     all_school = bool(re.match(r'(?:中南大学|本校|我校|全校)', phrase))
     phrase = re.sub(r'^(?:中南大学|本校|我校|全校)+(?:范围内)?', '', phrase)
-    colleges, majors = _directory()
+    if partial:
+        phrase = _IDENTITY_MODIFIERS.sub('', phrase)
+    colleges, majors = _directory(include_source_units=partial)
     college_ids, major_ids = [], []
     for name, cid in colleges.items():
         if phrase.startswith(name):
@@ -66,6 +79,8 @@ def _parse_group(phrase, school_id, *, partial=False):
             college_ids.append(cid)
             phrase = phrase[len(name):]
             break
+    if partial:
+        phrase = _IDENTITY_MODIFIERS.sub('', phrase)
     if '专业' in phrase:
         name, phrase = phrase.split('专业', 1)
         matches = [m for m in majors if m["name"] == name and
@@ -82,7 +97,13 @@ def _parse_group(phrase, school_id, *, partial=False):
         # buried inside unknown prose are not affirmative admission constraints.
         positive = ''
         remaining = phrase
-        while match := (GRADE.match(remaining) or ADMISSION_YEAR.match(remaining)):
+        while True:
+            # These familiar student modifiers add no known identity dimension;
+            # skip only this positive prefix, never arbitrary or negating prose.
+            remaining = _IDENTITY_MODIFIERS.sub('', remaining)
+            match = GRADE.match(remaining) or ADMISSION_YEAR.match(remaining)
+            if match is None:
+                break
             positive += match[0]
             remaining = remaining[match.end():].lstrip(' 、及和与')
         grades, admission_years = grade_values(positive), admission_year_values(positive)

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 
 
-def seed_notice(app, *, school_id='csu', notice_id='test-notice', title='本科生竞赛报名通知', content='中南大学本科生竞赛，报名截止2026年11月5日。比赛结束时间2026年11月10日。请各位有意参赛的同学组队报名，填写报名信息后提交至学院办公室。'):
+def seed_notice(app, *, school_id='csu', notice_id='test-notice', source_id='csu-cse-eabf451238db', title='本科生竞赛报名通知', content='中南大学本科生竞赛，报名截止2026年11月5日。比赛结束时间2026年11月10日。请各位有意参赛的同学组队报名，填写报名信息后提交至学院办公室。'):
     from campus_backend.core.artifacts import make_artifact
     from campus_backend.notices.persistence.repository import SQLAlchemyNoticeStore
     from campus_backend.sources.persistence.repository import SQLAlchemySourceStore
@@ -10,9 +10,9 @@ def seed_notice(app, *, school_id='csu', notice_id='test-notice', title='本科�
     now=datetime(2026,10,31,tzinfo=timezone.utc)
     app.state.clock=lambda:now
     sources=SQLAlchemySourceStore(app.state.session_factory)
-    sources.sync([{'source_id':'s1','school_id':school_id,'name':'测试官方栏目','url':'https://csu.edu.cn/notice.htm',
+    sources.sync([{'source_id':source_id,'school_id':school_id,'name':'测试官方栏目','url':'https://csu.edu.cn/notice.htm',
                    'allowed_hosts':['csu.edu.cn'],'status':'enabled','channel_description':'发布学生学习与竞赛事项'}],now)
-    payload={'title':title,'source_id':'s1','source_name':'学校','school_id':school_id,'school':'中南大学',
+    payload={'title':title,'source_id':source_id,'source_name':'学校','school_id':school_id,'school':'中南大学',
              'source_url':'https://csu.edu.cn/info/1/2.htm','published_at':'2026-10-30','body_status':'full','content':content}
     store=SQLAlchemyNoticeStore(app.state.session_factory)
     store.save_raw(make_artifact('raw',notice_id,'v1',payload,now=now),now)
@@ -73,7 +73,7 @@ def test_feed_falls_back_to_last_updated_when_unpublished():
 
 def test_four_category_reading_filters_before_paging_and_shares_detail_category(app, client):
     seed_notice(app, notice_id='contest')
-    seed_notice(app, notice_id='aid', title='本科生奖学金评定通知')
+    seed_notice(app, notice_id='aid', source_id='csu-bksy-26e95e730347', title='本科生奖学金评定通知')
     seed_notice(app, notice_id='thin', content='正文待发布')
     seed_notice(app, notice_id='staff', title='教职工出国手续办理通知', content='本次办理仅限在职教职工。')
     register(client)
@@ -139,7 +139,7 @@ def test_offline_snapshot_shares_analysis_categories_for_feed_and_detail():
 def test_daily_filter_finds_research_beyond_first_hundred(app, client):
     for number in range(100):
         seed_notice(app, notice_id=f'contest-{number:03d}')
-    seed_notice(app, notice_id='research', title='实验室面向本科生招募科研项目成员')
+    seed_notice(app, notice_id='research', source_id='csu-bksy-26e95e730347', title='实验室面向本科生招募科研项目成员')
     register(client)
     first = client.get('/v1/me/notices', params={'limit': 100}).json()
     assert first['total'] == 101

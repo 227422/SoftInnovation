@@ -11,9 +11,9 @@
 """
 import re
 
-from .student_scope import assess_student_scope
+from .student_scope import assess_student_scope, student_evidence
 
-VERSION = '1.0'
+VERSION = '1.1'
 # 正文短于这个长度且没有附件文字，认为不足以判断事项与对象。
 MIN_BODY_CHARS = 60
 # 附件正文少于这个长度，视为"没读到附件"。
@@ -62,7 +62,7 @@ def _attachment_text(payload):
 
 def _readable_body(payload):
     """title_only 是权限边界：上游即使残留正文也不当作事实。"""
-    if str(payload.get('body_status') or '').lower() in ('title_only', 'unavailable'):
+    if str(payload.get('body_status') or '').lower() in ('title_only', 'unavailable', 'restricted', 'login_required'):
         return ''
     return str(payload.get('content') or '')
 
@@ -133,9 +133,15 @@ def assess_admission(payload, *, evidence=None, scope=None):
         return {'status': 'review', 'reason': evidence['reason'], 'evidence': evidence['evidence'],
                 'sources': [item['source'] for item in evidence['evidence']],
                 'rules_version': VERSION}
-    return {'status': 'eligible', 'reason': '已取得可判定正文，未命中仅职工办理的事项',
-            'evidence': evidence['evidence'],
-            'sources': [item['source'] for item in evidence['evidence']],
+    positive = student_evidence({'title': payload.get('title'), 'content': _readable_body(payload)})
+    if not positive:
+        return {'status': 'review', 'reason': '正文可读，但未找到明确学生对象或学生专属事务的证据',
+                'evidence': evidence['evidence'],
+                'sources': [item['source'] for item in evidence['evidence']],
+                'rules_version': VERSION}
+    return {'status': 'eligible', 'reason': '正文可用于判定，且有明确学生对象或学生专属事务证据',
+            'evidence': positive,
+            'sources': sorted({item['source'] for item in positive}),
             'rules_version': VERSION}
 
 
