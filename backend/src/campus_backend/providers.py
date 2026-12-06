@@ -137,3 +137,12 @@ def get_notice_reader(subscriptions=Depends(get_subscription_service),
                       follows=Depends(get_follow_store), reads=Depends(get_read_store)):
     from .notices.v2_service import NoticeReader
     return NoticeReader(subscriptions, follows, reads)
+
+
+def get_community_service(request: Request, db: Session = Depends(get_db),
+                          questionnaires=Depends(get_questionnaire_store),
+                          notice_reader=Depends(get_notice_reader)):
+    from .community.persistence.repository import SQLAlchemyCommunityStore
+    from .community.service import CommunityService
+    return CommunityService(SQLAlchemyCommunityStore(db), questionnaires, notice_reader,
+                            clock=request.app.state.clock)

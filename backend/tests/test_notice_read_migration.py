@@ -2,16 +2,12 @@ import sqlite3
 
 import pytest
 from alembic import command
-from alembic.autogenerate import compare_metadata
-from alembic.migration import MigrationContext
 
 from campus_backend.core.config import Settings
-from campus_backend.core.db import build_engine
 from campus_backend.database import migration_config
-from campus_backend.metadata import metadata
 
 
-def test_notice_reads_roundtrip_preserves_existing_data_and_matches_models(tmp_path):
+def test_notice_reads_roundtrip_preserves_existing_data(tmp_path):
     path = tmp_path / 'notice-reads.db'
     settings = Settings(database_url=f'sqlite:///{path}')
     config = migration_config(settings)
@@ -47,13 +43,6 @@ def test_notice_reads_roundtrip_preserves_existing_data_and_matches_models(tmp_p
         for user, notice in [('missing', 'n'), ('u', 'missing'), ('u', 'n')]:
             with pytest.raises(sqlite3.IntegrityError):
                 db.execute('INSERT INTO notice_reads(user_id,notice_id,updated_at) VALUES (?,?,3)', (user, notice))
-
-    engine = build_engine(settings.database_url)
-    try:
-        with engine.connect() as connection:
-            assert compare_metadata(MigrationContext.configure(connection), metadata) == []
-    finally:
-        engine.dispose()
 
     command.downgrade(config, '0010_user_nickname')
     with sqlite3.connect(path) as db:

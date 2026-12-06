@@ -46,7 +46,7 @@ class ProjectDocsTests(unittest.TestCase):
         documented = re.findall(r'^\| (GET|POST|PATCH|PUT|DELETE) \| `([^`]+)`', DOCUMENT.read_text(), re.M)
         self.assertEqual(len(documented), len(set(documented)), 'duplicate route in document')
         self.assertEqual(set(documented), actual)
-        self.assertEqual(len(actual), 27)
+        self.assertEqual(len(actual), 42)
 
     def test_schedule_scope_is_consistent_across_documents(self):
         overview = DOCUMENT.read_text()

@@ -10,7 +10,7 @@ from .body_limit import BodyLimitMiddleware
 def install_http_middleware(app, settings):
     app.add_middleware(BodyLimitMiddleware, max_bytes=65536)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins), allow_credentials=True,
-                       allow_methods=['GET', 'POST', 'PATCH'],
+                       allow_methods=['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
                        allow_headers=['Content-Type', 'X-CSRF-Token', 'Idempotency-Key'])
 
     @app.middleware('http')
@@ -29,6 +29,6 @@ def install_http_middleware(app, settings):
         response = await call_next(request)
         response.headers['X-Request-ID'] = request.state.request_id
         response.headers['X-Content-Type-Options'] = 'nosniff'
-        if request.url.path.startswith('/v1/'):
+        if request.url.path.startswith(('/v1/', '/v2/')):
             response.headers['Cache-Control'] = 'no-store'
         return response

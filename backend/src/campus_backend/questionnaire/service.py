@@ -7,7 +7,7 @@ from campus_backend.profile.service import require_complete_profile
 
 from .catalog import QuestionnaireCatalog
 from .ports import QuestionnaireReplay, QuestionnaireStore
-from .schemas import QUESTION_IDS, QuestionnaireUpdate, QuestionnaireView
+from .schemas import QUESTION_IDS, UNICODE_WHITE_SPACE, QuestionnaireUpdate, QuestionnaireView
 
 
 def get_questionnaire(store: QuestionnaireStore, catalog: QuestionnaireCatalog,
@@ -94,5 +94,5 @@ def public_author(store: QuestionnaireStore, author_id: str) -> dict:
     """
     current = store.get_questionnaire(author_id)
     nickname = store.get_public_nickname(author_id)
-    return {'author_id': author_id, 'nickname': nickname if nickname and nickname.strip() else '校园同学',
+    return {'author_id': author_id, 'nickname': nickname if nickname and nickname.strip(UNICODE_WHITE_SPACE) else '校园同学',
             'signature': current.signature if current is not None else None}

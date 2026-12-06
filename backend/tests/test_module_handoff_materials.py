@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 from jsonschema import Draft202012Validator, FormatChecker
 from openpyxl import load_workbook
 
+from campus_backend.community.schemas import Post
 from campus_backend.core.artifacts import validate_artifact
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,11 +109,11 @@ def test_document_to_feed_to_card_preserves_version_and_competition_decision():
 
 
 def test_community_fixture_matches_author_tags_and_reader_preference():
-    post, profile = example('G'), example('B')['for_community']
-    assert set(post['topic_tags']) <= CATALOG['catalogs']['topic_tags'].keys()
-    assert set(post['topic_tags']).intersection(profile['topic_tags'])
-    assert post['post_type'] in profile['preferred_post_types']
-    assert post['author_id'] != profile['user_id']
+    post, profile = Post.model_validate(example('G')), example('B')['for_community']
+    assert set(post.topic_tags) <= CATALOG['catalogs']['topic_tags'].keys()
+    assert set(post.topic_tags).intersection(profile['topic_tags'])
+    assert post.post_type in profile['preferred_post_types']
+    assert post.author.author_id != profile['user_id']
 
 
 def test_delivery_links_and_github_table_columns():
@@ -184,14 +185,16 @@ def test_card_preserves_college_badge_and_q4_hint_without_read_lock():
 
 def test_community_fixture_includes_public_nickname_and_comment_count():
     post = example('G')
-    assert post['nickname'] == '校园同学'
-    assert 'email' not in post
+    author = post['author']
+    assert author['nickname'] == '校园同学'
+    assert set(author) == {'author_id', 'nickname', 'avatar_key', 'grade', 'education_stage', 'region_name'}
+    assert {'email', 'author_id', 'nickname'}.isdisjoint(post)
     assert post['comment_count'] == 0
     assert post['status'] == 'visible'
     guide = GUIDE.read_text()
     assert 'cursor,limit,topic_tag,post_type' in guide
     assert 'author_id:string,nickname:string,signature:string|null' in guide
-    assert 'post_id:string,author_id:string,nickname:string,body:string' in guide
+    assert 'comment_id,post_id,author,body,status,created_at,reply_to_comment_id,reply_to_nickname' in guide
 
 
 def test_notice_ref_and_card_preserve_explicit_deadline_from_decision():

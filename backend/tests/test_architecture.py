@@ -10,7 +10,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "src" / "campus_backend"
 PURE_MODELS = {"campus_backend.documents.models", "campus_backend.classification.models"}
 PROTECTED = [
     path for feature in ("auth", "catalog", "profile", "preferences", "sources", "collection",
-                         "documents", "notices", "classification")
+                         "documents", "notices", "classification", "community")
     for path in (SOURCE / feature).glob("*.py")
     if (path.name not in {"models.py", "seed.py", "__init__.py", "cli.py"}
         or f"campus_backend.{feature}.{path.stem}" in PURE_MODELS)
