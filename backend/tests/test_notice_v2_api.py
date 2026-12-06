@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from campus_backend.notice_decisions.persistence.models import DecisionRow
 from campus_backend.notices.persistence.models import Notice, NoticeVersion
-from test_subscriptions import insert, NOW, COLLEGE
+from test_subscriptions import insert, NOW, COLLEGE, SCHOOL_SOURCE
 from test_questionnaire import account, save, body
 from test_profile import account as empty_account
 
@@ -70,7 +70,7 @@ def test_default_subscription_card_and_detail_contract(app, client):
 @pytest.mark.parametrize('view', ['browse', 'following'])
 def test_no_profile_uses_csu_unknown_identity_and_no_badge(app, client, view):
     auth = setup(app, client, complete=False)
-    notice(app, 'n', category='competition', contest_id='C01', contest_policy='unverified',
+    notice(app, 'n', source_id=SCHOOL_SOURCE, category='competition', contest_id='C01', contest_policy='unverified',
            open_state='closed', audience=[dict(school_id='csu', college_ids=[COLLEGE],
            major_ids=['unknown-major'], grades=[4], admission_years=[2024])])
     with app.state.session_factory.begin() as db:

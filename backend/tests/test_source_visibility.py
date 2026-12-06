@@ -20,11 +20,22 @@ UNCATALOGUED_COLLEGES = [
 
 
 def visible(source_id, *, category='daily', identity=None, title='学生通知',
-            content='面向中南大学全体本科生。', source_ids=(), audience=None):
+            content='面向中南大学全体本科生。', source_ids=(), audience=None, corrected=False):
     payload = dict(source_id=source_id, source_ids=list(source_ids), school_id='csu',
                    title=title, content=content, body_status='complete', segments=[])
     decision = dict(admission='eligible', category=category, audience=audience)
-    return student_visible(decision, IDENTITY if identity is None else identity, payload)
+    return student_visible(decision, IDENTITY if identity is None else identity, payload, corrected=corrected)
+
+
+@pytest.mark.parametrize('audience', [None, [dict(school_id='csu', college_ids=[COLLEGE],
+                                               major_ids=[], grades=[], admission_years=[])]])
+def test_corrected_audience_is_not_overridden_by_body(audience):
+    assert visible(OWN, audience=audience, corrected=True, content='仅限数学与统计学院2024级本科生。')
+
+
+def test_correction_does_not_bypass_empty_audience_or_source_gate():
+    assert not visible(OWN, audience=[], corrected=True)
+    assert not visible('unknown', corrected=True, category='competition', title='全国大学生数学建模竞赛报名')
 
 
 @pytest.mark.parametrize('category', ['daily', 'employment', 'further_study'])
@@ -67,12 +78,36 @@ def test_configured_college_requires_own_source_or_contest_whitelist(source, exp
     assert visible(source, category='competition', title='校园棋艺竞赛报名') is expected
 
 
-@pytest.mark.parametrize('identity', [{'school_id': 'csu'}, {'school_id': 'csu', 'college_id': MATH_COLLEGE}])
-def test_no_contest_catalog_retains_mild_identity_admission(identity):
-    assert visible('unknown', category='competition', identity=identity)
+@pytest.mark.parametrize('college', [None, COLLEGE, MATH_COLLEGE])
+@pytest.mark.parametrize('source', [None, '', 'unknown'])
+def test_contest_whitelist_never_bypasses_unknown_or_empty_sources(college, source):
+    assert not visible(source, category='competition', title='全国大学生数学建模竞赛报名',
+                       identity={'school_id': 'csu', 'college_id': college})
 
 
-@pytest.mark.parametrize('source', [OTHER, SCHOOL, 'unknown'])
+@pytest.mark.parametrize(('college', 'source', 'expected'), [
+    (None, OWN, False), (None, OTHER, False), (None, SCHOOL, True),
+    (MATH_COLLEGE, OWN, False), (MATH_COLLEGE, OTHER, True), (MATH_COLLEGE, SCHOOL, True),
+])
+@pytest.mark.parametrize('title', ['校园棋艺竞赛报名', '全国大学生数学建模竞赛报名'])
+def test_unconfigured_college_contests_require_own_or_school_source(college, source, expected, title):
+    assert visible(source, category='competition', title=title,
+                   identity={'school_id': 'csu', 'college_id': college}) is expected
+
+
+def test_registered_source_must_belong_to_identity_school():
+    assert not student_visible(dict(admission='eligible', category='competition', audience=None),
+        {'school_id': 'other', 'college_id': COLLEGE},
+        {'source_id': SCHOOL, 'title': '全国大学生数学建模竞赛报名', 'content': ''})
+
+
+def test_unknown_primary_can_use_known_secondary_source():
+    assert visible('unknown', source_ids=[OTHER], category='competition',
+                   title='全国大学生数学建模竞赛报名')
+    assert visible(None, source_ids=[SCHOOL], category='competition', identity={'school_id': 'csu'})
+
+
+@pytest.mark.parametrize('source', [OTHER, SCHOOL])
 def test_listed_contest_can_cross_source_boundary(source):
     assert visible(source, category='competition', title='全国大学生数学建模竞赛报名')
 
@@ -107,7 +142,7 @@ def test_relative_uncatalogued_college_cannot_use_whitelist_to_escape_restrictio
 def test_explicit_uncatalogued_college_restriction_overrides_whitelist(source, name, audience):
     assert not visible(source, category='competition', title='全国大学生数学建模竞赛报名',
                        content=f'仅限{name}学生报名。', audience=audience)
-    assert visible(source, category='competition', title='全国大学生数学建模竞赛报名',
+    assert not visible(source, category='competition', title='全国大学生数学建模竞赛报名',
                    content=f'仅限{name}学生报名。', audience=audience,
                    identity=IDENTITY | {'college_id': None})
 
@@ -182,6 +217,7 @@ def test_persisted_context_uses_all_sources_without_changing_original(app):
 
 
 def test_all_reading_surfaces_share_sources_contests_and_explicit_exclusions(app, client):
+    from campus_backend.notice_decisions.persistence.models import DecisionRow
     from campus_backend.notices.persistence.models import NoticeSource
     from test_notice_v2_api import BASE, follow, ids, notice, setup
     from test_notice_v2_boundaries import update_document
@@ -205,6 +241,8 @@ def test_all_reading_surfaces_share_sources_contests_and_explicit_exclusions(app
                         content='仅限本院本科生。' if key == 'restricted-contest' else '面向中南大学全体本科生。')
     with app.state.session_factory.begin() as db:
         db.add(NoticeSource(notice_id='multi-daily', source_id=OWN))
+        # This body restriction is an automatic decision, not a manual override.
+        db.get(DecisionRow, ('restricted-contest', 'v1')).corrected = False
     expected = {key for key, _, _, _, allowed in cases if allowed}
     for path in ['/v1/me/notices', BASE, BASE+'?view=browse']:
         assert set(ids(client.get(path))) == expected
@@ -218,24 +256,36 @@ def test_all_reading_surfaces_share_sources_contests_and_explicit_exclusions(app
     assert set(ids(client.get('/v1/me/follows'))) == expected
 
 
-def test_browse_without_college_returns_only_school_noncompetition_without_profile_error(app, client):
-    from test_notice_v2_api import BASE, ids, notice, setup
-    setup(app, client, complete=False)
+@pytest.mark.parametrize('category', ['daily', 'competition'])
+def test_browse_without_college_returns_only_school_source_without_profile_error(app, client, category):
+    from test_notice_v2_api import BASE, follow, ids, notice, setup
+    from test_notice_v2_boundaries import update_document
+    from test_notice_read_api import write as mark_read
+    auth = setup(app, client, complete=False)
     for key, source in [('own', OWN), ('other', OTHER), ('school', SCHOOL), ('unknown', 'unknown')]:
-        notice(app, key, source_id=source)
+        notice(app, key, source_id=source, category=category)
+        if category == 'competition':
+            update_document(app, key, title='全国大学生数学建模竞赛报名')
+        status = 200 if source == SCHOOL else 404
+        assert client.get(BASE+'/'+key).status_code == status
+        assert client.get('/v1/me/notices/'+key).status_code == status
+        assert follow(client, auth, key).status_code == status
+        assert mark_read(client, auth, True, key).status_code == status
     for path in ['/v1/me/notices', BASE+'?view=browse']:
         assert ids(client.get(path)) == ['school']
+    assert ids(client.get(BASE+'?view=following')) == ['school']
+    assert ids(client.get('/v1/me/follows')) == ['school']
     assert client.get(BASE).status_code == 422
 
 
-def test_legacy_v1_without_decision_snapshot_uses_competition_category(app):
+@pytest.mark.parametrize(('source', 'expected'), [(OTHER, []), (SCHOOL, ['test-notice'])])
+def test_legacy_v1_without_decision_snapshot_obeys_unknown_college_gate(app, source, expected):
     from campus_backend.notices.service import list_notices
     from test_notice_api import seed_notice
     from campus_backend.notice_decisions.persistence.models import DecisionRow
-    store = seed_notice(app, source_id=OTHER)
+    store = seed_notice(app, source_id=source)
     with app.state.session_factory.begin() as db:
         db.delete(db.get(DecisionRow, ('test-notice', 'v1')))
-    # Unknown college keeps the existing mild contest admission even though the
-    # source is another college; a missing category must not make it a daily item.
+    # Pre-snapshot versions use the same school-only fallback for unknown college.
     page = list_notices(store, None, now=app.state.clock())
-    assert [row['notice_id'] for row in page['items']] == ['test-notice']
+    assert [row['notice_id'] for row in page['items']] == expected

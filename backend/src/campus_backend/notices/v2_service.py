@@ -64,7 +64,8 @@ class NoticeReader:
     def visible_context(self, user_id, notice_id, *, identity=None, now=None):
         identity = self.identity(user_id) if identity is None else identity
         context = self.decisions.subscription_context(notice_id, now=now or self.clock())
-        if context is None or not student_visible(context['decision'], identity, context['document']['payload']):
+        if context is None or not student_visible(context['decision'], identity, context['document']['payload'],
+                                                  corrected=context['corrected']):
             raise not_found()
         return context
 
@@ -96,7 +97,8 @@ class NoticeReader:
                 identity, now, contexts = self.identity(user_id), self.clock(), {}
                 for ref in page['items']:
                     context = self.decisions.subscription_context(ref['notice_id'], now=now)
-                    if (context is None or not subscription_eligible(context['decision'], identity, context['document']['payload'], now)
+                    if (context is None or not subscription_eligible(context['decision'], identity, context['document']['payload'], now,
+                                                                      corrected=context['corrected'])
                             or notice_ref(identity, context) != ref):
                         break
                     contexts[ref['notice_id']] = context
@@ -106,7 +108,9 @@ class NoticeReader:
         identity = self.identity(user_id)
         follow_states = self.follows.followed(user_id) if view == 'following' else None
         page, contexts, _ = select_page(self.notices, self.decisions, self.subscriptions.cursors, identity,
-            now=self.clock(), view=view, eligible=lambda decision, identity, payload, now: student_visible(decision, identity, payload),
+            now=self.clock(), view=view,
+            eligible=lambda decision, identity, payload, now, corrected=False: student_visible(
+                decision, identity, payload, corrected=corrected),
             only_ids=set(follow_states) if follow_states is not None else None, **options)
         return dict(items=self.cards(user_id, page['items'], contexts, follow_states=follow_states),
                     next_cursor=page['next_cursor'])

@@ -149,7 +149,7 @@ class SQLAlchemyNoticeStore:
         snapshot = db.get(DecisionRow, (row.id, row.current_version)) if row.current_version else None
         source_ids = source_ids_for(db, row)
         return {'decision':snapshot.decision if snapshot else None, 'notice_id':row.id, 'school_id':row.school_id, 'source_id':row.source_id,
-                'source_ids':source_ids,
+                'source_ids':source_ids, 'corrected':bool(snapshot and snapshot.corrected),
                 'source_url':row.source_url, 'title':row.title, 'first_seen_at':iso(row.first_seen_at),
                 'last_seen_at':iso(row.last_seen_at), 'last_success_at':iso(row.last_success_at),
                 'admitted_at':iso(row.admitted_at),

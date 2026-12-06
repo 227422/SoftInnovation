@@ -27,7 +27,7 @@ def register(client,email='notice@example.com'):
 
 
 def test_notice_list_detail_and_source_contract(app,client):
-    seed_notice(app)
+    seed_notice(app, source_id='csu-bksy-26e95e730347')
     assert client.get('/v1/me/notices').status_code==401
     register(client)
     result=client.get('/v1/me/notices')
@@ -44,7 +44,7 @@ def test_notice_list_detail_and_source_contract(app,client):
 
 def test_api_does_not_hide_old_notices(app,client):
     """推送只按时间排序，不再按发布时长隐藏。"""
-    seed_notice(app)
+    seed_notice(app, source_id='csu-bksy-26e95e730347')
     register(client)
     # 26 天后：已远超旧的隐藏边界，但会话仍在有效期内。
     app.state.clock=lambda:datetime(2026,11,25,tzinfo=timezone.utc)
@@ -72,7 +72,7 @@ def test_feed_falls_back_to_last_updated_when_unpublished():
     assert sort_key(undated)<sort_key(older)
 
 def test_four_category_reading_filters_before_paging_and_shares_detail_category(app, client):
-    seed_notice(app, notice_id='contest')
+    seed_notice(app, notice_id='contest', source_id='csu-bksy-26e95e730347')
     seed_notice(app, notice_id='aid', source_id='csu-bksy-26e95e730347', title='本科生奖学金评定通知')
     seed_notice(app, notice_id='thin', content='正文待发布')
     seed_notice(app, notice_id='staff', title='教职工出国手续办理通知', content='本次办理仅限在职教职工。')
@@ -94,7 +94,7 @@ def test_four_category_reading_filters_before_paging_and_shares_detail_category(
 def test_follow_writes_and_existing_stars_obey_admission(app, client):
     from campus_backend.follows.persistence.repository import SQLAlchemyFollowStore
 
-    seed_notice(app)
+    seed_notice(app, source_id='csu-bksy-26e95e730347')
     seed_notice(app, notice_id='staff', title='教职工出国手续办理通知', content='本次办理仅限在职教职工。')
     register(client)
     session = client.get('/v1/auth/session').json()
@@ -138,7 +138,7 @@ def test_offline_snapshot_shares_analysis_categories_for_feed_and_detail():
 
 def test_daily_filter_finds_research_beyond_first_hundred(app, client):
     for number in range(100):
-        seed_notice(app, notice_id=f'contest-{number:03d}')
+        seed_notice(app, notice_id=f'contest-{number:03d}', source_id='csu-bksy-26e95e730347')
     seed_notice(app, notice_id='research', source_id='csu-bksy-26e95e730347', title='实验室面向本科生招募科研项目成员')
     register(client)
     first = client.get('/v1/me/notices', params={'limit': 100}).json()

@@ -79,6 +79,7 @@ def _current_row(row, decisions, now):
         return None
     version = context['decision']['content_version']
     return row | {'document': context['document'], 'decision': context['decision'],
+                  'corrected': context['corrected'],
                   'current_version': version, 'latest_version': context['latest_version'],
                   'analysis': row['analysis'] if row['current_version'] == version else None}
 
@@ -86,7 +87,8 @@ def _current_row(row, decisions, now):
 def _visible(row, result, profile, document):
     decision = row.get('decision') or {'admission': result['admission']['status'], 'audience': None,
                                      'category': result['student_category']}
-    return student_visible(decision, notice_identity(profile), document['payload'])
+    return student_visible(decision, notice_identity(profile), document['payload'],
+                           corrected=row.get('corrected', False))
 
 
 def list_notices(store,profile,*,now,offset=0,limit=50,only_ids=None,category=None,decisions=None):

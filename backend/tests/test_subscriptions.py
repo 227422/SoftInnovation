@@ -279,6 +279,7 @@ def test_pending_publish_backdated_to_before_first_page_cannot_join_later(app):
 def test_partial_unknown_identity_preserves_explicit_college_exclusion(app):
     insert(app, 'restricted')
     with app.state.session_factory.begin() as db:
+        db.get(DecisionRow, ('restricted', 'v1')).corrected = False
         version = db.get(NoticeVersion, ('restricted','v1'))
         version.document = version.document | {'payload': version.document['payload'] | {
             'content':'面向计算机学院本科生。仅限2024届毕业生。'}}

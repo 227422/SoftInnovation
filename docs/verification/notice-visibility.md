@@ -2,121 +2,97 @@
 
 ## 当前实现
 
-- `runtime_registry.json` 保留原 60 个单位记录和 87 个启用栏目；这些栏目覆盖 46 个单位。湘雅医学院与国际教育学院改为 education 后，在用单位为 33 院级、13 校级。
-- 13 个校级单位为本科生院、研究生院、研招办、学工部、校团委、创新创业学院、图书馆、后勤保障部、校医院、党委保卫部、信息与网络中心、国际合作与交流处、教育基金会。
-- `sources/visibility.py` 区分发布归属和通知受众。轻合金、电气、人工智能、邓迪国际、国家卓越工程师、国际教育六个目录外教学单位保留独立 unit_id，未知来源不视为校级。
-- `student_visible` 共用门禁覆盖 v2 三视图、详情、已读，及 v1 列表、详情、关注与社区关联通知。仓储读取副本补齐全部 notice_sources.source_id，不修改采集原件或 HTTP 字段。
-- 非竞赛来源为本院或校级即可；已配置名单学院的竞赛只接受本院发布或本院人工名单主名/别名命中，校级发布不享豁免。首版计算机学院使用 28 项记录。仅历史背景或明确否定关联的赛事提及不构成本次匹配；缺赛道、地区、届次核验不阻止宽松匹配。严格 `match_contest`、认定角标和 Q4 保持原规则。
-- 明确学院、年级、入学届次限制先于来源/名单判断；相对“本院”绑定发布学院。无人工名单学院保留原竞赛温和准入。无学院时非竞赛只展示确定校级来源，竞赛不借用计算机名单；browse/following/详情不新增 422，订阅仍保留学籍门禁。
-- 默认 rules 需要正向学生对象或专属事务证据，正文够长不是准入证据；行政、教工和纯新闻排除，不确定为 review。本科生可以接收研究生通知。
+本轮基于 `99af4fe` 定向修复 1 项 P0 与 6 项 P1。只改后端、对应测试与文档；没有修改安卓、数据库表结构、公共 HTTP 字段、赛事表或语料，没有新增依赖、下载文件或操作运行库。
 
-## 存量重判
+- 两个仓储内部传递 `corrected`，共用 `student_visible` 对人工纠错只使用保存的 audience；null 保持未知，[] 保持无人适用，不从正文二次否决。自动判定仍结合明确正文身份限制；准入、来源、名单与订阅时效门禁不豁免。
+- 所有类别都要求存在本校登记来源，空来源或仅未知来源关闭。非竞赛限本院或校级；多栏目读取全部 notice_sources.source_id，任一本院或校级来源即可通过相应检查。
+- 竞赛按三种身份处理：未填学院只放校级发布；有名单学院只放本院发布或本院名单命中；无名单学院只放本院或校级发布。首版计算机学院仍为 28 项，其他学院不借用。
+- 上述规则共用于 v1/v2 列表、详情、关注、已读和社区关联通知。browse/following/详情不新增 422；subscribed 保留四项学籍门禁。公开 Card/Decision 字段不增加 corrected。
+- 白名单主名与别名合并、最长优先，长名后的否定不会被短称穿透。仅历史回顾不放行，当届赛事报名参考往届作品可以放行。严格 match_contest、角标与 Q4 不变。
+- 学生准入规则版本 1.2：数字日期的“日前”不是新闻信号；当前学生报名、申请、评选不因背景成绩或获奖资格排除。教师技能/资格/教育名称不直接等于教职工，学生主语须紧邻限制词，不把“学生实习安全培训仅限教师参加”当学生邀请。
+- 写卡、充值、补退选、退选、缓考、补考、体测、转专业及招募/招聘对象补入学生证据；真正教工专属、纯新闻、否定学生参与与正文不可读边界仍保留。
 
-来源和名单过滤在读取时生效。旧 `DecisionRow.topic/decision` 准入快照需要通过本机维护命令更新；本轮仅在测试数据库验证，未重写运行库。
+来源登记保持原 60 个单位记录与 87 个启用栏目，启用栏目覆盖 33 院级、13 校级。湘雅医学院和国际教育学院为 education；目录外六个教学单位继续保留独立 unit_id，不误作校级。
 
-从主仓根目录，在已有 Python 3.12 环境配置 `CAMPUS_DATABASE_URL` 后执行：
+## 回归证据
 
-```sh
-PYTHONPATH=backend/src:backend/notice_classifier python -m campus_backend.notice_decisions rejudge --dry-run
-PYTHONPATH=backend/src:backend/notice_classifier python -m campus_backend.notice_decisions rejudge
-```
+人工受众回归通过真实 `DecisionStore.correct` 维护入口提交（当前没有纠错 HTTP 路由），再完整调用学生 HTTP 接口，覆盖自动受众不可见→人工允许→再次纠错排除。另测 null、空列表、review/excluded、来源和名单门禁，以及不注入 DecisionStore 的旧服务调用。
 
-可重复传 `--notice-id NOTICE_ID` 限定通知，`--at` 接受带时区时间。输出 `scanned/changed/unchanged/skipped_corrected/skipped_stale` 及各准入状态计数；预览不写库。命令固定使用 rules，不因环境配置 cascade 而调用模型或网络。
+旧测试只调整受影响的样本设定：未填学院的通用阅读测试使用校级来源；需要检查自动正文限制的记录明确标记 corrected=False。人工纠错测试不伪造纠错结果。
 
-只重算当前可读版本，明确重新 infer_topics，同步旧分析中的准入、证据与生命周期。人工纠错默认跳过，赛事政策、历史原文、已读和关注均保留。计算继承原始 admitted_at，避免误缩短历史保留期；提交前复查原文、分析、收录时间与人工纠错状态，变化则跳过。判定内容未变不递增版本；相同结果重复运行不写新快照。无数据库迁移。
+指定语料保持原文、标签和行号，六条均验证为 eligible；这里只验证学生准入，不代表其他学校的通知能通过中南大学来源门禁。
 
-## 离线演示
+| 语料行 | 标题 | 核查点 |
+|---|---|---|
+| 1974 | 关于举办第十七届全国大学生市场调查与分析大赛校赛的通知 | 截止日期与历届赛事背景 |
+| 1554 | 关于做好上海大学2026届优秀毕业生评选工作的通知 | 荣获属于资格条件 |
+| 1541 | 关于开展广西师范大学第二届研究生教师技能大赛的通知 | 学生涉师赛事、仅限前的学生主语 |
+| 76 | 关于本科生自助办理火车票优惠卡写卡和充值的通知 | 写卡、充值 |
+| 1422 | 2026-2027-1学期通选课停开通知（第二批） | 补退选 |
+| 943 | 中国中车时代新材2024届春季校园招聘 | 招募对象 |
 
-快照共 5 条：2 条真实本院升学通知、1 条真实本院竞赛、1 条真实本院研究生奖励金公示，以及 1 条标题和正文明确标注“离线演示”的就业样例。真实样本复用已保存的公开原文；模拟就业无官网原文链接，不代表真实招聘。移除外院无关样本、纯行政报送样本及孤立详情；附件只保留公开字段。
+**最终定向回归：31 个测试文件，962 passed，无失败或跳过。** 包含模块 6 全部五个社区测试文件和架构检查；仅 1 条既有 Starlette/AnyIO 弃用警告。文档检查 8/8 通过；16 个改动 Python 文件解析成功，内部参数传递及 HTTP 字段边界经静态核查与回归验证，git diff --check 通过。独立复审发现的教师专属培训误放行、正文学生受众遗漏已补测试修正，限定复审无剩余必修项。
 
-后端测试按计算机学院身份重新判定每条样本，并校验四类齐全、来源归属、列表/详情配对和数量一致。安卓 `OfflineSnapshotTest` 同步验证数量与四类映射；本轮未修改安卓业务页面。
-
-## 验证与限制
-
-**最终定向回归 672 passed**，仅 1 条既有 Starlette/AnyIO 弃用警告。文档检查 `/usr/bin/python3 -m unittest tools/test_project_docs.py -v` **8/8 通过**；`git diff --check` 通过；改动 Python/JSON 完成解析检查，安卓测试改动完成静态核查。测试使用已有环境，没有下载依赖或新建虚拟环境。
-
-独立复审确认必修项闭合：学生参与的否定句不会成为正向证据；明确研究生对象能够准入；六个目录外学院的完整名称与“本院或计算机学院”分别正确处理；全日制等修饰词不遮盖年级/届次；被否定关联的赛事名不能放行无关赛事，另一项真正肯定的赛事仍可命中。重判保留原始收录时间，避免错误缩短竞赛历史保留期。
-
-本轮命令（已有 Python 3.12 环境，主仓根目录执行）：
+在已有 Python 3.12 环境，从主仓根目录复验：
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend/src:backend/notice_classifier python -m pytest -q \
-  backend/tests/test_source_visibility.py backend/tests/test_subscriptions.py \
-  backend/tests/test_notice_v2_api.py backend/tests/test_notice_v2_boundaries.py \
-  backend/tests/test_notice_api.py backend/tests/test_notice_read_api.py \
-  backend/tests/test_community_api.py backend/tests/test_notice_consistency.py \
-  backend/tests/test_notice_read_migration.py backend/tests/test_notice_decision_migration.py \
-  backend/tests/test_collection.py backend/tests/test_source_remediation.py \
-  backend/tests/test_subscription_contests.py backend/tests/test_contest_whitelist.py \
-  backend/tests/test_notice_audience.py backend/tests/test_admission_gate.py \
+  backend/tests/test_source_visibility.py backend/tests/test_source_remediation.py \
+  backend/tests/test_subscriptions.py backend/tests/test_subscription_contests.py \
+  backend/tests/test_contest_whitelist.py backend/tests/test_admission_gate.py \
   backend/tests/test_notice_student_scope.py backend/tests/test_notice_rejudge.py \
+  backend/tests/test_notice_corrected_visibility.py backend/tests/test_notice_v2_api.py \
+  backend/tests/test_notice_v2_boundaries.py backend/tests/test_notice_api.py \
+  backend/tests/test_notice_read_api.py backend/tests/test_notice_read_storage.py \
+  backend/tests/test_notice_read_migration.py backend/tests/test_notice_consistency.py \
+  backend/tests/test_notice_decision_migration.py backend/tests/test_notice_audience.py \
+  backend/tests/test_notice_classification.py backend/tests/test_notice_classification_enhancement.py \
+  backend/tests/test_notice_cascade.py backend/tests/test_follow_idempotence.py \
   backend/tests/test_offline_notice_visibility.py backend/tests/test_module3_components.py \
+  backend/tests/test_collection.py backend/tests/test_community_api.py \
+  backend/tests/test_community_boundaries.py backend/tests/test_community_migration.py \
+  backend/tests/test_community_rules.py backend/tests/test_community_store.py \
   backend/tests/test_architecture.py
 /usr/bin/python3 -m unittest tools/test_project_docs.py -v
 git diff --check
 ```
 
-额外尝试的旧 `test_source_audit.py` 有 8 个基线失败，均因基线缺失 `scripts/quality/audit_sources.py`，未恢复旧的一次性脚本。涉及归档恢复、空结果/未知/鉴权区分（三例）、登录跳转白名单、入口导航、来源计划覆盖与重试检查点。
+## 存量与未执行事项
 
-安卓本机没有可用 JDK/Android SDK，Gradle 编译与 Kotlin 单测未运行。具备仓库指定 JVM 工具链及 Android SDK 后，可从 `android/` 执行：
+来源、人工受众与名单过滤在读取时生效。旧自动准入快照需要维护者通过本机 rejudge 更新；本轮只在临时测试库验证，没有运行维护命令修改运行库。从主仓根目录配置 CAMPUS_DATABASE_URL 后可先预览：
 
 ```sh
-./gradlew :app:testDevDebugUnitTest --tests campus.app.core.data.OfflineSnapshotTest
-./gradlew :app:testDemoDebugUnitTest --tests campus.app.core.data.OfflineSnapshotTest
+PYTHONPATH=backend/src:backend/notice_classifier python -m campus_backend.notice_decisions rejudge --dry-run
 ```
+
+维护者确认预览后去掉 --dry-run 才会写库；--notice-id 可重复限定通知。重判固定 rules、不联网；保留人工修正、原始收录时间、原文历史、政策、已读与关注，结果不变不增版本。
+
+离线快照保持四类共 5 条（4 条真实本院样本与 1 条明确标注的模拟就业样例）；本轮只运行后端快照检查，未修改或编译安卓。既有工具链与真机联调待办不变。
+
+旧 test_source_audit.py 因基线缺 scripts/quality/audit_sources.py 的 8 个失败不属于本轮回归范围，本轮未重跑或恢复该脚本；现行来源隔离与来源修复测试已纳入上述命令。
 
 ## 本次文件清单
 
-共 51 个文件；详情快照删除表示移除不符合新口径的旧样本。
+共 21 个文件：8 个后端实现、8 个测试、5 份文档。
 
-- 修改：`android/app/src/main/assets/offline/details/14f2a1248fc0806753768f7103ab315849b7861d.json`
-- 新增：`android/app/src/main/assets/offline/details/1a9e1f0baec1240a70d21c10d7eedb094f0b200b.json`
-- 删除：`android/app/src/main/assets/offline/details/1cc118a161ee1e612eb37fe14f19876a11d34cfe.json`
-- 新增：`android/app/src/main/assets/offline/details/2a3f6473e4b903038056989816f0d6e4f7f58700.json`
-- 删除：`android/app/src/main/assets/offline/details/2d49ed0c3e06ed0c1ffa048c3a815298fafac7f2.json`
-- 删除：`android/app/src/main/assets/offline/details/6b8689812136e6075c6e688328ff952dd03eca72.json`
-- 删除：`android/app/src/main/assets/offline/details/7230990796f1d0a73bc1f3e74c1dcb508c338528.json`
-- 删除：`android/app/src/main/assets/offline/details/7d30641362d8cfc5b8a553bcd8529f896cb46343.json`
-- 删除：`android/app/src/main/assets/offline/details/8408534ae45fb8418c0b136781645ee7270df246.json`
-- 修改：`android/app/src/main/assets/offline/details/85ed7e60523cf37e7a8baef209715558c044e122.json`
-- 删除：`android/app/src/main/assets/offline/details/8a9cff07080bdb2ee8ff63193eaa39cf67df42e1.json`
-- 删除：`android/app/src/main/assets/offline/details/8cfcf391768837349480444d9dfd4ae936c570e9.json`
-- 删除：`android/app/src/main/assets/offline/details/9de68345b27e9118bb16271b6ef303fccf31478f.json`
-- 删除：`android/app/src/main/assets/offline/details/a380605bb277f5ab416921067b7cc5b61e526beb.json`
-- 删除：`android/app/src/main/assets/offline/details/aed020f3c5899eb431b4161cb8ddb71784be2b27.json`
-- 删除：`android/app/src/main/assets/offline/details/c5e4e7bdaef72ac2f6b41adba17086bff8719cfc.json`
-- 删除：`android/app/src/main/assets/offline/details/dddd4aa2ea0c4508eef904cc297d026a14ade252.json`
-- 新增：`android/app/src/main/assets/offline/details/demo-cse-employment.json`
-- 删除：`android/app/src/main/assets/offline/details/ee9b6cf9d4ba5c67ed636ef992a20ce56184abc4.json`
-- 删除：`android/app/src/main/assets/offline/details/f0df8a18b71b345d539c1b684fb8f3703d20c037.json`
-- 修改：`android/app/src/main/assets/offline/feed.json`
-- 修改：`android/app/src/test/java/campus/app/core/data/OfflineSnapshotTest.kt`
-- 修改：`backend/src/campus_backend/classification/admission.py`
-- 修改：`backend/src/campus_backend/classification/student_scope.py`
-- 修改：`backend/src/campus_backend/notice_decisions/__main__.py`
-- 修改：`backend/src/campus_backend/notice_decisions/contests.py`
-- 修改：`backend/src/campus_backend/notice_decisions/eligibility.py`
-- 新增：`backend/src/campus_backend/notice_decisions/persistence/rejudge.py`
-- 修改：`backend/src/campus_backend/notice_decisions/persistence/repository.py`
-- 修改：`backend/src/campus_backend/notices/persistence/repository.py`
-- 新增：`backend/src/campus_backend/notices/persistence/source_context.py`
-- 修改：`backend/src/campus_backend/notices/service.py`
-- 修改：`backend/src/campus_backend/sources/data/runtime_registry.json`
-- 新增：`backend/src/campus_backend/sources/visibility.py`
-- 修改：`backend/src/campus_backend/subscriptions/query.py`
-- 修改：`backend/tests/test_admission_gate.py`
-- 新增：`backend/tests/test_contest_whitelist.py`
-- 修改：`backend/tests/test_notice_api.py`
-- 修改：`backend/tests/test_notice_audience.py`
-- 新增：`backend/tests/test_notice_rejudge.py`
-- 修改：`backend/tests/test_notice_student_scope.py`
-- 修改：`backend/tests/test_notice_v2_api.py`
-- 新增：`backend/tests/test_offline_notice_visibility.py`
-- 新增：`backend/tests/test_source_visibility.py`
-- 修改：`backend/tests/test_subscriptions.py`
-- 新增：`docs/verification/notice-visibility.md`
-- 修改：`docs/技术实现记录.md`
-- 修改：`docs/项目进度简报.md`
-- 修改：`产品说明-2026-11-28.md`
-- 修改：`工程各模块交付要求.md`
-- 修改：`项目板块划分简要.md`
+- `backend/src/campus_backend/classification/student_scope.py`
+- `backend/src/campus_backend/notice_decisions/contests.py`
+- `backend/src/campus_backend/notice_decisions/persistence/repository.py`
+- `backend/src/campus_backend/notices/persistence/repository.py`
+- `backend/src/campus_backend/notices/service.py`
+- `backend/src/campus_backend/notices/v2_service.py`
+- `backend/src/campus_backend/subscriptions/query.py`
+- `backend/src/campus_backend/subscriptions/service.py`
+- `backend/tests/test_admission_gate.py`
+- `backend/tests/test_contest_whitelist.py`
+- `backend/tests/test_notice_api.py`
+- `backend/tests/test_notice_corrected_visibility.py`（新增）
+- `backend/tests/test_notice_student_scope.py`
+- `backend/tests/test_notice_v2_api.py`
+- `backend/tests/test_source_visibility.py`
+- `backend/tests/test_subscriptions.py`
+- `docs/verification/notice-visibility.md`
+- `docs/技术实现记录.md`
+- `docs/项目进度简报.md`
+- `产品说明-2026-11-28.md`
+- `工程各模块交付要求.md`

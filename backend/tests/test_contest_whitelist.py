@@ -172,6 +172,35 @@ def test_explicitly_unrelated_mentions_cannot_supply_whitelist_evidence(content)
 
 
 @pytest.mark.parametrize('content', [
+    '本次活动与挑战杯全国大学生课外学术科技作品竞赛无关。',
+    '本次活动与挑战杯中国大学生创业计划竞赛没有关系。',
+    '挑战杯全国大学生课外学术科技作品竞赛与本次活动无关。',
+])
+def test_short_alias_cannot_bypass_denial_after_the_full_name(content):
+    assert whitelist('校园棋艺大赛报名通知', content) is False
+
+
+@pytest.mark.parametrize('current', ['本届', '本次', '当届'])
+@pytest.mark.parametrize('template', [
+    '{current}全国大学生数学建模竞赛报名时可参考往届作品。',
+    '蓝桥杯{current}赛事报名时可参考历届获奖作品。',
+    '{current}挑战杯全国大学生课外学术科技作品竞赛报名可参考往年作品。',
+])
+def test_current_registration_can_reference_historical_works(current, template):
+    assert whitelist('报名通知', template.format(current=current)) is True
+
+
+@pytest.mark.parametrize('content', [
+    '去年全国大学生数学建模竞赛获得一等奖。',
+    '去年蓝桥杯获得一等奖的同学可报名本次校园棋艺大赛。',
+    '本次校园棋艺大赛邀请去年蓝桥杯获得一等奖的同学报名。',
+    '去年蓝桥杯报名时参考了往届作品。',
+])
+def test_historical_awards_or_registration_do_not_supply_current_evidence(content):
+    assert whitelist('校园活动通知', content) is False
+
+
+@pytest.mark.parametrize('content', [
     '本次报名不包含蓝桥杯，但包含全国大学生数学建模竞赛。',
     '本次报名不包含蓝桥杯而是全国大学生数学建模竞赛。',
     '本次报名不包含蓝桥杯且包括全国大学生数学建模竞赛。',

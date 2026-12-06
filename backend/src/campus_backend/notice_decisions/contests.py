@@ -116,6 +116,19 @@ def _whitelist_denied(sentence, name, start, end):
                 or WHITELIST_DENIED_AFTER.match(after))
 
 
+def _whitelist_historical(sentence, name, start, end):
+    """Current registration may cite old works; a historical event is still inert."""
+    if not WHITELIST_HISTORY.search(sentence, start, end):
+        return False
+    before, after = sentence[start:name.start()], sentence[name.end():end]
+    if WHITELIST_HISTORY.search(before):
+        return True
+    current = r'(?:本届|本次|当届)(?:赛事|竞赛)?'
+    registering = (re.search(rf'{current}(?:的)?$', before) and re.match(r'(?:的)?报名', after)
+                   or re.match(rf'(?:的)?{current}(?:的)?报名', after))
+    return not registering
+
+
 def match_contest_whitelist(payload: dict, catalog: Mapping[str, Contest]) -> bool:
     """Match this college's event families, independently of strict recognition.
 
@@ -127,28 +140,29 @@ def match_contest_whitelist(payload: dict, catalog: Mapping[str, Contest]) -> bo
         texts.append(payload.get('content') or '')
         texts.extend(segment.get('text') or '' for segment in payload.get('segments') or [])
     families = {rule.name for rule in catalog.values()}
-    patterns = [re.compile(f'(?:{family})|(?:{WHITELIST_ALIASES[family]})')
-                if family in WHITELIST_ALIASES else re.compile(family)
-                for family in families]
+    if not families:
+        return False
+    names = families | {WHITELIST_ALIASES[family] for family in families if family in WHITELIST_ALIASES}
+    # One longest-first scan prevents another family's short alias from retrying a denied full name.
+    pattern = re.compile('|'.join(f'(?:{name})' for name in sorted(names, key=len, reverse=True)))
     for text in texts:
         # Split before normalizing so a line break remains a context boundary.
         for sentence in re.split(r'[。；;！!？?\n]+', text):
             sentence = EDITION.sub('', _normalize(sentence))
-            for pattern in patterns:
-                for name in pattern.finditer(sentence):
-                    before = list(WHITELIST_CLAUSE.finditer(sentence, 0, name.start()))
-                    after = WHITELIST_CLAUSE.search(sentence, name.end())
-                    start = before[-1].end() if before else 0
-                    end = after.start() if after else len(sentence)
-                    if before:
-                        previous = before[-2].end() if len(before) > 1 else 0
-                        prefix = sentence[previous:before[-1].start()]
-                        # A detached time phrase ("去年，…") still modifies this clause.
-                        if re.fullmatch(rf'(?:在|于)?(?:{WHITELIST_HISTORY.pattern})(?:中|时)?', prefix):
-                            start = previous
-                    if (not WHITELIST_HISTORY.search(sentence, start, end)
-                            and not _whitelist_denied(sentence, name, start, end)):
-                        return True
+            for name in pattern.finditer(sentence):
+                before = list(WHITELIST_CLAUSE.finditer(sentence, 0, name.start()))
+                after = WHITELIST_CLAUSE.search(sentence, name.end())
+                start = before[-1].end() if before else 0
+                end = after.start() if after else len(sentence)
+                if before:
+                    previous = before[-2].end() if len(before) > 1 else 0
+                    prefix = sentence[previous:before[-1].start()]
+                    # A detached time phrase ("去年，…") still modifies this clause.
+                    if re.fullmatch(rf'(?:在|于)?(?:{WHITELIST_HISTORY.pattern})(?:中|时)?', prefix):
+                        start = previous
+                if (not _whitelist_historical(sentence, name, start, end)
+                        and not _whitelist_denied(sentence, name, start, end)):
+                    return True
     return False
 
 

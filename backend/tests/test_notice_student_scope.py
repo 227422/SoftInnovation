@@ -96,3 +96,49 @@ def test_unavailable_body_cannot_create_student_participation_exception():
         'body_status': 'unavailable',
     })
     assert result['status'] == 'excluded'
+
+
+@pytest.mark.parametrize('matter', ['教师技能大赛', '教师资格考试', '教师教育技能竞赛'])
+def test_student_subject_precedes_teacher_words_in_contest_and_exam_names(matter):
+    notice = {'title': f'研究生{matter}通知',
+              'content': f'各专业研究生仅限参加对应组别的{matter}。', 'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'not_excluded'
+
+
+@pytest.mark.parametrize('matter', ['教师技能大赛', '教师资格考试', '教师教育技能竞赛'])
+def test_teacher_words_in_event_names_do_not_identify_a_staff_audience(matter):
+    notice = {'title': f'研究生{matter}通知',
+              'content': f'仅限{matter}报名人员参加。', 'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'not_excluded'
+
+
+@pytest.mark.parametrize('limit', ['仅限', '只限', '限于'])
+@pytest.mark.parametrize('subject', ['研究生', '各专业研究生', '各专业研究生代表'])
+def test_student_subject_before_limit_is_not_a_staff_audience_without_an_action_word(limit, subject):
+    notice = {'title': '研究生项目安排',
+              'content': f'{subject}{limit}对应组别的教师指导项目。', 'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'not_excluded'
+
+
+@pytest.mark.parametrize('statement', [
+    '仅限在职教师报名。', '仅限教职工参加。', '办理对象只限辅导员。',
+    '研究生无需参加。仅限在职教师报名。',
+    '研究生\n仅限在职教师报名。',
+])
+def test_explicit_staff_audience_remains_excluded(statement):
+    notice = {'title': '本期办理安排', 'content': statement, 'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'excluded'
+
+
+def test_date_deadline_is_not_the_news_time_word():
+    notice = {'title': '本届活动安排',
+              'content': '项目已成功举办16届，本届材料须在2026年12月31日前提交。',
+              'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'not_excluded'
+
+
+@pytest.mark.parametrize('time_word', ['日前', '近日'])
+def test_actual_past_news_time_word_remains_excluded(time_word):
+    notice = {'title': '学院活动动态', 'content': f'{time_word}学院成功举办交流活动。',
+              'body_status': 'complete'}
+    assert assess_student_scope(notice)['status'] == 'excluded'

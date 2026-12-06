@@ -1,5 +1,7 @@
 """模块三前两步：证据体检与学生准入。"""
 from datetime import datetime
+import json
+from pathlib import Path
 
 import pytest
 
@@ -67,6 +69,13 @@ def test_student_mentions_do_not_admit_administration_or_news(title, body):
                for item in result['evidence'])
 
 
+@pytest.mark.parametrize('limit', ['仅限', '只限', '限于'])
+def test_student_safety_training_for_teachers_does_not_treat_its_topic_as_the_audience(limit):
+    body = (f'本次学生实习安全培训{limit}教师参加。请各学院认真核对参加人员信息，'
+            '由学院统一提交名单，培训结束后按照工作要求落实管理责任，后续工作安排另行通知。')
+    assert assess_admission(payload('学生实习安全培训通知', body))['status'] == 'excluded'
+
+
 @pytest.mark.parametrize('title,body', [
     ('师生共同出国交流活动报名通知',
      '欢迎全校学生和教师报名参加本次交流活动，请有意参加的同学在12月5日前提交申请。'
@@ -103,6 +112,8 @@ def test_bare_student_mention_without_a_student_matter_requires_review():
     '本次活动禁止学生申请。',
     '请学生不要申请此次活动。',
     '本次活动不适用于在校研究生。',
+    '请同学不要充值。',
+    '本次招聘对象不包含应届毕业生。',
 ])
 def test_negated_student_participation_is_not_positive_evidence(statement):
     body = statement + ('本次活动的时间安排与材料要求以官方通知为准。相关信息已经公布，'
@@ -172,6 +183,76 @@ def test_news_with_a_real_followup_student_invitation_is_not_pure_news():
             '请有意参加的同学在12月5日前提交报名信息。学院将统一安排活动场地，'
             '参加人员应提前核对个人信息，具体时间安排另行公布。')
     assert assess_admission(payload('我校团队取得佳绩暨经验分享会报名通知', body))['status'] == 'eligible'
+
+
+@pytest.mark.parametrize('line_number', [1974, 1554, 1541, 76, 1422, 943])
+def test_original_student_notices_remain_eligible(line_number):
+    corpus = (Path(__file__).resolve().parents[2]
+              / 'docs/quality/corpus/module3-student/labeled-notices-3354.jsonl')
+    with corpus.open(encoding='utf-8') as source:
+        row = next(json.loads(line) for number, line in enumerate(source, 1)
+                   if number == line_number)
+    notice = payload(row['title'], row['body'])
+    result = assess_admission(notice)
+    assert result['status'] == 'eligible', (row['title'], result)
+    assert all(item['quote'] in notice[item['source']] for item in result['evidence'])
+
+
+@pytest.mark.parametrize('title,statement', [
+    ('大学生市场调查大赛报名通知', '本赛事已成功举办16届。近日发布本届安排，参赛对象为全校本科生。'),
+    ('优秀毕业生评选通知', '申请条件包括曾荣获校级荣誉，材料在12月31日前提交。'),
+    ('学生评选申请通知', '近日启动本届评选，申请条件包括曾荣获校级荣誉。'),
+])
+def test_active_student_notices_are_not_news_because_of_background_achievements(title, statement):
+    body = statement + ('申请人应按公布的时间安排准备材料，认真核对个人信息，'
+                        '学院将统一审核并公布结果，后续如有调整将通过官方网站另行通知。')
+    assert assess_admission(payload(title, body))['status'] == 'eligible'
+
+
+def test_explicit_body_student_application_takes_priority_over_background_award_news():
+    body = ('近日启动本届评选，申请条件包括曾荣获校级荣誉。符合条件的学生可以提交申请，'
+            '申请人应按公布的时间安排准备材料，认真核对个人信息，学院将统一审核并公布结果，'
+            '后续如有调整将通过官方网站另行通知。')
+    assert assess_admission(payload('本届评选工作安排', body))['status'] == 'eligible'
+
+
+@pytest.mark.parametrize('title,body', [
+    ('市场调查大赛报名通知',
+     '本赛事已成功举办16届。近日发布本届报名安排，参赛对象为全校本科生。'
+     '报名材料由学院统一审核，具体时间要求和作品格式以官方网站说明为准，后续安排另行通知。'),
+    ('关于本年度评选工作的通知',
+     '本次评选面向全校本科生。近日启动申请，申请条件包括曾荣获校级荣誉。'
+     '申请材料由学院统一审核，相关结果将在官网公示，后续安排另行通知。'),
+])
+def test_current_notice_can_identify_its_student_audience_in_the_body(title, body):
+    assert assess_admission(payload(title, body))['status'] == 'eligible'
+
+
+@pytest.mark.parametrize('title,audience', [
+    ('市场调查大赛报名通知', '本次不面向全校本科生。'),
+    ('市场调查大赛报名活动回顾', '本次参赛对象为全校本科生。'),
+])
+def test_news_or_negated_body_audience_does_not_become_a_current_student_notice(title, audience):
+    body = ('本赛事已成功举办16届。近日发布本届活动报道，' + audience
+            + '参赛团队分享了备赛经验，充分展示了学校创新教育的成果。'
+            '本次赛事已经圆满结束，报道由宣传部门发布。')
+    assert assess_admission(payload(title, body))['status'] == 'excluded'
+
+
+@pytest.mark.parametrize('matter', ['补写卡', '充值', '补退选', '退选', '缓考', '补考', '体测', '转专业'])
+def test_student_daily_service_requests_are_positive_evidence(matter):
+    body = (f'请同学根据需要完成{matter}，认真核对个人信息。'
+            '相关办理要求和时间安排已经公布，由学院统一核对材料并给出答复，'
+            '具体安排以官方网站后续通知为准。')
+    assert assess_admission(payload('本学期办理安排', body))['status'] == 'eligible'
+
+
+@pytest.mark.parametrize('label', ['招募对象', '招聘对象'])
+def test_graduate_recruitment_audience_is_positive_evidence(label):
+    body = (f'{label}：2027届应届毕业生。'
+            '应聘人员应通过网上入口投递简历，公司将统一安排笔试和面试，'
+            '录用后提供岗前培训和职业发展支持，具体时间安排以官方网站后续通知为准。')
+    assert assess_admission(payload('春季校园招聘', body))['status'] == 'eligible'
 
 
 @pytest.mark.parametrize('body_status', ['title_only', 'unavailable', 'restricted', 'login_required'])

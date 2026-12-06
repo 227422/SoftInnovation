@@ -113,7 +113,7 @@ class DecisionStore:
             decision = (_present(row, source.document, now) if row else
                         _automatic(db, source.document, _legacy_topic(source.document), now=now))
             document = with_source_ids(source.document, source_ids_for(db, notice))
-            return dict(decision=decision, document=document,
+            return dict(decision=decision, document=document, corrected=bool(row and row.corrected),
                         latest_version=notice.latest_version, edition=row.edition if row else None,
                         policies=_policies(db, decision['contest_id']) if decision['contest_id'] else [])
 

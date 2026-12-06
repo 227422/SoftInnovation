@@ -5,28 +5,31 @@ administrative or news exclusion. Positive admission needs audience or matter ev
 """
 import re
 
-VERSION = '1.1'
+VERSION = '1.2'
 _STUDENT = (r'(?:(?:本科生|研究生|硕士生|博士生|毕业生|大学生)(?!院|处|办|工作|管理)'
             r'|同学|师生|学生(?!工作|管理|事务|处|办公室))')
-_ACTION = r'(?:报名|申请|参加|提交|填报|办理|领取|参赛|应聘|投递|选课)'
+_STUDENT_SUBJECT = rf'{_STUDENT}(?:代表)?[ \t]*'
+_DAILY_SERVICE = r'(?:补?写卡|充值|补退选|退选|缓考|补考|体测|转专业)'
+_ACTION = rf'(?:报名|申请|参加|提交|填报|办理|领取|参赛|应聘|投递|选课|{_DAILY_SERVICE})'
 # A direct invitation/request establishes participation; merely mentioning the
 # beneficiaries of procurement or a student-affairs office does not.
 _STUDENT_ACTION = re.compile(
     rf'(?:欢迎|请)[^。；;！？!?\n，,]{{0,15}}{_STUDENT}[^。；;！？!?\n，,]{{0,20}}{_ACTION}'
     rf'|{_STUDENT}[^。；;！？!?\n，,]{{0,12}}(?:均可|可以|可|须|应|需|请|务必)[^。；;！？!?\n，,]{{0,12}}{_ACTION}'
+    rf'|{_STUDENT_SUBJECT}(?:仅限|只限|限于)[^。；;！？!?\n，,]{{0,12}}{_ACTION}'
     rf'|{_STUDENT}(?:报名|申请)截止')
 _NEGATED_ACTION = re.compile(
-    r'无需|无须|不得|不能|不可|不需|不必|不再|不要|禁止|严禁|请勿|未开放'
+    r'无需|无须|不得|不能|不可|不需|不必|不再|不要|不包含|不包括|禁止|严禁|请勿|未开放'
     r'|(?:不|未)(?:予以)?(?:面向|适用|允许|接受|开放|准许)')
 _CLAUSE_BOUNDARY = re.compile(r'[。；;！？!?\n，,]|但是|然而|不过|但|而')
 _STUDENT_AUDIENCE = re.compile(
-    rf'(?:面向(?:对象)?|适用于|仅限|只限|限于|(?:申请|报名|参加|活动|参赛|参与|适用)对象)[：:为是]?\s*'
+    rf'(?:面向(?:对象)?|适用于|仅限|只限|限于|(?:申请|报名|参加|活动|参赛|参与|适用|招募|招聘)对象)[：:为是]?\s*'
     rf'[^。；;！？!?\n，,]{{0,25}}{_STUDENT}'
     rf'|请[^。；;！？!?\n，,]{{0,12}}{_STUDENT}[^。；;！？!?\n，,]{{0,18}}(?:查阅|核对|上课|咨询|遵守|留意)')
 _STUDENT_MATTER = re.compile(
     r'奖助学金|奖学金|助学金|助学贷款|勤工助学|推荐免试|推免|保研|研究生招生|研究生入学考试'
     r'|教师资格(?:考试|证考试)|学生(?:宿舍|实习)(?:管理|安全|纪律|规定)'
-    rf'|{_STUDENT}[^。；;！？!?\n，,]{{0,18}}(?:竞赛|大赛|报名|申请|选拔|招募|招聘|选课|考试|交流|交换|评选|评优|公示|名单)')
+    rf'|{_STUDENT}[^。；;！？!?\n，,]{{0,18}}(?:竞赛|大赛|报名|申请|选拔|招募|招聘|选课|考试|交流|交换|评选|评优|公示|名单|{_DAILY_SERVICE})')
 _PUBLICATION = re.compile(r'公示|名单|评优|评选结果')
 _STUDENT_RESULT = re.compile(
     r'(?:本科生|研究生)[：:]|\d+名(?:同学|学生)(?:列为|拟推荐)|班级推荐|\d{4}(?:班|团支部)')
@@ -39,7 +42,7 @@ _TECHNICAL_TITLE = re.compile(r'(?:专业技术职务|职称)(?:评审|评定|�
 _STAFF_CHECKUP = re.compile(r'(?:教职工|在职职工|离退休职工)[^。；\n]{0,10}(?:集中)?体检')
 _STAFF_HIRING = re.compile(r'(?:公派|外派|海外)[^。；\n]{0,12}教师(?:岗位)?(?:招聘|遴选|选派)')
 _STAFF_MATTER = re.compile(r'(?:教职工|职工|教师|辅导员|学生工作干部)[^。；\n]{0,12}(?:培训|考核|绩效|薪酬|考勤|岗位聘任)')
-_STAFF_ONLY = re.compile(r'(?:仅限|只限|限于)[^。；;！？!?\n，,]{0,10}(?:教职工|职工|教师|辅导员)[^。；;！？!?\n，,]*')
+_STAFF_ONLY = re.compile(r'(?:仅限|只限|限于)[^。；;！？!?\n，,]{0,10}(?:教职工|职工|教师(?!技能|资格|教育)|辅导员)[^。；;！？!?\n，,]*')
 _PROCUREMENT = re.compile(r'(?:招标|采购|询价|竞争性磋商|中标|成交)(?:公告|公示|结果|项目|公告栏)?')
 _ADMIN_MEETING = re.compile(r'(?:党政联席|党委|行政办公|工作|管理|专题)[^。；\n]{0,10}(?:会议|座谈会)')
 _ADMIN_REPORT = re.compile(r'(?:报送|提交|填报)[^。；\n]{0,20}(?:工作总结|年度总结|工作计划|人员考核|经费预算)')
@@ -107,13 +110,19 @@ def assess_student_scope(notice):
     checkup = _STAFF_CHECKUP.search(title)
     hiring = _STAFF_HIRING.search(title)
     staff_matter = _STAFF_MATTER.search(title)
+    # 仅接受紧邻“仅限”的学生主语，不能把“学生实习安全培训”当作学生本人。
     staff_only = next((match for match in _STAFF_ONLY.finditer(content)
-                       if not re.search(_STUDENT, match.group(0))), None)
+                       if not (re.search(rf'{_STUDENT_SUBJECT}\Z', content[:match.start()])
+                               or re.search(_STUDENT, match.group(0)))), None)
     procurement = _PROCUREMENT.search(title)
     meeting = _ADMIN_MEETING.search(title)
     report = _ADMIN_REPORT.search(title)
     news = _NEWS.search(title)
     news_body = _NEWS.search(content)
+    # 当前学生报名、申请、评选通知中的历届成绩或获奖资格，不是纯新闻。
+    student_notice = ((_positive_match(_STUDENT_MATTER, title)
+                       or _positive_match(_STUDENT_AUDIENCE, content))
+                      and re.search(r'(?:报名|申请|评选).*(?:通知|安排|办法|指南)', title))
     if travel:
         reason = '明确为职工出国/出访手续或工作交接材料'
         evidence = [{'source': 'title', 'quote': travel.group(0)}]
@@ -152,7 +161,8 @@ def assess_student_scope(notice):
     elif news:
         reason = '活动成果或新闻报道，未发现学生可参与的事项'
         evidence = [{'source': 'title', 'quote': news.group(0)}]
-    elif news_body and re.search(r'报道|近日|日前', content):
+    elif (news_body and not student_notice
+          and re.search(r'报道|近日|(?<![\d一二三四五六七八九十])日前', content)):
         reason = '正文为已发生的活动成果报道，未发现学生可参与的事项'
         evidence = [{'source': 'content', 'quote': news_body.group(0)}]
     else:

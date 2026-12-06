@@ -7,7 +7,7 @@ from campus_backend.notice_decisions.audience import audience_match, normalize_a
 from campus_backend.notice_decisions.contests import match_contest_whitelist
 from campus_backend.questionnaire.catalog import load_questionnaire_catalog
 from campus_backend.questionnaire.projection import project
-from campus_backend.sources.visibility import bind_relative_college, publication_matches
+from campus_backend.sources.visibility import bind_relative_college, publication_matches, publication_units
 from .contests import COLLEGE_CONTESTS, contest_features
 from .cursor import fingerprint
 
@@ -19,24 +19,36 @@ def notice_identity(profile, user_id=None, answers=None):
     return project(load_questionnaire_catalog(), answers or {}, identity | {'user_id': user_id})['for_notices']
 
 
-def student_visible(decision, identity, payload):
+def student_visible(decision, identity, payload, *, corrected=False):
     """Apply shared identity exclusions, then publication/college contest scope."""
     school = identity.get('school_id')
     if school and payload.get('school_id') and school != payload['school_id']:
         return False
     if decision['admission'] != 'eligible':
         return False
+    if not any(unit['school_id'] == school for unit in publication_units(payload)):
+        return False
     if payload.get('body_status') in ('title_only', 'unavailable', 'restricted', 'login_required'):
         payload = payload | {'content': '', 'segments': []}
-    bound = bind_relative_college(payload)
-    if (audience_match(normalize_audience(decision['audience'], bound), identity) == 'mismatch'
-            or audience_match(normalize_audience(None, bound), identity) == 'mismatch'):
-        return False
+    if corrected:
+        # The saved audience is authoritative, including None (unknown) and [].
+        if audience_match(decision['audience'], identity) == 'mismatch':
+            return False
+    else:
+        bound = bind_relative_college(payload)
+        if (audience_match(normalize_audience(decision['audience'], bound), identity) == 'mismatch'
+                or audience_match(normalize_audience(None, bound), identity) == 'mismatch'):
+            return False
     own, school_source = publication_matches(payload, identity)
     if decision.get('category') != 'competition':
         return own or school_source
-    catalog = COLLEGE_CONTESTS.get(identity.get('college_id'))
-    return catalog is None or own or match_contest_whitelist(payload, catalog)
+    college = identity.get('college_id')
+    if not college:
+        return school_source
+    catalog = COLLEGE_CONTESTS.get(college)
+    if catalog is None:
+        return own or school_source
+    return own or match_contest_whitelist(payload, catalog)
 
 
 def time_key(published_at, notice_id):
@@ -98,7 +110,8 @@ def select_page(notices, decisions, cursors, identity, *, now, view, eligible,
         if (last is not None and sort <= last) or (only_ids is not None and notice_id not in only_ids):
             continue
         context = decisions.subscription_context(notice_id, now=now)
-        if context is None or not eligible(context['decision'], identity, context['document']['payload'], now):
+        if context is None or not eligible(context['decision'], identity, context['document']['payload'], now,
+                                           corrected=context['corrected']):
             continue
         ref = notice_ref(identity, context)
         if not matches_filters(ref, category, q4_match, contest_badge):

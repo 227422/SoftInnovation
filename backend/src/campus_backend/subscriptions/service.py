@@ -7,11 +7,13 @@ from .cursor import CursorCodec
 from .query import CATEGORIES, notice_identity, select_page, student_visible, time_key
 
 
-def subscription_eligible(decision, identity, payload, now, *, strict=False, updating=False):
+def subscription_eligible(decision, identity, payload, now, *, strict=False, updating=False, corrected=False):
     """Q2/identity/time gate only; strict is not a complete delivery authorization."""
-    if not student_visible(decision, identity, payload) or decision['category'] not in identity['notice_categories']:
+    if (not student_visible(decision, identity, payload, corrected=corrected)
+            or decision['category'] not in identity['notice_categories']):
         return False
-    if strict and audience_match(normalize_audience(decision['audience'], payload), identity) != 'match':
+    audience = decision['audience'] if corrected else normalize_audience(decision['audience'], payload)
+    if strict and audience_match(audience, identity) != 'match':
         return False
     if decision['open_state'] == 'closed' or (strict and decision['open_state'] != 'open'):
         return False
