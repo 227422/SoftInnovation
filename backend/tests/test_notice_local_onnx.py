@@ -4,8 +4,9 @@ from campus_backend.notice_decisions import decide, decide_many
 from notice_decision_samples import document
 
 
-def test_missing_model_keeps_even_a_rule_recognized_notice_in_review(monkeypatch):
-    monkeypatch.delenv('CAMPUS_NOTICE_ONNX_DIR', raising=False)
+def test_missing_model_keeps_even_a_rule_recognized_notice_in_review(monkeypatch, tmp_path):
+    # 目录为空即代表「模型包未放置」，与机器上是否装了默认模型包无关。
+    monkeypatch.setenv('CAMPUS_NOTICE_ONNX_DIR', str(tmp_path))
     value = decide(document('大学生数学建模竞赛报名', '面向全校本科生。'), backend='local_onnx')
     assert (value['admission'], value['category']) == ('review', None)
 

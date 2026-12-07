@@ -70,7 +70,8 @@ def test_real_server_process_restart_preserves_cookie_profile_and_preference_rep
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     root = Path(__file__).resolve().parents[1]
-    env = dict(os.environ, CAMPUS_DATABASE_URL=settings.database_url, PYTHONPATH=str(root / 'src'), PYTHONDONTWRITEBYTECODE='1')
+    pythonpath = os.pathsep.join([str(root / 'src'), str(root / 'notice_classifier')])
+    env = dict(os.environ, CAMPUS_DATABASE_URL=settings.database_url, PYTHONPATH=pythonpath, PYTHONDONTWRITEBYTECODE='1')
     command = [sys.executable, '-m', 'campus_backend', 'serve', '--dev', '--port', str(port)]
     url = f'http://127.0.0.1:{port}'
     log = open(tmp_path / 'server.log', 'w+')

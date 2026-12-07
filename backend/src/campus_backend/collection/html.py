@@ -213,7 +213,9 @@ def parse_detail(html, source, url):
     if body is None:
         raise ParseError('未找到已知正文区域，等待适配官网结构')
     page_text = soup.get_text(' ',strip=True)
-    match = re.search(r'(?:发布时间|发布日期|发布于|日期|时间)\s*[:：]?\s*('+DATE.pattern+r')',page_text)
+    # 只认明确的发布字段。正文里的「项目时间」「截止时间」「当地时间」都是事项时限，
+    # 拿来当发布时间会把通知顶到列表最前面，宁可留空交给列表页日期。
+    match = re.search(r'(?:发布时间|发布日期|发布于|发稿时间|更新日期|更新时间)\s*[:：]?\s*('+DATE.pattern+r')',page_text)
     published_at = _date(match.group()) if match else None
     if source.get('published_selector'):
         publication_node=soup.select_one(source['published_selector'])

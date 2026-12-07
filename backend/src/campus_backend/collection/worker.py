@@ -25,6 +25,13 @@ MAX_ITEMS_PER_SOURCE = int(os.environ.get('CAMPUS_MAX_ITEMS_PER_SOURCE', '40'))
 # 只收最近多少天内发布的条目。栏目列表页常把几年前的旧公告挂在末尾，
 # 全部收进来只会稀释正文质量；0 表示不过滤（历史回补时需要）。
 PUBLISH_WINDOW_DAYS = int(os.environ.get('CAMPUS_PUBLISH_WINDOW_DAYS', '0'))
+# 采集时间下限：更早的条目不再抓取、不再入库。学生只看近期通知，历史公告没有使用价值。
+# 留空表示不设下限；到期需要回补历史时把它清空即可。
+PUBLISH_SINCE_DEFAULT = '2026-11-01'
+
+
+def publish_since():
+    return os.environ.get('CAMPUS_PUBLISH_SINCE', PUBLISH_SINCE_DEFAULT).strip()
 # 附件识别失败后的重试上限。源站把附件链接写错、返回 404、或用站外短链时，
 # 重试多少次都不会成功，无上限重试只会让同一个僵尸任务在每轮巡检里反复失败。
 # 递增退避下 5 次约覆盖一小时，足够跨过真正的识别服务抖动。
@@ -50,6 +57,8 @@ class CollectorWorker:
             # 没有日期的条目保留：有些栏目列表不显示日期，交给抓取后再判断。
             cutoff = (self.clock() - timedelta(days=PUBLISH_WINDOW_DAYS)).date().isoformat()
             items = [i for i in items if not i.get('published_at') or i['published_at'] >= cutoff]
+        if PUBLISH_SINCE := publish_since():
+            items = [i for i in items if not i.get('published_at') or i['published_at'] >= PUBLISH_SINCE]
         limit = min(ITEMS_PER_SOURCE or MAX_ITEMS_PER_SOURCE, MAX_ITEMS_PER_SOURCE)
         for item in items[:limit]:
             self.jobs.enqueue(job_id('detail',source['source_id'],item['url']),'detail',source['source_id'],item,
@@ -81,12 +90,21 @@ class CollectorWorker:
 
     def _detail(self,source,job):
         item=job['payload']
+        # 队列里可能还压着时间下限之前的旧条目，直接跳过，不再浪费请求。
+        since=publish_since()
+        if since and item.get('published_at') and item['published_at']<since:
+            return True
         job['fetch_started_at']=self.clock()
         host=urlsplit(item['url']).hostname
         if host in source.get('title_only_hosts',[]):
             raw=title_only(source,item,code='external_title_only',message='公开栏目提供外部链接，本阶段仅收录标题和官方跳转',now=job['fetch_started_at'])
         else:
             raw=self.collection.article(source,item,now=job['fetch_started_at'])
+        # 列表页没给日期的条目，抓完才知道真实发布时间；早于下限的不入库。
+        since=publish_since()
+        published=(raw.get('payload') or {}).get('published_at')
+        if since and published and published<since:
+            return True
         self.notices.save_raw(raw,self.clock(),job=job)
         if source.get('direct_article'):
             self.sources.update_status(source['source_id'],self.clock(),status='ready',success=True,job=job)
@@ -104,6 +122,11 @@ class CollectorWorker:
         if raw is None:
             raise ValueError('Document task refers to a missing original')
         document=extract_document(raw,self.assets.root,ocr=self.ocr,now=self.clock())
+        # 原件已入库但正文刚解析出真实日期的，同样按时间下限把关，避免历史公告回流。
+        since=publish_since()
+        published=(document.get('payload') or {}).get('published_at')
+        if since and published and published<since:
+            return True
         analysis=analyze_collected_document(document,now=self.clock())
         published=self.notices.publish(document,analysis,self.clock(),job=job)
         if not published:

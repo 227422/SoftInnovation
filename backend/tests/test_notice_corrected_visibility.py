@@ -15,6 +15,12 @@ from test_notice_v2_api import BASE, follow, ids, setup
 from test_source_visibility import COLLEGE, MATH_COLLEGE, OTHER, SCHOOL
 
 
+@pytest.fixture(autouse=True)
+def pin_rules_topic_backend(monkeypatch):
+    # 这些断言验证人工受众纠错与读取可见性门禁，固定 rules 口径，不依赖本地 ONNX 模型包。
+    monkeypatch.setenv('CAMPUS_NOTICE_TOPICS', 'rules')
+
+
 def group(**changes):
     return dict(school_id='csu', college_ids=[], major_ids=[], grades=[],
                 admission_years=[]) | changes

@@ -13,6 +13,16 @@ from .http import canonical_url, FetchError
 _HTML_PREFIX = re.compile(br'\s*<(?:!doctype|html|head|body|div|h1|p|script|meta)(?:\s|>)', re.I)
 _MAX_ATTACHMENTS = 30
 _MAX_ASSET_BYTES = 32 * 1024 * 1024
+# 部分官网把 <title> 写成栏目名，用它当标题会把「首页」「学院风采」这类字样带上列表。
+_GENERIC_TITLES = {'首页', '主页', '通知公告', '公告', '通知', '学院通知', '教务公告', '学工通知',
+                   '行业资讯', '学院风采', '新闻中心', '学院新闻', '新闻动态', '招生就业',
+                   '制度文件', '工作动态', '理论学习', '主题教育', '团委概况', '投稿要求',
+                   '社团风采', '志愿服务', 'more'}
+
+
+def _generic_title(value):
+    text = (value or '').strip()
+    return not text or len(text) < 4 or text.lower() in _GENERIC_TITLES
 
 
 def _is_html(response):
@@ -87,9 +97,17 @@ class CollectionService:
         if is_html:
             detail=parse_detail(decode_html(response),source,response['url'])
             html=detail['html']
-            # 列表页的链接文字里常带正文摘要，详情页解析出的标题更可信。
-            title=detail.get('title') or title
+            # 详情页解析出的标题更可信；官网把 <title> 写成栏目名时保留列表页链接文字。
+            detail_title=detail.get('title')
+            if not _generic_title(detail_title):
+                title=detail_title
             published_at=detail.get('published_at') or published_at
+            # 发布时间不可能晚于抓取当天：超前的日期来自正文里的截止/报名时限，宁可留空。
+            today=now.date().isoformat() if hasattr(now,'date') else str(now)[:10]
+            if published_at and published_at>today:
+                published_at=item.get('published_at')
+                if published_at and published_at>today:
+                    published_at=None
             original=self.assets.put(data,filename='original.html',media_type='text/html',url=item['url'])
             original['role']='original_html'
             assets.append(original)

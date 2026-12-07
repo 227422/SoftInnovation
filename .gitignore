@@ -92,3 +92,6 @@ backend/.runtime/
 pytest-of-*/
 # demo 分发目录里的安装包（13MB，不进仓库）
 demo-web/*.apk
+
+# 采集器默认数据目录（未配环境变量时会写到这里，体积可达数百 MB）
+/backend/data/

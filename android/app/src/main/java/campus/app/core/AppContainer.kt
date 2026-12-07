@@ -23,6 +23,7 @@ import campus.app.core.network.ApiClient
 import campus.app.core.network.AppEnv
 import campus.app.core.network.Env
 import campus.app.core.network.PersistentCookieJar
+import campus.app.core.network.ServerAddress
 import campus.app.core.session.AuthGeneration
 import campus.app.core.session.CsrfHolder
 import campus.app.core.session.FakeSessionRepository
@@ -66,7 +67,7 @@ class AppContainer(
     }
 
     /** 环境标识（含规范化后端地址），用于隔离缓存与凭据。 */
-    val envNamespace: String = Env.storageNamespaceOf(env)
+    val envNamespace: String = Env.storageNamespaceOf(env, ServerAddress.override(appContext))
 
     val csrf: CsrfHolder = CsrfHolder(store, "session.csrf.$envNamespace")
 
@@ -81,7 +82,7 @@ class AppContainer(
     private val activeBaseKey: String = "active_base.$envNamespace"
 
     private val baseCandidates: List<String> = run {
-        val all = Env.baseUrlsOf(env)
+        val all = ServerAddress.candidates(appContext, env)
         val remembered = store.getString(activeBaseKey)?.takeIf { it.isNotBlank() }
         val first = remembered ?: all.firstOrNull().orEmpty()
         listOf(first) + all.filter { it != first }

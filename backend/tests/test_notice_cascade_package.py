@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 
 import httpx
 import pytest
@@ -13,6 +12,7 @@ import pytest
 from campus_backend.core.artifacts import make_artifact
 from campus_backend.notice_decisions import decide_many, local_onnx
 from campus_backend.notice_decisions.bert_evaluation import DEFAULT_MANIFEST, load_rows
+from notice_decision_samples import forbid_external_network
 
 
 def _document(row, now):
@@ -42,11 +42,9 @@ def test_real_int8_cascade_routes_direct_and_uncertain_notices(monkeypatch, app,
     }.items():
         monkeypatch.setenv(name, value)
 
-    def forbidden_network(*args, **kwargs):
-        raise AssertionError('Only MockTransport is allowed during package integration tests')
-
-    monkeypatch.setattr(socket.socket, 'connect', forbidden_network)
-    monkeypatch.setattr(socket, 'create_connection', forbidden_network)
+    # 只放行回环地址：Windows 的 Proactor 事件循环建立时要用一对 loopback socket，
+    # 任何外部地址仍然禁止。
+    forbid_external_network(monkeypatch)
 
     now = datetime.fromisoformat('2026-12-04T00:00:00+08:00')
     selected = {}

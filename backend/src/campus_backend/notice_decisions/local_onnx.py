@@ -11,6 +11,18 @@ MAX_LENGTH = 512
 INPUTS = ('input_ids', 'attention_mask', 'token_type_ids')
 MODEL_FILE = 'model.int8.onnx'
 UNAVAILABLE = '本地分类模型不可用，待复核。'
+# 收官轮模型包随环境分发，未配置环境变量时默认从这里读取。
+PACKAGE = Path(__file__).resolve().parents[4] / '.runtime' / 'module3-onnx-round2' / 'final' / 'package'
+
+
+def default_package():
+    """返回随环境分发的模型包；未放置模型时返回 None，由调用方退回规则判定。"""
+    return PACKAGE if (PACKAGE / 'manifest.json').is_file() else None
+
+
+def package_dir():
+    configured = os.environ.get('CAMPUS_NOTICE_ONNX_DIR')
+    return Path(configured) if configured else PACKAGE
 
 
 def digest(path):
@@ -128,11 +140,12 @@ def readable_input(payload):
 
 def classify_batch(payloads):
     try:
-        directory = Path(os.environ['CAMPUS_NOTICE_ONNX_DIR']).resolve(strict=True)
+        directory = package_dir().resolve(strict=True)
         paths = [directory / name for name in ('manifest.json', MODEL_FILE, 'tokenizer.json')]
         stats = [p.stat() for p in paths]
         session, tokenizer, manifest = _load(directory, tuple((s.st_ino, s.st_size, s.st_mtime_ns) for s in stats))
-        name = os.environ.get('CAMPUS_NOTICE_ONNX_POLICY', 'accuracy')
+        # 默认 coverage：accuracy 策略在收官轮标定中没有可用候选，会整批退回待复核。
+        name = os.environ.get('CAMPUS_NOTICE_ONNX_POLICY') or 'coverage'
         if name not in ('accuracy', 'coverage'):
             raise ValueError('未知的模型置信度策略')
         policy = manifest['policies'][name]

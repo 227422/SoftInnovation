@@ -1,13 +1,12 @@
 import asyncio
 import json
-import socket
 import time
 
 import httpx
 import pytest
 
 from campus_backend.notice_decisions import decide, decide_many, local_onnx
-from notice_decision_samples import NOW, document
+from notice_decision_samples import NOW, document, forbid_external_network
 
 
 ENV_NAMES = ('CSU_LLM_BASE_URL', 'CSU_LLM_API_KEY', 'CSU_LLM_MODEL',
@@ -16,8 +15,8 @@ UNCERTAIN = ('review', None, '本地模型置信度不足，待复核。', ['tit
 REAL_CLIENT = httpx.AsyncClient
 
 
-def test_cascade_backend_accepts_missing_local_model_without_rule_admission(monkeypatch):
-    monkeypatch.delenv('CAMPUS_NOTICE_ONNX_DIR', raising=False)
+def test_cascade_backend_accepts_missing_local_model_without_rule_admission(monkeypatch, tmp_path):
+    monkeypatch.setenv('CAMPUS_NOTICE_ONNX_DIR', str(tmp_path))
     value = decide(document('大学生数学建模竞赛报名', '面向全校本科生。'), backend='cascade')
     assert (value['admission'], value['category']) == ('review', None)
 
@@ -34,11 +33,7 @@ def api(monkeypatch, tmp_path):
     monkeypatch.setattr(local_onnx, 'classify_batch', lambda payloads: [UNCERTAIN for _ in payloads])
     requests, clients = [], []
 
-    def no_network(*args, **kwargs):
-        raise AssertionError('external network is forbidden in cascade tests')
-
-    monkeypatch.setattr(socket.socket, 'connect', no_network)
-    monkeypatch.setattr(socket, 'create_connection', no_network)
+    forbid_external_network(monkeypatch)
 
     def install(handler):
         async def record(request):

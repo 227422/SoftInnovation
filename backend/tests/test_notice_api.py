@@ -71,7 +71,9 @@ def test_feed_falls_back_to_last_updated_when_unpublished():
     older={'published_at':'2026-10-30','notice_id':'d'}
     assert sort_key(undated)<sort_key(older)
 
-def test_four_category_reading_filters_before_paging_and_shares_detail_category(app, client):
+def test_four_category_reading_filters_before_paging_and_shares_detail_category(app, client, monkeypatch):
+    # 这些断言固定规则判定的口径（接口分页/过滤），与本地模型包是否存在无关。
+    monkeypatch.setenv('CAMPUS_NOTICE_TOPICS', 'rules')
     seed_notice(app, notice_id='contest', source_id='csu-bksy-26e95e730347')
     seed_notice(app, notice_id='aid', source_id='csu-bksy-26e95e730347', title='本科生奖学金评定通知')
     seed_notice(app, notice_id='thin', content='正文待发布')
@@ -136,7 +138,9 @@ def test_offline_snapshot_shares_analysis_categories_for_feed_and_detail():
         assert item.get('student_category') == detail.get('student_category') == category
 
 
-def test_daily_filter_finds_research_beyond_first_hundred(app, client):
+def test_daily_filter_finds_research_beyond_first_hundred(app, client, monkeypatch):
+    # 同上：这里验证分页与日常类过滤，固定用规则判定口径。
+    monkeypatch.setenv('CAMPUS_NOTICE_TOPICS', 'rules')
     for number in range(100):
         seed_notice(app, notice_id=f'contest-{number:03d}', source_id='csu-bksy-26e95e730347')
     seed_notice(app, notice_id='research', source_id='csu-bksy-26e95e730347', title='实验室面向本科生招募科研项目成员')
