@@ -87,8 +87,13 @@ private fun AppNavigation() {
     var scheduleQuery by rememberSaveable(stateSaver = ScheduleUiQuerySaver) {
         mutableStateOf(ScheduleUiQuery())
     }
-    val scheduleTimelineListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
-    val scheduleCalendarListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
+    var scheduleScrollEpoch by rememberSaveable { mutableIntStateOf(0) }
+    val scheduleTimelineListState = rememberSaveable(scheduleScrollEpoch, saver = LazyListState.Saver) {
+        LazyListState()
+    }
+    val scheduleCalendarListState = rememberSaveable(scheduleScrollEpoch, saver = LazyListState.Saver) {
+        LazyListState()
+    }
     var lastUserId by remember { mutableStateOf<String?>(null) }
     val gate = remember { RequestGate() }
 
@@ -106,8 +111,7 @@ private fun AppNavigation() {
                     noticeQuery = NoticeQuery()
                     communityQuery = CommunityQuery()
                     scheduleQuery = ScheduleUiQuery()
-                    scheduleTimelineListState.scrollToItem(0)
-                    scheduleCalendarListState.scrollToItem(0)
+                    scheduleScrollEpoch += 1
                     mainTabIndex = 0
                 }
                 lastUserId = s.session.userId
@@ -123,8 +127,7 @@ private fun AppNavigation() {
                 noticeQuery = NoticeQuery()
                 communityQuery = CommunityQuery()
                 scheduleQuery = ScheduleUiQuery()
-                scheduleTimelineListState.scrollToItem(0)
-                scheduleCalendarListState.scrollToItem(0)
+                scheduleScrollEpoch += 1
             }
 
             else -> Unit
@@ -162,6 +165,7 @@ private fun AppNavigation() {
         noticeQuery = NoticeQuery()
         communityQuery = CommunityQuery()
         scheduleQuery = ScheduleUiQuery()
+        scheduleScrollEpoch += 1
         scope.launch {
             val next = when (val result = container.profile.load()) {
                 is ApiResult.Success ->
@@ -265,6 +269,7 @@ private fun AppNavigation() {
                 noticeQuery = NoticeQuery()
                 communityQuery = CommunityQuery()
                 scheduleQuery = ScheduleUiQuery()
+                scheduleScrollEpoch += 1
                 navigateRoot(Screen.Auth)
             },
         )
