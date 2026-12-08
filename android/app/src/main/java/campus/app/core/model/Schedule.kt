@@ -241,14 +241,55 @@ data class ScheduleDetail(
     val pastMaterialsNote: String?,
 )
 
-/** 日历单月内的赛事区间投影（纯日期计算，支持跨年区间如 10-30 → 01-15）。 */
+/** 日程主视图模式（抬升至导航状态保存，跨页返回与旋转不丢失）。 */
+enum class ScheduleViewMode(val label: String, val wire: String) {
+    TIMELINE("时间轴", "timeline"),
+    CALENDAR("日历", "calendar"),
+    ;
+
+    companion object {
+        fun from(wire: String?): ScheduleViewMode =
+            entries.firstOrNull { it.wire == wire } ?: TIMELINE
+    }
+}
+
+/**
+ * 个性化日程表视图状态：由 AppRoot 统一通过 Saver 持久化，
+ * 仅在真正切号或退出登录时重置，旋转重建与跨页返回均保持原状。
+ */
+data class ScheduleUiQuery(
+    val mode: ScheduleViewMode = ScheduleViewMode.TIMELINE,
+    /** null 表示未做临时筛选，跟随问卷 Q4 默认偏好；非 null 表示临时选中的分类子集（允许为空集）。 */
+    val customCategories: Set<ScheduleCategory>? = null,
+    val starredOnly: Boolean = false,
+    /** 日历当前查看的月份（YYYY-MM），null 表示跟随当前月份。 */
+    val calendarMonthIso: String? = null,
+)
+
+/**
+ * 日历单月内的赛事区间投影：
+ * - [startDate]/[endDate] 为当月绘制裁剪边界；
+ * - [rawStartDate]/[rawEndDate] 为裁剪前的真实起止日期，关键节点圆点严格对齐真实日期而非月末裁边。
+ */
 data class CalendarContestSpan(
     val item: ScheduleItem,
     val label: String,
     val startDate: LocalDate,
     val endDate: LocalDate,
+    val rawStartDate: LocalDate = startDate,
+    val rawEndDate: LocalDate = endDate,
     val isLive: Boolean,
     val isMilestone: Boolean,
+) {
+    val isClippedStart: Boolean get() = startDate > rawStartDate
+    val isClippedEnd: Boolean get() = endDate < rawEndDate
+}
+
+/** 日历单日或全月聚合后的一条竞赛展示项，明确保留所选区间是否为纯往届参考。 */
+data class CalendarDisplayEntry(
+    val item: ScheduleItem,
+    val stageSummary: String,
+    val isHistoricalPreviewOnly: Boolean,
 )
 
 object ScheduleDateLogic {
@@ -295,6 +336,8 @@ object ScheduleDateLogic {
                     label = node.stage,
                     startDate = maxOf(effectiveStart, monthStart),
                     endDate = minOf(effectiveEnd, monthEnd),
+                    rawStartDate = effectiveStart,
+                    rawEndDate = effectiveEnd,
                     isLive = true,
                     isMilestone = start == null || effectiveStart == effectiveEnd,
                 )
@@ -322,6 +365,8 @@ object ScheduleDateLogic {
                         label = span.label,
                         startDate = clippedStart,
                         endDate = clippedEnd,
+                        rawStartDate = rawStart,
+                        rawEndDate = rawEnd,
                         isLive = false,
                         isMilestone = ChronoUnit.DAYS.between(rawStart, rawEnd) <= 2,
                     )
@@ -329,6 +374,38 @@ object ScheduleDateLogic {
             }
         }
         return result
+    }
+
+    /** 判断某日是否存在真实节点/截止圆点（严格匹配未裁剪的 rawEndDate，绝不把月末裁边当成节点）。 */
+    fun milestoneSpanOnDate(monthSpans: List<CalendarContestSpan>, date: LocalDate): CalendarContestSpan? =
+        monthSpans.firstOrNull { it.rawEndDate == date && (it.isLive || it.isMilestone) }
+
+    /** 将目标月/日命中的区间聚合成卡片项，明确区分当届实时区间与纯往届参考区间。 */
+    fun aggregateCalendarEntries(
+        monthSpans: List<CalendarContestSpan>,
+        selectedDate: LocalDate?,
+    ): List<CalendarDisplayEntry> {
+        val filtered = if (selectedDate != null) {
+            monthSpans.filter { selectedDate >= it.startDate && selectedDate <= it.endDate }
+        } else {
+            monthSpans
+        }
+        return filtered.groupBy { it.item.contestId }
+            .values
+            .map { group ->
+                val item = group.first().item
+                val labels = group.map { it.label }.distinct().joinToString(" · ")
+                val isHistoricalOnly = group.none { it.isLive }
+                CalendarDisplayEntry(
+                    item = item,
+                    stageSummary = labels,
+                    isHistoricalPreviewOnly = isHistoricalOnly,
+                )
+            }
+            .sortedWith(
+                compareBy<CalendarDisplayEntry> { it.isHistoricalPreviewOnly }
+                    .thenComparator { a, b -> itemComparator.compare(a.item, b.item) },
+            )
     }
 
     /** 计算从 [baseDate] 所在月份起滚动 12 个月顺序（如 12月, 1月, ..., 11月）。 */

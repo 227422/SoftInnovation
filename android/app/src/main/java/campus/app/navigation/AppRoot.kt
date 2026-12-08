@@ -25,6 +25,9 @@ import campus.app.core.model.ContestBadgeStatus
 import campus.app.core.model.NoticeQuery
 import campus.app.core.model.NoticeView
 import campus.app.core.model.PostType
+import campus.app.core.model.ScheduleCategory
+import campus.app.core.model.ScheduleUiQuery
+import campus.app.core.model.ScheduleViewMode
 import campus.app.core.network.ApiResult
 import campus.app.core.network.Env
 import campus.app.core.session.SessionState
@@ -80,6 +83,9 @@ private fun AppNavigation() {
     var communityQuery by rememberSaveable(stateSaver = CommunityQuerySaver) {
         mutableStateOf(CommunityQuery())
     }
+    var scheduleQuery by rememberSaveable(stateSaver = ScheduleUiQuerySaver) {
+        mutableStateOf(ScheduleUiQuery())
+    }
     var lastUserId by remember { mutableStateOf<String?>(null) }
     val gate = remember { RequestGate() }
 
@@ -96,6 +102,7 @@ private fun AppNavigation() {
                     backStack.clear()
                     noticeQuery = NoticeQuery()
                     communityQuery = CommunityQuery()
+                    scheduleQuery = ScheduleUiQuery()
                     mainTabIndex = 0
                 }
                 lastUserId = s.session.userId
@@ -110,6 +117,7 @@ private fun AppNavigation() {
                 mainTabIndex = 0
                 noticeQuery = NoticeQuery()
                 communityQuery = CommunityQuery()
+                scheduleQuery = ScheduleUiQuery()
             }
 
             else -> Unit
@@ -146,6 +154,7 @@ private fun AppNavigation() {
         mainTabIndex = 0
         noticeQuery = NoticeQuery()
         communityQuery = CommunityQuery()
+        scheduleQuery = ScheduleUiQuery()
         scope.launch {
             val next = when (val result = container.profile.load()) {
                 is ApiResult.Success ->
@@ -204,6 +213,7 @@ private fun AppNavigation() {
             onboarding = screen.onboarding,
             onDone = {
                 container.questionnaireDrafts.clearFor(container.currentUserId())
+                scheduleQuery = scheduleQuery.copy(customCategories = null)
                 navigateRoot(Screen.Main)
             },
             onBack = {
@@ -221,6 +231,8 @@ private fun AppNavigation() {
             onNoticeQueryChange = { noticeQuery = it.normalized() },
             communityQuery = communityQuery,
             onCommunityQueryChange = { communityQuery = it.normalized() },
+            scheduleQuery = scheduleQuery,
+            onScheduleQueryChange = { scheduleQuery = it },
             onTabSelected = { mainTabIndex = it.ordinal },
             onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
             onOpenPost = { postId -> pushScreen(Screen.CommunityPostDetail(postId)) },
@@ -243,6 +255,7 @@ private fun AppNavigation() {
                 container.clearSessionVolatileState()
                 noticeQuery = NoticeQuery()
                 communityQuery = CommunityQuery()
+                scheduleQuery = ScheduleUiQuery()
                 navigateRoot(Screen.Auth)
             },
         )
@@ -396,6 +409,43 @@ private val CommunityQuerySaver = Saver<CommunityQuery, String>(
         val search = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() }
         CommunityQuery(tab = tab, topicTag = topic, postType = postType, searchQuery = search).normalized()
     },
+)
+
+internal fun encodeScheduleQuery(q: ScheduleUiQuery): String {
+    val catField = when (val cats = q.customCategories) {
+        null -> "*"
+        else -> ScheduleCategory.defaultOrder.filter { it in cats }.joinToString(",") { it.wire }
+    }
+    return listOf(
+        q.mode.wire,
+        catField,
+        if (q.starredOnly) "1" else "0",
+        q.calendarMonthIso.orEmpty(),
+    ).joinToString("|")
+}
+
+internal fun decodeScheduleQuery(raw: String): ScheduleUiQuery {
+    val parts = raw.split("|")
+    val mode = ScheduleViewMode.from(parts.getOrNull(0))
+    val catToken = parts.getOrNull(1)
+    val customCategories = when (catToken) {
+        null, "*" -> null
+        "" -> emptySet()
+        else -> catToken.split(",").mapNotNull { ScheduleCategory.from(it) }.toSet()
+    }
+    val starredOnly = parts.getOrNull(2) == "1"
+    val monthIso = parts.getOrNull(3)?.takeIf { it.matches(Regex("\\d{4}-\\d{2}")) }
+    return ScheduleUiQuery(
+        mode = mode,
+        customCategories = customCategories,
+        starredOnly = starredOnly,
+        calendarMonthIso = monthIso,
+    )
+}
+
+private val ScheduleUiQuerySaver = Saver<ScheduleUiQuery, String>(
+    save = { encodeScheduleQuery(it) },
+    restore = { decodeScheduleQuery(it) },
 )
 
 /** 只保存页面路由栈，不带业务草稿；问卷与社区草稿分别由 DraftStore 按账号隔离保留。 */

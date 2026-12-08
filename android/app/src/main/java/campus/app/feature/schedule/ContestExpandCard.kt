@@ -65,21 +65,23 @@ fun ContestExpandCard(
     onCopyQQ: (groupName: String, qq: String) -> Unit,
     modifier: Modifier = Modifier,
     subTag: String? = null,
+    historicalPreviewOnly: Boolean = false,
 ) {
     val semantic = LocalZhiYaoColors.current
     val primaryCatColor = item.primaryCategory.accentColor()
-    val urgencyColor = item.flameLevel.accentColor()
+    val effectiveFlame = if (historicalPreviewOnly) FlameLevel.NONE else item.flameLevel
+    val urgencyColor = effectiveFlame.accentColor()
     val borderColor = when {
         expanded -> primaryCatColor.copy(alpha = 0.55f)
-        item.flameLevel == FlameLevel.INTENSE -> semantic.flameIntense.copy(alpha = 0.42f)
-        item.flameLevel == FlameLevel.MEDIUM -> semantic.flameMedium.copy(alpha = 0.34f)
+        effectiveFlame == FlameLevel.INTENSE -> semantic.flameIntense.copy(alpha = 0.42f)
+        effectiveFlame == FlameLevel.MEDIUM -> semantic.flameMedium.copy(alpha = 0.34f)
         else -> MaterialTheme.colorScheme.outlineVariant
     }
 
     OutlinedCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(if (expanded || item.flameLevel.isUrgent) 1.25.dp else 1.dp, borderColor),
+        border = BorderStroke(if (expanded || effectiveFlame.isUrgent) 1.25.dp else 1.dp, borderColor),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -131,14 +133,14 @@ fun ContestExpandCard(
                                 )
                             }
                         }
-                        if (item.flameLevel != FlameLevel.NONE) {
-                            FlameIndicator(level = item.flameLevel, size = 15.dp)
+                        if (effectiveFlame != FlameLevel.NONE) {
+                            FlameIndicator(level = effectiveFlame, size = 15.dp)
                         }
                     }
 
                     // 副行仅在日历阶段说明或实时阶段名时轻量展示一行
                     val subline = subTag
-                        ?: item.nextDeadlineLabel?.takeIf { item.scheduleSource.isLive }
+                        ?: item.nextDeadlineLabel?.takeIf { item.scheduleSource.isLive && !historicalPreviewOnly }
                         ?: item.userNote
                     if (!subline.isNullOrBlank()) {
                         Spacer(Modifier.height(2.dp))
@@ -155,8 +157,12 @@ fun ContestExpandCard(
                 Spacer(Modifier.width(8.dp))
 
                 Column(horizontalAlignment = Alignment.End) {
-                    val dateLabel = ScheduleDateLogic.compactDateLabel(item)
-                    val chipBg = if (item.flameLevel != FlameLevel.NONE) {
+                    val dateLabel = if (historicalPreviewOnly) {
+                        "往届参考"
+                    } else {
+                        ScheduleDateLogic.compactDateLabel(item)
+                    }
+                    val chipBg = if (effectiveFlame != FlameLevel.NONE) {
                         urgencyColor.copy(alpha = 0.12f)
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
@@ -164,7 +170,7 @@ fun ContestExpandCard(
                     Text(
                         text = dateLabel,
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (item.flameLevel != FlameLevel.NONE) FontWeight.SemiBold else FontWeight.Medium,
+                        fontWeight = if (effectiveFlame != FlameLevel.NONE) FontWeight.SemiBold else FontWeight.Medium,
                         color = urgencyColor,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -218,7 +224,17 @@ fun ContestExpandCard(
                                         .padding(horizontal = 7.dp, vertical = 2.dp),
                                 )
                             }
-                            if (!item.editionLabel.isNullOrBlank() && item.scheduleSource.isLive) {
+                            if (historicalPreviewOnly) {
+                                Text(
+                                    text = "所选日期为往届参考（尚无当届实测节点）",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .padding(horizontal = 7.dp, vertical = 2.dp),
+                                )
+                            } else if (!item.editionLabel.isNullOrBlank() && item.scheduleSource.isLive) {
                                 Text(
                                     text = "${item.editionLabel} · ${item.scheduleSource.label}",
                                     style = MaterialTheme.typography.labelSmall,
@@ -277,11 +293,35 @@ fun ContestExpandCard(
                         }
                     }
 
-                    // 3. 时间段（实时优先，可跳转原文通知）
+                    // 3. 时间段（日历纯往届预览时先标明所选区间仅为往届规律，再诚实列其他已抓取阶段）
                     ExpandSection(
-                        title = if (item.liveNodes.isNotEmpty()) "3. 当届实时时间" else "3. 往届时间规律",
+                        title = when {
+                            historicalPreviewOnly && item.liveNodes.isNotEmpty() -> "3. 往届规律与本届其他已抓取阶段"
+                            item.liveNodes.isNotEmpty() -> "3. 当届实时时间"
+                            else -> "3. 往届时间规律"
+                        },
                     ) {
-                        if (item.liveNodes.isNotEmpty()) {
+                        if (historicalPreviewOnly) {
+                            Text(
+                                text = "往届规律：${item.pastPeriodSummary}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            if (item.liveNodes.isNotEmpty()) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "本届已抓取的其他阶段（不含当前所选月份）：",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    item.liveNodes.forEach { node ->
+                                        LiveNodeRow(node = node, onOpenNotice = onOpenNotice)
+                                    }
+                                }
+                            }
+                        } else if (item.liveNodes.isNotEmpty()) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 item.liveNodes.forEach { node ->
                                     LiveNodeRow(node = node, onOpenNotice = onOpenNotice)

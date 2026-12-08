@@ -53,6 +53,8 @@ import java.time.YearMonth
 @Composable
 fun ScheduleCalendarView(
     asOfDate: LocalDate,
+    displayedMonthIso: String?,
+    onDisplayedMonthChange: (String?) -> Unit,
     items: List<ScheduleItem>,
     expandedContestId: String?,
     onToggleExpand: (String) -> Unit,
@@ -63,7 +65,9 @@ fun ScheduleCalendarView(
     modifier: Modifier = Modifier,
 ) {
     val currentMonth = remember(asOfDate) { YearMonth.from(asOfDate) }
-    var displayedMonth by remember(asOfDate) { mutableStateOf(currentMonth) }
+    val displayedMonth = remember(displayedMonthIso, currentMonth) {
+        displayedMonthIso?.let { runCatching { YearMonth.parse(it) }.getOrNull() } ?: currentMonth
+    }
     var selectedDate by remember(displayedMonth) { mutableStateOf<LocalDate?>(null) }
 
     val monthSpans = remember(items, displayedMonth) {
@@ -79,21 +83,7 @@ fun ScheduleCalendarView(
     val weeks = remember(displayedMonth) { buildCalendarWeeks(displayedMonth) }
 
     val displayedEntries = remember(monthSpans, selectedDate) {
-        val picked = selectedDate
-        val filtered = if (picked != null) {
-            monthSpans.filter { picked >= it.startDate && picked <= it.endDate }
-        } else {
-            monthSpans
-        }
-        // 每项赛事聚合当月涉及的阶段名，列表不重复出现同一竞赛
-        filtered.groupBy { it.item.contestId }
-            .values
-            .map { group ->
-                val item = group.first().item
-                val labels = group.map { it.label }.distinct().joinToString(" · ")
-                item to labels
-            }
-            .sortedWith(Comparator { a, b -> ScheduleDateLogic.itemComparator.compare(a.first, b.first) })
+        ScheduleDateLogic.aggregateCalendarEntries(monthSpans, selectedDate)
     }
 
     LazyColumn(
@@ -116,7 +106,9 @@ fun ScheduleCalendarView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            MonthStepButton("‹") { displayedMonth = displayedMonth.minusMonths(1) }
+                            MonthStepButton("‹") {
+                                onDisplayedMonthChange(displayedMonth.minusMonths(1).toString())
+                            }
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "${displayedMonth.year}年${displayedMonth.monthValue}月",
@@ -125,12 +117,14 @@ fun ScheduleCalendarView(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Spacer(Modifier.width(8.dp))
-                            MonthStepButton("›") { displayedMonth = displayedMonth.plusMonths(1) }
+                            MonthStepButton("›") {
+                                onDisplayedMonthChange(displayedMonth.plusMonths(1).toString())
+                            }
                         }
                         if (displayedMonth != currentMonth) {
                             TextButton(
                                 onClick = {
-                                    displayedMonth = currentMonth
+                                    onDisplayedMonthChange(null)
                                     selectedDate = null
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
@@ -231,16 +225,22 @@ fun ScheduleCalendarView(
                 }
             }
         } else {
-            items(displayedEntries, key = { "cal_${displayedMonth}_${it.first.contestId}" }) { (item, stageLabel) ->
+            items(displayedEntries, key = { "cal_${displayedMonth}_${it.item.contestId}" }) { entry ->
+                val label = if (entry.isHistoricalPreviewOnly) {
+                    "往届参考 · ${entry.stageSummary}"
+                } else {
+                    entry.stageSummary
+                }
                 ContestExpandCard(
-                    item = item,
-                    expanded = expandedContestId == "cal_${item.contestId}",
-                    onToggleExpand = { onToggleExpand("cal_${item.contestId}") },
+                    item = entry.item,
+                    expanded = expandedContestId == "cal_${entry.item.contestId}",
+                    onToggleExpand = { onToggleExpand("cal_${entry.item.contestId}") },
                     onOpenArchive = onOpenArchive,
                     onOpenDiscussions = onOpenDiscussions,
                     onOpenNotice = onOpenNotice,
                     onCopyQQ = onCopyQQ,
-                    subTag = stageLabel,
+                    subTag = label,
+                    historicalPreviewOnly = entry.isHistoricalPreviewOnly,
                 )
             }
         }
@@ -275,9 +275,7 @@ private fun CalendarWeekRow(
                 } else {
                     val isToday = date == asOfDate
                     val isSelected = date == selectedDate
-                    val deadlineSpan = monthSpans.firstOrNull {
-                        it.endDate == date && (it.isLive || it.isMilestone)
-                    }
+                    val deadlineSpan = ScheduleDateLogic.milestoneSpanOnDate(monthSpans, date)
                     val dotColor: Color? = when {
                         deadlineSpan != null && deadlineSpan.isLive && deadlineSpan.item.flameLevel != FlameLevel.NONE ->
                             deadlineSpan.item.flameLevel.accentColor()
@@ -348,21 +346,21 @@ private fun CalendarWeekRow(
                     Row(modifier = Modifier.fillMaxWidth().height(4.dp)) {
                         weekDays.forEach { date ->
                             val active = date != null && date >= span.startDate && date <= span.endDate
-                            val isStart = date != null && date == span.startDate
-                            val isEnd = date != null && date == span.endDate
+                            val isRawStart = date != null && date == span.rawStartDate
+                            val isRawEnd = date != null && date == span.rawEndDate
                             val shape = RoundedCornerShape(
-                                topStart = if (isStart) 4.dp else 0.dp,
-                                bottomStart = if (isStart) 4.dp else 0.dp,
-                                topEnd = if (isEnd) 4.dp else 0.dp,
-                                bottomEnd = if (isEnd) 4.dp else 0.dp,
+                                topStart = if (isRawStart) 4.dp else 0.dp,
+                                bottomStart = if (isRawStart) 4.dp else 0.dp,
+                                topEnd = if (isRawEnd) 4.dp else 0.dp,
+                                bottomEnd = if (isRawEnd) 4.dp else 0.dp,
                             )
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(4.dp)
                                     .padding(
-                                        start = if (isStart) 2.dp else 0.dp,
-                                        end = if (isEnd) 2.dp else 0.dp,
+                                        start = if (isRawStart) 2.dp else 0.dp,
+                                        end = if (isRawEnd) 2.dp else 0.dp,
                                     )
                                     .clip(shape)
                                     .background(if (active) bandColor else Color.Transparent),

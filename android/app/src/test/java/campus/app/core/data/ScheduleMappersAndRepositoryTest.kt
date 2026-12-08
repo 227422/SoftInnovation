@@ -5,6 +5,8 @@ import campus.app.core.model.FlameLevel
 import campus.app.core.model.ScheduleCategory
 import campus.app.core.model.ScheduleDateLogic
 import campus.app.core.model.ScheduleSourceKind
+import campus.app.core.model.ScheduleUiQuery
+import campus.app.core.model.ScheduleViewMode
 import campus.app.core.network.ApiClient
 import campus.app.core.network.ApiError
 import campus.app.core.network.JsonKit
@@ -13,6 +15,8 @@ import campus.app.core.network.ScheduleMappers
 import campus.app.core.session.AuthGeneration
 import campus.app.core.storage.MemoryKeyValueStore
 import campus.app.feature.schedule.buildCalendarWeeks
+import campus.app.navigation.decodeScheduleQuery
+import campus.app.navigation.encodeScheduleQuery
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -316,5 +320,139 @@ class ScheduleMappersAndRepositoryTest {
         } finally {
             runCatching { server.shutdown() }
         }
+    }
+
+    @Test
+    fun `跨重启修改 Q4 或学籍时，持久化的默认列表与详情缓存均彻底失效`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = MemoryKeyValueStore()
+            val gen = AuthGeneration()
+            val baseUrl = server.url("/").toString().trimEnd('/')
+
+            fun newRepo(): RealScheduleRepository = RealScheduleRepository(
+                api = ApiClient(
+                    baseUrl = baseUrl,
+                    cookieJar = PersistentCookieJar(store, "test.cookie"),
+                    csrfProvider = { null },
+                    authGeneration = gen,
+                ),
+                store = store,
+                envNamespace = "dev",
+                userIdProvider = { "u-1" },
+                authGeneration = gen,
+            )
+
+            val detailJson = sampleItemJson.dropLast(1) + """,
+              "observed_history": null,
+              "related_notices": [],
+              "archive_guide": {"past_materials_note": "学院官网查阅"}
+            }
+            """.trimIndent()
+
+            // 重启前：缓存默认 Q4 列表与 A08 档案详情
+            val beforeRestart = newRepo()
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setHeader("Content-Type", "application/json")
+                    .setBody(
+                        """
+                        {
+                          "as_of": "2026-12-09T10:00:00+08:00",
+                          "user_preferences": ["benefit"],
+                          "categories_applied": ["benefit"],
+                          "urgent_items": ["A08"],
+                          "items": [$sampleItemJson]
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setHeader("Content-Type", "application/json")
+                    .setBody(detailJson),
+            )
+            assertTrue(beforeRestart.page() is SchedulePageResult.Fresh)
+            assertTrue(beforeRestart.detail("A08") is ScheduleDetailResult.Fresh)
+
+            // 模拟重启：新建全新实例（内存无任何旧索引），仍可读到断网缓存且带 cachedAt
+            val afterRestart = newRepo()
+            assertNotNull(afterRestart.cachedPage())
+            server.shutdown()
+            val offlineDetail = afterRestart.detail("A08")
+            assertTrue(offlineDetail is ScheduleDetailResult.Cached)
+            assertNotNull((offlineDetail as ScheduleDetailResult.Cached).cachedAt)
+
+            // 重启后修改 Q4/学籍触发 invalidateCaches()：旧列表与旧详情均不得再被断网命中
+            afterRestart.invalidateCaches()
+            assertNull(afterRestart.cachedPage())
+            val pageAfterInvalid = afterRestart.page()
+            val detailAfterInvalid = afterRestart.detail("A08")
+            assertTrue(pageAfterInvalid is SchedulePageResult.Failed)
+            assertTrue((pageAfterInvalid as SchedulePageResult.Failed).error is ApiError.NetworkUnavailable)
+            assertTrue(detailAfterInvalid is ScheduleDetailResult.Failed)
+            assertTrue((detailAfterInvalid as ScheduleDetailResult.Failed).error is ApiError.NetworkUnavailable)
+        } finally {
+            runCatching { server.shutdown() }
+        }
+    }
+
+    @Test
+    fun `日历月末裁边不画假节点圆点，且纯往届月份区间保留历史标记`() = runTest {
+        val catalog = loadMasterCatalog()
+        val offline = OfflineScheduleRepository(
+            catalog = catalog,
+            q4SelectionsProvider = { emptyList() },
+            asOfProvider = { OffsetDateTime.parse("2026-12-09T10:00:00+08:00") },
+        )
+        val items = (offline.page() as SchedulePageResult.Fresh).page.items
+
+        // 1. 2026 年 12 月：A09(2027-01-15) 与 C08(2027-01-20) 被裁剪到 12-31，但 12-31 不能出现假节点圆点
+        val decSpans = items.flatMap { ScheduleDateLogic.spansForMonth(it, YearMonth.of(2026, 12)) }
+        assertNull(ScheduleDateLogic.milestoneSpanOnDate(decSpans, LocalDate.of(2026, 12, 31)))
+        val dec15 = ScheduleDateLogic.milestoneSpanOnDate(decSpans, LocalDate.of(2026, 12, 15))
+        assertNotNull(dec15)
+        assertEquals("A08", dec15!!.item.contestId)
+
+        // 2. 2027 年 1 月 15 日才是 A09 的真实节点，且聚合为实时区间（isHistoricalPreviewOnly = false）
+        val janSpans = items.flatMap { ScheduleDateLogic.spansForMonth(it, YearMonth.of(2027, 1)) }
+        val jan15 = ScheduleDateLogic.milestoneSpanOnDate(janSpans, LocalDate.of(2027, 1, 15))
+        assertNotNull(jan15)
+        assertEquals("A09", jan15!!.item.contestId)
+        val janEntries = ScheduleDateLogic.aggregateCalendarEntries(janSpans, LocalDate.of(2027, 1, 15))
+        val a09Jan = janEntries.first { it.item.contestId == "A09" }
+        assertEquals(false, a09Jan.isHistoricalPreviewOnly)
+
+        // 3. 2027 年 4 月 18 日：A09 仅有往届复赛参考区间，聚合后必须标为纯往届参考（不冒充当届实时）
+        val aprSpans = items.flatMap { ScheduleDateLogic.spansForMonth(it, YearMonth.of(2027, 4)) }
+        val aprEntries = ScheduleDateLogic.aggregateCalendarEntries(aprSpans, LocalDate.of(2027, 4, 18))
+        val a09Apr = aprEntries.first { it.item.contestId == "A09" }
+        assertEquals(true, a09Apr.isHistoricalPreviewOnly)
+        assertTrue(a09Apr.stageSummary.contains("复赛"))
+    }
+
+    @Test
+    fun `ScheduleUiQuery 编解码完整保留视图模式、临时筛选、空集与日历月份`() {
+        val defaultQuery = ScheduleUiQuery()
+        assertEquals(defaultQuery, decodeScheduleQuery(encodeScheduleQuery(defaultQuery)))
+
+        val custom = ScheduleUiQuery(
+            mode = ScheduleViewMode.CALENDAR,
+            customCategories = setOf(ScheduleCategory.BENEFIT, ScheduleCategory.BROAD),
+            starredOnly = true,
+            calendarMonthIso = "2027-04",
+        )
+        assertEquals(custom, decodeScheduleQuery(encodeScheduleQuery(custom)))
+
+        val emptyFilter = ScheduleUiQuery(
+            mode = ScheduleViewMode.TIMELINE,
+            customCategories = emptySet(),
+            starredOnly = false,
+            calendarMonthIso = null,
+        )
+        assertEquals(emptyFilter, decodeScheduleQuery(encodeScheduleQuery(emptyFilter)))
     }
 }

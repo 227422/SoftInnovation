@@ -138,6 +138,11 @@ fun ContestArchiveScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     },
+                    actions = {
+                        TextButton(onClick = { reloadKey += 1 }) {
+                            Text("刷新", style = MaterialTheme.typography.labelMedium)
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                     ),
@@ -178,11 +183,31 @@ fun ContestArchiveScreen(
             is ArchiveUiState.Content -> {
                 val detail = current.detail
                 val item = detail.item
-                LazyColumn(
-                    modifier = Modifier.padding(padding).fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                val archiveBanner = when {
+                    container.env.isMock -> "离线演示模式 · 展示随包 37 项竞赛实测档案"
+                    current.cachedAt != null ->
+                        "当前网络不可用，展示离线缓存档案（${current.cachedAt.take(16).replace('T', ' ')}），关联通知与讨论数可能非最新"
+                    else -> null
+                }
+                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    if (archiveBanner != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = archiveBanner,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                     // 1. 赛事档案头卡
                     item(key = "header") {
                         ArchiveCard {
@@ -419,6 +444,7 @@ fun ContestArchiveScreen(
                             Text(label, style = MaterialTheme.typography.labelLarge)
                         }
                     }
+                }
                 }
             }
         }

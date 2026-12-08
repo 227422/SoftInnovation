@@ -187,7 +187,8 @@ data class ScheduleMasterCatalog(
 /**
  * 正式环境（dev）个性化日程表仓库：
  * - 严格调用后端 `/v2/me/schedule` 与 `/v2/me/schedule/{contest_id}`；
- * - 按 (envNamespace, userId, authGeneration) 隔离缓存，切号不串数据；
+ * - 按 (envNamespace, userId, authGeneration, cacheEpoch) 隔离缓存，切号不串数据；
+ * - 持久化缓存代次（cacheEpoch）与已写入键清单（列表 + 详情），应用重启后再改学籍/Q4 同样能彻底失效旧缓存；
  * - 仅在断网（NetworkUnavailable）时回退显式标注的本地缓存，绝不偷偷用演示假数据冒充实时数据。
  */
 class RealScheduleRepository(
@@ -199,7 +200,7 @@ class RealScheduleRepository(
     private val nowProvider: () -> OffsetDateTime = { OffsetDateTime.now(ScheduleDateLogic.BEIJING_ZONE) },
 ) : ScheduleRepository {
 
-    private val listKeyIndex = mutableSetOf<String>()
+    private val lock = Any()
 
     override suspend fun page(
         categories: Set<ScheduleCategory>?,
@@ -207,26 +208,31 @@ class RealScheduleRepository(
     ): SchedulePageResult {
         val uid = userIdProvider()
         val gen = authGeneration.current()
-        val cacheKey = pageCacheKey(uid, categories, starredOnly)
+        val epoch = currentEpoch(uid)
+        val cacheKey = pageCacheKey(uid, epoch, categories, starredOnly)
         val categoriesParam = categories?.let { set ->
             ScheduleCategory.defaultOrder.filter { it in set }.joinToString(",") { it.wire }
         }
-        return when (val res = api.schedule(categories = categoriesParam, starredOnly = starredOnly)) {
+        val res = api.schedule(categories = categoriesParam, starredOnly = starredOnly)
+        if (authGeneration.current() != gen || userIdProvider() != uid) {
+            return SchedulePageResult.Failed(ApiError.SessionInvalid)
+        }
+        return when (res) {
             is ApiResult.Success -> {
                 val parsed = ScheduleMappers.page(res.value)
                     ?: return SchedulePageResult.Failed(
                         ApiError.Unknown("invalid_schedule_page", "日程表数据格式不完整，请稍后重试", null),
                     )
-                if (uid != null && authGeneration.current() == gen && userIdProvider() == uid) {
-                    writeCache(cacheKey, res.value.toString())
-                    synchronized(listKeyIndex) { listKeyIndex += cacheKey }
+                if (uid != null && currentEpoch(uid) == epoch) {
+                    writeCache(uid, cacheKey, res.value.toString())
                 }
                 SchedulePageResult.Fresh(parsed)
             }
 
             is ApiResult.Failure -> {
                 if (res.error is ApiError.NetworkUnavailable && uid != null) {
-                    readCachedPage(cacheKey)?.let { (cached, at) ->
+                    val liveKey = pageCacheKey(uid, currentEpoch(uid), categories, starredOnly)
+                    readCachedPage(liveKey)?.let { (cached, at) ->
                         return SchedulePageResult.Cached(cached, at)
                     }
                 }
@@ -238,22 +244,28 @@ class RealScheduleRepository(
     override suspend fun detail(contestId: String): ScheduleDetailResult {
         val uid = userIdProvider()
         val gen = authGeneration.current()
-        val cacheKey = detailCacheKey(uid, contestId)
-        return when (val res = api.scheduleDetail(contestId)) {
+        val epoch = currentEpoch(uid)
+        val cacheKey = detailCacheKey(uid, epoch, contestId)
+        val res = api.scheduleDetail(contestId)
+        if (authGeneration.current() != gen || userIdProvider() != uid) {
+            return ScheduleDetailResult.Failed(ApiError.SessionInvalid)
+        }
+        return when (res) {
             is ApiResult.Success -> {
                 val parsed = ScheduleMappers.detail(res.value)
                     ?: return ScheduleDetailResult.Failed(
                         ApiError.Unknown("invalid_schedule_detail", "竞赛档案数据格式不完整，请稍后重试", null),
                     )
-                if (uid != null && authGeneration.current() == gen && userIdProvider() == uid) {
-                    writeCache(cacheKey, res.value.toString())
+                if (uid != null && currentEpoch(uid) == epoch) {
+                    writeCache(uid, cacheKey, res.value.toString())
                 }
                 ScheduleDetailResult.Fresh(parsed)
             }
 
             is ApiResult.Failure -> {
                 if (res.error is ApiError.NetworkUnavailable && uid != null) {
-                    readCachedDetail(cacheKey)?.let { (cached, at) ->
+                    val liveKey = detailCacheKey(uid, currentEpoch(uid), contestId)
+                    readCachedDetail(liveKey)?.let { (cached, at) ->
                         return ScheduleDetailResult.Cached(cached, at)
                     }
                 }
@@ -267,21 +279,45 @@ class RealScheduleRepository(
         starredOnly: Boolean,
     ): SchedulePage? {
         val uid = userIdProvider() ?: return null
-        return readCachedPage(pageCacheKey(uid, categories, starredOnly))?.first
+        val key = pageCacheKey(uid, currentEpoch(uid), categories, starredOnly)
+        return readCachedPage(key)?.first
     }
 
     override fun invalidateCaches() {
-        val keys = synchronized(listKeyIndex) {
-            listKeyIndex.toList().also { listKeyIndex.clear() }
-        }
-        keys.forEach { key ->
-            store.remove(key)
-            store.remove("$key.at")
+        val uid = userIdProvider() ?: return
+        synchronized(lock) {
+            // 1. 立即递增持久化代次：即使重启后或新增任何缓存形态，旧列表与旧详情均即时作废
+            val nextEpoch = currentEpochLocked(uid) + 1L
+            store.putString(epochStoreKey(uid), nextEpoch.toString())
+            // 2. 清理所有持久化记录的列表与详情键，避免本地存储残留膨胀
+            val indexKey = keyIndexStoreKey(uid)
+            val savedKeys = store.getString(indexKey)
+                ?.split("\n")
+                ?.filter { it.isNotBlank() }
+                .orEmpty()
+            savedKeys.forEach { key ->
+                store.remove(key)
+                store.remove("$key.at")
+            }
+            store.remove(indexKey)
         }
     }
 
+    private fun epochStoreKey(uid: String): String = "sched.epoch.$envNamespace.$uid"
+
+    private fun keyIndexStoreKey(uid: String): String = "sched.keys.$envNamespace.$uid"
+
+    private fun currentEpoch(uid: String?): Long {
+        if (uid == null) return 0L
+        return synchronized(lock) { currentEpochLocked(uid) }
+    }
+
+    private fun currentEpochLocked(uid: String): Long =
+        store.getString(epochStoreKey(uid))?.toLongOrNull() ?: 0L
+
     private fun pageCacheKey(
         uid: String?,
+        epoch: Long,
         categories: Set<ScheduleCategory>?,
         starredOnly: Boolean,
     ): String {
@@ -290,15 +326,26 @@ class RealScheduleRepository(
         } else {
             ScheduleCategory.defaultOrder.filter { it in categories }.joinToString("_") { it.wire }
         }
-        return "sched.page.$envNamespace.${uid ?: "anon"}.$catSig.${if (starredOnly) "star" else "all"}"
+        return "sched.page.$envNamespace.${uid ?: "anon"}.e$epoch.$catSig.${if (starredOnly) "star" else "all"}"
     }
 
-    private fun detailCacheKey(uid: String?, contestId: String): String =
-        "sched.detail.$envNamespace.${uid ?: "anon"}.$contestId"
+    private fun detailCacheKey(uid: String?, epoch: Long, contestId: String): String =
+        "sched.detail.$envNamespace.${uid ?: "anon"}.e$epoch.$contestId"
 
-    private fun writeCache(key: String, rawJson: String) {
-        store.putString(key, rawJson)
-        store.putString("$key.at", nowProvider().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+    private fun writeCache(uid: String, key: String, rawJson: String) {
+        synchronized(lock) {
+            store.putString(key, rawJson)
+            store.putString("$key.at", nowProvider().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+            val indexKey = keyIndexStoreKey(uid)
+            val existing = store.getString(indexKey)
+                ?.split("\n")
+                ?.filter { it.isNotBlank() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            if (existing.add(key)) {
+                store.putString(indexKey, existing.joinToString("\n"))
+            }
+        }
     }
 
     private fun readCachedPage(key: String): Pair<SchedulePage, String?>? {

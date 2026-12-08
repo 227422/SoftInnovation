@@ -39,7 +39,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,16 +53,13 @@ import campus.app.core.data.SchedulePageResult
 import campus.app.core.model.ScheduleCategory
 import campus.app.core.model.ScheduleDateLogic
 import campus.app.core.model.SchedulePage
+import campus.app.core.model.ScheduleUiQuery
+import campus.app.core.model.ScheduleViewMode
 import campus.app.core.network.ApiError
 import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import campus.app.navigation.RequestGate
 import kotlinx.coroutines.launch
-
-private enum class ScheduleViewMode(val label: String) {
-    TIMELINE("时间轴"),
-    CALENDAR("日历"),
-}
 
 private sealed interface ScheduleUiState {
     data object Loading : ScheduleUiState
@@ -76,12 +72,14 @@ private sealed interface ScheduleUiState {
 
 /**
  * 第 4 主标签：个性化竞赛日程表。
- * 顶部紧凑两行控制栏（三色偏好筛选 + 时间轴/日历切换 + 只看重点），
- * 主体在时间轴模式与日历模式间无缝切换，不堆砌多余元素。
+ * 视图模式、临时三色筛选、只看重点与日历月份状态均由上层 [ScheduleUiQuery] 持有，
+ * 旋转重建与从往届档案/社区讨论返回后均保持原位。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen(
+    query: ScheduleUiQuery,
+    onQueryChange: (ScheduleUiQuery) -> Unit,
     onOpenNotice: (String) -> Unit,
     onOpenContestArchive: (contestId: String, contestName: String) -> Unit,
     onOpenContestDiscussions: (contestId: String, contestName: String) -> Unit,
@@ -94,28 +92,13 @@ fun ScheduleScreen(
     val snackbar = remember { SnackbarHostState() }
     val gate = remember { RequestGate() }
 
-    var modeOrdinal by rememberSaveable { mutableIntStateOf(ScheduleViewMode.TIMELINE.ordinal) }
-    val mode = ScheduleViewMode.entries.getOrElse(modeOrdinal) { ScheduleViewMode.TIMELINE }
+    val mode = query.mode
+    val activeCustomCategories = query.customCategories
+    val starredOnly = query.starredOnly
 
-    // null 表示尚未做临时筛选，交由后端/本地按问卷 Q4 自动决定
-    var customCategoriesMask by rememberSaveable(currentUserId) { mutableStateOf<String?>(null) }
-    var starredOnly by rememberSaveable(currentUserId) { mutableStateOf(false) }
     var reloadKey by remember { mutableIntStateOf(0) }
     var expandedKey by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf<ScheduleUiState>(ScheduleUiState.Loading) }
-
-    val activeCustomCategories: Set<ScheduleCategory>? = remember(customCategoriesMask) {
-        customCategoriesMask?.let { raw ->
-            if (raw.isEmpty()) emptySet()
-            else raw.split(",").mapNotNull { ScheduleCategory.from(it) }.toSet()
-        }
-    }
-
-    fun updateCustomCategories(next: Set<ScheduleCategory>?) {
-        customCategoriesMask = next?.let { set ->
-            ScheduleCategory.defaultOrder.filter { it in set }.joinToString(",") { it.wire }
-        }
-    }
 
     fun copyQQ(groupName: String, qq: String) {
         clipboard.setText(AnnotatedString(qq))
@@ -213,7 +196,7 @@ fun ScheduleScreen(
                                     onClick = {
                                         val next = appliedCategories.toMutableSet()
                                         if (selected) next.remove(cat) else next.add(cat)
-                                        updateCustomCategories(next)
+                                        onQueryChange(query.copy(customCategories = next))
                                     },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -241,7 +224,7 @@ fun ScheduleScreen(
                                             .background(
                                                 if (active) MaterialTheme.colorScheme.surface else Color.Transparent,
                                             )
-                                            .clickable { modeOrdinal = item.ordinal }
+                                            .clickable { onQueryChange(query.copy(mode = item)) }
                                             .padding(horizontal = 14.dp, vertical = 5.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -284,7 +267,7 @@ fun ScheduleScreen(
                                         },
                                         shape = RoundedCornerShape(10.dp),
                                     )
-                                    .clickable { starredOnly = !starredOnly }
+                                    .clickable { onQueryChange(query.copy(starredOnly = !starredOnly)) }
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -391,8 +374,12 @@ fun ScheduleScreen(
                                 )
                                 Button(
                                     onClick = {
-                                        starredOnly = false
-                                        updateCustomCategories(ScheduleCategory.defaultOrder.toSet())
+                                        onQueryChange(
+                                            query.copy(
+                                                starredOnly = false,
+                                                customCategories = ScheduleCategory.defaultOrder.toSet(),
+                                            ),
+                                        )
                                     },
                                 ) {
                                     Text("显示全部 37 项竞赛")
@@ -418,6 +405,10 @@ fun ScheduleScreen(
 
                             ScheduleViewMode.CALENDAR -> ScheduleCalendarView(
                                 asOfDate = asOfDate,
+                                displayedMonthIso = query.calendarMonthIso,
+                                onDisplayedMonthChange = { nextIso ->
+                                    onQueryChange(query.copy(calendarMonthIso = nextIso))
+                                },
                                 items = page.items,
                                 expandedContestId = expandedKey,
                                 onToggleExpand = { key ->

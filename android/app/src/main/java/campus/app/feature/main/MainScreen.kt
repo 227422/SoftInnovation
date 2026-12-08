@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import campus.app.core.model.CommunityQuery
 import campus.app.core.model.NoticeQuery
+import campus.app.core.model.ScheduleUiQuery
 import campus.app.feature.common.BellTabIcon
 import campus.app.feature.common.CalendarTabIcon
 import campus.app.feature.common.ChatTabIcon
@@ -53,6 +54,8 @@ fun MainScreen(
     onNoticeQueryChange: (NoticeQuery) -> Unit,
     communityQuery: CommunityQuery,
     onCommunityQueryChange: (CommunityQuery) -> Unit,
+    scheduleQuery: ScheduleUiQuery,
+    onScheduleQueryChange: (ScheduleUiQuery) -> Unit,
     onTabSelected: (MainTab) -> Unit,
     onOpenNotice: (String) -> Unit,
     onOpenPost: (String) -> Unit,
@@ -90,6 +93,8 @@ fun MainScreen(
                 )
 
                 MainTab.SCHEDULE -> ScheduleScreen(
+                    query = scheduleQuery,
+                    onQueryChange = onScheduleQueryChange,
                     onOpenNotice = onOpenNotice,
                     onOpenContestArchive = onOpenContestArchive,
                     onOpenContestDiscussions = onOpenContestDiscussions,
