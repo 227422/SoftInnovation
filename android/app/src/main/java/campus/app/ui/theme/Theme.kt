@@ -15,6 +15,12 @@ data class ZhiYaoSemanticColors(
     val starAccent: Color,
     val warningAccent: Color,
     val deadlineUrgent: Color,
+    val scheduleBenefit: Color,
+    val scheduleProfessional: Color,
+    val scheduleBroad: Color,
+    val flameMild: Color,
+    val flameMedium: Color,
+    val flameIntense: Color,
 )
 
 val LocalZhiYaoColors = staticCompositionLocalOf {
@@ -22,6 +28,12 @@ val LocalZhiYaoColors = staticCompositionLocalOf {
         starAccent = StarAmberLight,
         warningAccent = StarAmberLight,
         deadlineUrgent = DeadlineRedLight,
+        scheduleBenefit = ScheduleBenefitLight,
+        scheduleProfessional = ScheduleProfessionalLight,
+        scheduleBroad = ScheduleBroadLight,
+        flameMild = FlameMildLight,
+        flameMedium = FlameMediumLight,
+        flameIntense = FlameIntenseLight,
     )
 }
 
@@ -73,12 +85,24 @@ fun ZhiYaoTheme(
             starAccent = StarAmberDark,
             warningAccent = StarAmberDark,
             deadlineUrgent = DeadlineRedDark,
+            scheduleBenefit = ScheduleBenefitDark,
+            scheduleProfessional = ScheduleProfessionalDark,
+            scheduleBroad = ScheduleBroadDark,
+            flameMild = FlameMildDark,
+            flameMedium = FlameMediumDark,
+            flameIntense = FlameIntenseDark,
         )
     } else {
         ZhiYaoSemanticColors(
             starAccent = StarAmberLight,
             warningAccent = StarAmberLight,
             deadlineUrgent = DeadlineRedLight,
+            scheduleBenefit = ScheduleBenefitLight,
+            scheduleProfessional = ScheduleProfessionalLight,
+            scheduleBroad = ScheduleBroadLight,
+            flameMild = FlameMildLight,
+            flameMedium = FlameMediumLight,
+            flameIntense = FlameIntenseLight,
         )
     }
 

@@ -40,6 +40,7 @@ import campus.app.feature.more.MoreCategoriesScreen
 import campus.app.feature.profile.ProfileSetupScreen
 import campus.app.feature.questionnaire.IntroScreen
 import campus.app.feature.questionnaire.QuestionnaireScreen
+import campus.app.feature.schedule.ContestArchiveScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -226,6 +227,12 @@ private fun AppNavigation() {
             onOpenAuthor = { userId -> pushScreen(Screen.CommunityUser(userId)) },
             onCreatePost = { pushScreen(Screen.CommunityComposer()) },
             onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
+            onOpenContestArchive = { contestId, contestName ->
+                pushScreen(Screen.ContestArchive(contestId = contestId, contestName = contestName))
+            },
+            onOpenContestDiscussions = { contestId, contestName ->
+                pushScreen(Screen.ContestDiscussions(contestId = contestId, contestName = contestName))
+            },
             onOpenBookmarkedPosts = {
                 communityQuery = CommunityQuery(tab = CommunityFeedTab.BOOKMARKED)
                 mainTabIndex = MainTab.COMMUNITY.ordinal
@@ -315,6 +322,36 @@ private fun AppNavigation() {
             onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
             onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
         )
+
+        is Screen.ContestDiscussions -> CommunityScreen(
+            query = CommunityQuery(contestId = screen.contestId),
+            onQueryChange = { /* 该页固定按此赛事筛选 */ },
+            onOpenPost = { postId -> pushScreen(Screen.CommunityPostDetail(postId)) },
+            onOpenAuthor = { userId -> pushScreen(Screen.CommunityUser(userId)) },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
+            onCreatePost = {
+                pushScreen(
+                    Screen.CommunityComposer(
+                        linkedContestId = screen.contestId,
+                        initialTopicTag = "competition",
+                    ),
+                )
+            },
+            onEditPost = { postId -> pushScreen(Screen.CommunityComposer(editPostId = postId)) },
+            headerTitle = screen.contestName,
+            headerSubtitle = "该赛事相关社区讨论",
+            onBack = { popScreen() },
+        )
+
+        is Screen.ContestArchive -> ContestArchiveScreen(
+            contestId = screen.contestId,
+            contestName = screen.contestName,
+            onBack = { popScreen() },
+            onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
+            onOpenDiscussions = { contestId, contestName ->
+                pushScreen(Screen.ContestDiscussions(contestId = contestId, contestName = contestName))
+            },
+        )
     }
 }
 
@@ -387,6 +424,16 @@ internal fun encodeScreen(screen: Screen): String = when (screen) {
         Uri.encode(screen.contestId.orEmpty()),
         Uri.encode(screen.initialTopicTag.orEmpty()),
     ).joinToString(":")
+    is Screen.ContestDiscussions -> listOf(
+        "cdisc",
+        Uri.encode(screen.contestId),
+        Uri.encode(screen.contestName),
+    ).joinToString(":")
+    is Screen.ContestArchive -> listOf(
+        "carch",
+        Uri.encode(screen.contestId),
+        Uri.encode(screen.contestName),
+    ).joinToString(":")
 }
 
 internal fun decodeScreen(raw: String): Screen = when {
@@ -425,6 +472,20 @@ internal fun decodeScreen(raw: String): Screen = when {
             noticeTitle = Uri.decode(parts.getOrNull(1).orEmpty()),
             contestId = parts.getOrNull(2)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
             initialTopicTag = parts.getOrNull(3)?.let { Uri.decode(it) }?.takeIf { it.isNotEmpty() },
+        )
+    }
+    raw.startsWith("cdisc:") -> {
+        val parts = raw.removePrefix("cdisc:").split(":")
+        Screen.ContestDiscussions(
+            contestId = Uri.decode(parts.getOrNull(0).orEmpty()),
+            contestName = Uri.decode(parts.getOrNull(1).orEmpty()),
+        )
+    }
+    raw.startsWith("carch:") -> {
+        val parts = raw.removePrefix("carch:").split(":")
+        Screen.ContestArchive(
+            contestId = Uri.decode(parts.getOrNull(0).orEmpty()),
+            contestName = Uri.decode(parts.getOrNull(1).orEmpty()),
         )
     }
     else -> Screen.Auth

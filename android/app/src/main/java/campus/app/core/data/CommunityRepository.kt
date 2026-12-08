@@ -1175,6 +1175,9 @@ class OfflineCommunityRepository(
         )
     }
 
+    fun visiblePostCountByContest(contestId: String): Int =
+        posts.count { it.status == CommunityStatus.VISIBLE && it.contestId == contestId }
+
     private fun parseOffsetCursor(cursor: String?): Int? {
         if (cursor == null) return 0
         if (!cursor.startsWith("off:")) return null
@@ -1202,9 +1205,47 @@ class OfflineCommunityRepository(
             "demo-cse-employment" to "【离线演示】计算机学院毕业生实习岗位说明会",
         )
         private val defaultContestNames = mapOf(
-            "C01" to "全国大学生数学建模竞赛（高教社杯/CUMCM）",
-            "C08" to "蓝桥杯全国软件和信息技术专业人才大赛",
-            "C11" to "CCF 大学生计算机系统与程序设计竞赛（CCF CCSP）",
+            "A02" to "国际大学生程序设计竞赛 ICPC",
+            "A06" to "蓝桥杯—C/C++、Java、Python 编程科目",
+            "A08" to "中南大学大学生软件创新大赛（校赛）",
+            "A09" to "全国大学生软件创新大赛（国赛）",
+            "A11" to "全国大学生信息安全竞赛—作品赛",
+            "A12" to "全国大学生信息安全竞赛—创新实践赛(CTF)",
+            "A13" to "华为 ICT 大赛—实践赛",
+            "A16" to "CCF-CSP 计算机软件能力认证",
+            "A17" to "CCF CCSP 大学生计算机系统与程序设计竞赛",
+            "A18" to "CCPC 中国大学生程序设计竞赛",
+            "AS01" to "“中国软件杯”大学生软件设计大赛",
+            "AS05" to "中国高校计算机大赛—大数据挑战赛",
+            "AS06" to "中国高校计算机大赛—团体程序设计天梯赛（GPLT）",
+            "AS07" to "中国高校计算机大赛—网络技术 / 移动应用 / AIGC / AI 创意",
+            "B01" to "全国大学生英语竞赛 NECCS C 类",
+            "B04" to "全国大学生数学竞赛（非数学 A）",
+            "B05" to "“外研社·国才杯”全国大学生外语能力大赛",
+            "C01" to "全国大学生数学建模竞赛（高教社杯）",
+            "C03" to "全国大学生统计建模大赛",
+            "C04" to "全国大学生市场调查与分析大赛（正大杯）",
+            "C05" to "中国国际大学生创新大赛（原互联网+）",
+            "C06" to "挑战杯—课外学术科技作品竞赛（大挑/升华杯）",
+            "C07" to "挑战杯—创业计划竞赛（小挑/升华杯）",
+            "C08" to "全国大学生电子商务“三创赛”",
+            "C10" to "中国大学生服务外包大赛—企业命题类 A",
+            "C11" to "中国大学生服务外包大赛—创业实践类 B",
+            "C12" to "全国高校商业精英挑战赛—品牌策划",
+            "C14" to "中国机器人大赛暨 RoboCup 中国赛",
+            "C15" to "全国大学生智能汽车竞赛",
+            "C17" to "全国大学生机器人大赛 RoboMaster / RoboCon",
+            "C18" to "中国创新创业大赛",
+            "C19" to "美国大学生数学建模竞赛（MCM / ICM）",
+            "N03" to "全国大学生嵌入式芯片与系统设计竞赛",
+            "N07" to "中国机器人及人工智能大赛",
+            "N08" to "全国大学生电子设计竞赛（含 TI 杯专题赛）",
+            "N09" to "全国大学生物联网设计竞赛（+ 校内物联网创意赛）",
+            "N10" to "“大唐杯”全国大学生新一代信息通信技术大赛",
+            // 已移除旧 ID 只读兼容展示名
+            "A15" to "中国大学生计算机设计大赛",
+            "C16" to "中国大学生工程实践与创新能力大赛",
+            "N05" to "全国大学生集成电路创新创业大赛",
         )
     }
 }

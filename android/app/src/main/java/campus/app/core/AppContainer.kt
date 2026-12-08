@@ -6,6 +6,7 @@ import campus.app.core.data.CommunityRepository
 import campus.app.core.data.FollowStore
 import campus.app.core.data.OfflineCommunityRepository
 import campus.app.core.data.OfflineNoticeRepository
+import campus.app.core.data.OfflineScheduleRepository
 import campus.app.core.data.MockProfileRepository
 import campus.app.core.data.MockScenario
 import campus.app.core.data.NoticeRepository
@@ -14,7 +15,10 @@ import campus.app.core.data.QuestionnaireCatalogLoader
 import campus.app.core.data.QuestionnaireDraftStore
 import campus.app.core.data.ReadStateCoordinator
 import campus.app.core.data.RealCommunityRepository
+import campus.app.core.data.RealScheduleRepository
 import campus.app.core.data.RegionCatalogLoader
+import campus.app.core.data.ScheduleMasterCatalog
+import campus.app.core.data.ScheduleRepository
 import campus.app.core.model.ProvinceOption
 import campus.app.core.model.QuestionnaireCatalog
 import campus.app.core.data.RealNoticeRepository
@@ -109,6 +113,9 @@ class AppContainer(
     lateinit var community: CommunityRepository
         private set
 
+    lateinit var schedule: ScheduleRepository
+        private set
+
     private val followStore = FollowStore(store, envNamespace) { currentUserId() }
 
     val readCoordinator: ReadStateCoordinator = ReadStateCoordinator()
@@ -132,7 +139,7 @@ class AppContainer(
                     OfflineNoticeRepository.q2ToCategories(scenario.questionnaire.selected("q2"))
                 },
             )
-            community = OfflineCommunityRepository(
+            val offlineCommunity = OfflineCommunityRepository(
                 store = store,
                 storagePrefix = "demo.community.$envNamespace",
                 userIdProvider = { currentUserId() },
@@ -143,6 +150,14 @@ class AppContainer(
                     (scenario.loadProfile() as? campus.app.core.network.ApiResult.Success)?.value?.profile
                 },
                 signatureProvider = { scenario.questionnaire.signature },
+            )
+            community = offlineCommunity
+            val masterCatalog = runCatching { ScheduleMasterCatalog.load(appContext) }
+                .getOrElse { ScheduleMasterCatalog(emptyList(), emptyMap()) }
+            schedule = OfflineScheduleRepository(
+                catalog = masterCatalog,
+                q4SelectionsProvider = { scenario.questionnaire.selected("q4") },
+                postCountProvider = { contestId -> offlineCommunity.visiblePostCountByContest(contestId) },
             )
         } else {
             session = SessionRepositoryImpl(api, cookieJar, csrf, authGeneration)
@@ -160,9 +175,19 @@ class AppContainer(
                 userIdProvider = { currentUserId() },
                 authGeneration = authGeneration,
             )
+            schedule = RealScheduleRepository(
+                api = api,
+                store = store,
+                envNamespace = envNamespace,
+                userIdProvider = { currentUserId() },
+                authGeneration = authGeneration,
+            )
             profile = RealProfileRepository(
                 api = api,
-                onIdentityOrPreferenceChanged = { notice.invalidateListCaches() },
+                onIdentityOrPreferenceChanged = {
+                    notice.invalidateListCaches()
+                    schedule.invalidateCaches()
+                },
             )
         }
     }

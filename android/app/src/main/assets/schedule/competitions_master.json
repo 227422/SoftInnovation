@@ -1,0 +1,5197 @@
+{
+  "schema": "campus-competitions-master/2.0",
+  "version": "2.0.0",
+  "generated_at": "2026-12-08",
+  "target_scope": {
+    "school_id": "csu",
+    "school_name": "中南大学",
+    "college_id": "csu-college-70de3a80ef24d4d4",
+    "college_name": "计算机学院",
+    "education_stage": "undergraduate"
+  },
+  "category_palette": {
+    "benefit": {
+      "label": "性价比",
+      "q4_key": "benefit",
+      "color_hex": "#10B981"
+    },
+    "professional": {
+      "label": "本专业能力",
+      "q4_key": "professional",
+      "color_hex": "#1D4ED8"
+    },
+    "broad": {
+      "label": "跨学科",
+      "q4_key": "broad",
+      "color_hex": "#7C3AED"
+    }
+  },
+  "urgency_palette": {
+    "intense": {
+      "label": "距截止 ≤ 7 天（强火焰）",
+      "color_hex": "#DC2626"
+    },
+    "medium": {
+      "label": "距截止 8–21 天（中火焰）",
+      "color_hex": "#EA580C"
+    },
+    "mild": {
+      "label": "已抓取当届时间 / 报名开放中（弱火焰）",
+      "color_hex": "#D97706"
+    },
+    "none": {
+      "label": "往届参考（无火焰）",
+      "color_hex": "#64748B"
+    }
+  },
+  "star_semantics": {
+    "featured": "打星赛事（2★–5★，共 16 项）：计算机学院学生常打的主流重点比赛，同月排序靠前。",
+    "standard": "未打星赛事（stars 为 null，共 21 项）：相对小众或跨学科可选比赛，严禁前端补造假星级。"
+  },
+  "policy_sources": {
+    "P01": "计算机学院本科生综测细则（2024）https://cse.csu.edu.cn/info/1040/9697.htm",
+    "P02": "2026年综测开展通知 https://cse.csu.edu.cn/info/1040/11465.htm",
+    "P03": "计算机学院2027届推免实施细则 https://cse.csu.edu.cn/info/1040/11459.htm",
+    "P04": "中大教字〔2021〕107号（104项学科竞赛+2项挑战杯，旧目录基线）https://ps.csu.edu.cn/__local/7/0E/D0/283ED2CADBD8119C4C88CDA4A51_0C88EFBD_50F70.pdf"
+  },
+  "cse_official_qq_groups": [
+    {
+      "name": "CSU-ACM校ACM交流",
+      "qq": "168549267"
+    },
+    {
+      "name": "中南大学天梯赛交流群",
+      "qq": "179178328"
+    },
+    {
+      "name": "中南大学软件创新竞赛交流群",
+      "qq": "303684690"
+    },
+    {
+      "name": "中南大学服创交流群",
+      "qq": "922214511"
+    },
+    {
+      "name": "计算机学院互联网+",
+      "qq": "822013981"
+    },
+    {
+      "name": "计算机学院创业类竞赛交流群",
+      "qq": "622130303"
+    },
+    {
+      "name": "中南大学创新创业比赛组团",
+      "qq": "956616367"
+    },
+    {
+      "name": "计算机学院IT训练营",
+      "qq": "929414458"
+    }
+  ],
+  "counts": {
+    "total_retained": 37,
+    "preserved_from_legacy_28": 25,
+    "newly_added": 12,
+    "featured_starred": 16,
+    "standard_unstarred": 21,
+    "removed_from_legacy_28": 3,
+    "total_removed_candidates": 14
+  },
+  "removed_from_legacy_28": [
+    {
+      "legacy_id": "A15",
+      "seq": "08",
+      "name": "中国大学生计算机设计大赛",
+      "reason": "用户终审剔除；历史数据库中的旧记录保持只读兼容，不再用于新通知匹配或日程展示。"
+    },
+    {
+      "legacy_id": "C16",
+      "seq": "18",
+      "name": "中国大学生工程实践与创新能力大赛",
+      "reason": "用户终审剔除；不再纳入计算机学院首版 37 项竞赛主表。"
+    },
+    {
+      "legacy_id": "N05",
+      "seq": "20",
+      "name": "全国大学生集成电路创新创业大赛",
+      "reason": "用户终审剔除；不再纳入计算机学院首版 37 项竞赛主表。"
+    }
+  ],
+  "removed_candidates_non_legacy": [
+    {
+      "seq": "35",
+      "name": "全国高校密码数学挑战赛"
+    },
+    {
+      "seq": "37",
+      "name": "中美青年创客大赛"
+    },
+    {
+      "seq": "38",
+      "name": "全国大学生物理实验竞赛（创新 / 教学）"
+    },
+    {
+      "seq": "39",
+      "name": "中国大学生物理学术竞赛（CUPT）"
+    },
+    {
+      "seq": "41",
+      "name": "“学创杯”全国大学生创业综合模拟大赛"
+    },
+    {
+      "seq": "42",
+      "name": "全国大学生节能减排社会实践与科技竞赛"
+    },
+    {
+      "seq": "43",
+      "name": "iGEM 国际基因工程机器大赛"
+    },
+    {
+      "seq": "44",
+      "name": "全国大学生生物医学工程创新设计竞赛"
+    },
+    {
+      "seq": "45",
+      "name": "全国高校数字艺术设计大赛（NCDA）"
+    },
+    {
+      "seq": "46",
+      "name": "中国好创意暨全国数字艺术设计大赛"
+    },
+    {
+      "seq": "48",
+      "name": "“中国创翼”青年创业创新大赛"
+    }
+  ],
+  "competitions": [
+    {
+      "seq": "01",
+      "contest_id": "A02",
+      "legacy_id": "A02",
+      "is_new": false,
+      "name": "国际大学生程序设计竞赛 ICPC",
+      "short_name": "ICPC 国际程序设计",
+      "base_name": "国际大学生程序设计竞赛 ICPC",
+      "stage": "亚洲区域赛（含校内程序设计选拔）",
+      "categories": [
+        "professional"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": "对编程能力要求极高",
+      "overview": "全球最具影响力的大学生算法与程序设计团队竞赛，每队 3 人共用 1 台机器在 5 小时内解决 10–13 道英文算法题，按过题数与罚时排名。",
+      "matching": {
+        "family_regex": "国际大学生程序设计竞赛|(?<![a-z])(?:acm[-/]?)?icpc(?![a-z])",
+        "whitelist_aliases": [
+          "ICPC",
+          "ACM-ICPC",
+          "国际大学生程序设计竞赛",
+          "中南大学程序设计竞赛"
+        ],
+        "qualifiers": [
+          "区域赛|亚洲区预赛|亚洲区域现场赛"
+        ],
+        "other_tracks": "邀请赛|新生赛|校内赛|校级赛",
+        "classification_aliases": [
+          "ICPC",
+          "ACM-ICPC",
+          "国际大学生程序设计竞赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D005"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 5 项：国际级金奖排名前三名、亚洲区预赛金奖排名前三名。",
+        "disclaimer": "公开旧目录（2021版）列名不等于现届自动认可，当届综测与推免认定请以计算机学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "3 人/队（本科生为主，同校组队）",
+        "registration_mode": "校内 4–5 月程序设计赛选拔进入集训队，由校队教练按年度名额统一分配网络预选赛与亚洲区域现场赛名额。",
+        "prerequisites": "需具备扎实的数据结构、算法与英文审题能力。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 4,
+        "past_period_summary": "4 月初校赛报名 → 4 月末网选 / 5 月中旬校内现场赛 → 9 月网络预选 → 10–12 月亚洲区域赛 → 次年 EC-Final",
+        "key_nodes_summary": "校内选拔（4–5月）→ 暑期集训（7–8月）→ 网络预选赛（9月）→ 亚洲区域现场赛（10–12月）",
+        "typical_spans": [
+          {
+            "label": "校赛报名与网选",
+            "start_mmdd": "04-08",
+            "end_mmdd": "04-30",
+            "kind": "registration"
+          },
+          {
+            "label": "中南校内现场赛",
+            "start_mmdd": "05-09",
+            "end_mmdd": "05-12",
+            "kind": "school_round"
+          },
+          {
+            "label": "区域赛网络预选",
+            "start_mmdd": "09-10",
+            "end_mmdd": "09-25",
+            "kind": "preliminary"
+          },
+          {
+            "label": "亚洲区域现场赛",
+            "start_mmdd": "10-15",
+            "end_mmdd": "12-10",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-03-13",
+              "nodes": {
+                "天梯赛报名截止": "2018-03-04",
+                "天梯赛比赛": "2018-03-07 13:00—16:00"
+              }
+            },
+            {
+              "year": 2019,
+              "notice": "2019-03-08",
+              "nodes": {
+                "天梯赛报名截止": "2019-03-13",
+                "天梯赛比赛": "2019-03-16 13:00—16:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-04-09",
+              "nodes": {
+                "网络预选": "2025-04-26 19:00—21:30",
+                "热身赛": "2025-05-10 14:00—16:00",
+                "正式比赛": "2025-05-11 13:00—18:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-04-10",
+              "nodes": {
+                "网络预选": "2026-04-25 19:00—21:30",
+                "热身赛": "2026-05-09 14:00—16:00",
+                "正式比赛": "2026-05-10 12:00—17:00",
+                "颁奖": "2026-05-10 17:30"
+              }
+            }
+          ],
+          "observed_pattern": "4月上旬发通知，4月最后一个周六晚网络预选（前120名进现场），5月第二个周末现场赛；天梯赛3月中旬",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://icpc.global/",
+        "notice_board_url": "https://icpc.pku.edu.cn/tzgg/",
+        "secondary_urls": [
+          "https://icpc.pku.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "icpc.pku.edu.cn",
+          "icpc.global"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院创新与创业教育办公室",
+          "计算机学院通知公告"
+        ],
+        "crawl_notes": "ICPC 北京总部官网（icpc.pku.edu.cn/tzgg/）为静态栏目列表，适合常规 HTML 抓取亚洲区域赛公告与各站邀请函 PDF；校内选拔赛依赖校内源。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "CSU-ACM校ACM交流",
+            "qq": "168549267"
+          },
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "大一即可通过 4 月校内程序设计竞赛进入校队视野，网选通常取前约 120 名进入现场赛。",
+          "日常训练以 Codeforces、AtCoder 及校队 OJ 为主，中后期固定三人队友模拟 5 小时 VP 并做好图论/数据结构/数学/字符串分工。",
+          "区域赛名额按网络赛成绩分配，务必留意教练群与校队集训通知。"
+        ],
+        "past_materials_note": "往届校赛真题与区域赛题解可在校队 OJ 及 ICPC 北京总部公告附件查看。"
+      }
+    },
+    {
+      "seq": "02",
+      "contest_id": "A06",
+      "legacy_id": "A06",
+      "is_new": false,
+      "name": "蓝桥杯—C/C++、Java、Python 编程科目",
+      "short_name": "蓝桥杯编程赛",
+      "base_name": "蓝桥杯",
+      "stage": "C/C++、Java、Python 编程科目",
+      "categories": [
+        "professional"
+      ],
+      "stars": 3,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "面向全国高校的个人上机编程算法赛，分 C/C++、Java、Python 等软件组别，采用 4 小时线下/统一机试，省赛一等奖晋级全国总决赛。",
+      "matching": {
+        "family_regex": "蓝桥杯",
+        "whitelist_aliases": [
+          "蓝桥杯",
+          "蓝桥杯全国软件和信息技术专业人才大赛"
+        ],
+        "qualifiers": [
+          "c/c\\+\\+|c\\+\\+|java|python|程序设计组|软件类程序设计"
+        ],
+        "other_tracks": "视觉艺术|设计赛|数字媒体",
+        "classification_aliases": [
+          "蓝桥杯"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P04:D040"
+        ],
+        "bonus_summary": "P04（中大教字〔2021〕107号）第 40 项：国家级一等奖个人；注意第 18 届主办表述有变化，省奖综测认定与当届适用性须以学院最新文件核实。",
+        "disclaimer": "公开旧目录列名不等于现届自动认可；蓝桥杯省赛与国赛认定口径不同，参赛前请核对当年度学院细则。"
+      },
+      "registration_and_team": {
+        "team_size": "个人赛（1 人）",
+        "registration_mode": "在蓝桥杯官网个人/院校统一通道报名并缴费（约 300 元/人），按所在院校所属组别（中南大学通常为大学 A 组）参赛。",
+        "prerequisites": "掌握 C/C++、Java 或 Python 基础算法与数据结构。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 10,
+        "past_period_summary": "上年 10–12 月报名 → 次年 4 月中旬省赛 → 次年 5 月底/6 月初全国总决赛",
+        "key_nodes_summary": "报名缴费（10–12月）→ 省赛机试（次年4月）→ 全国总决赛（次年5月底–6月初）",
+        "typical_spans": [
+          {
+            "label": "网上报名缴费",
+            "start_mmdd": "10-15",
+            "end_mmdd": "12-15",
+            "kind": "registration"
+          },
+          {
+            "label": "省赛上机考试",
+            "start_mmdd": "04-10",
+            "end_mmdd": "04-18",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "05-28",
+            "end_mmdd": "06-08",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://dasai.lanqiao.cn/",
+        "notice_board_url": "https://dasai.lanqiao.cn/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "dasai.lanqiao.cn",
+          "www.lanqiao.cn"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "计算机学院通知公告（近年较少单独转发，需重点盯官网）"
+        ],
+        "crawl_notes": "dasai.lanqiao.cn 为前端 SPA / 接口渲染站点，静态 HTML 抓不到通知正文；需分析其公开 JSON 通知接口或由后端无头/定时任务采集并做人工兜底。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "双一流高校学生通常编入大学 A 组，竞争高于 B 组，省赛设一二三等奖总比例上限及最低分线，不可裸考。",
+          "刷题重点放在历年真题的枚举、前缀和、二分、DFS/BFS、动态规划与基础图论，熟练掌握本地 IDE 调试与快读模板。",
+          "注意按官网通知时间完成院校审核与缴费，避免错过 12 月报名截止。"
+        ],
+        "past_materials_note": "官网题库与往届真题合集可直接练习，关注第 18 届起最新科目大纲变化。"
+      }
+    },
+    {
+      "seq": "03",
+      "contest_id": "A08",
+      "legacy_id": "A08",
+      "is_new": false,
+      "name": "中南大学大学生软件创新大赛（校赛）",
+      "short_name": "中南软创（校赛）",
+      "base_name": "中南大学大学生软件创新大赛",
+      "stage": "校赛",
+      "categories": [
+        "professional",
+        "benefit"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "中南大学计算机学院承办的校级重点软件工程创新赛，通常作为全国大学生软件创新大赛的校内热身与选拔赛，要求提交完整可运行软件、技术文档与现场答辩。",
+      "matching": {
+        "family_regex": "中南大学(?:大学生)?软件创新大赛|校级(?:大学生)?软件创新大赛",
+        "whitelist_aliases": [
+          "中南大学大学生软件创新大赛",
+          "中南大学软件创新大赛",
+          "中南大学软件创新赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "大学生软件创新大赛",
+          "软件创新大赛"
+        ],
+        "classification_requirement": "校级|校赛|校内|本校|中南大学"
+      },
+      "policy": {
+        "default_policy_status": "confirmed",
+        "policy_basis_codes": [
+          "P01",
+          "S022"
+        ],
+        "bonus_summary": "当届通知（第 16 届，S022）明确认定为校级学科竞赛；P01 综测列软件创新，团队一等奖指导分 0.5、二三等奖 0.25（凭证审核）。校赛不淘汰，获奖队须继续报名参加全国赛。",
+        "disclaimer": "2026 年第十六届已获校内通知确认；后续届次仍须以当届学院正式通知为准。"
+      },
+      "registration_and_team": {
+        "team_size": "最多 4 人（队长 1 + 队员 ≤ 3）+ 指导教师 ≤ 2；同校可跨学院、本研可混合",
+        "registration_mode": "按计算机学院 11 月正式通知要求，在规定截止时间前向指定邮箱/校内通道提交作品材料与源代码包。",
+        "prerequisites": "需结合当年全国赛主题（如第 16/20 届 AI 赋能学习/生活/影像/健康）打造可演示软件。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 11,
+        "past_period_summary": "11 月初发通知 → 12 月中旬初审截止 → 12 月中下旬校赛现场答辩",
+        "key_nodes_summary": "校内通知（11月初）→ 初审材料截止（12月中旬 23:00）→ 校赛现场答辩（12月中下旬）",
+        "typical_spans": [
+          {
+            "label": "校赛报名与研发",
+            "start_mmdd": "11-03",
+            "end_mmdd": "12-15",
+            "kind": "registration"
+          },
+          {
+            "label": "初审截止与现场答辩",
+            "start_mmdd": "12-15",
+            "end_mmdd": "12-20",
+            "kind": "school_round"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2019,
+              "notice": "2019-10-26",
+              "nodes": {
+                "初赛": "2019-10-20 至 11-17 23:00",
+                "答辩": "2019-11-24"
+              }
+            },
+            {
+              "year": 2021,
+              "notice": "2021-11-01",
+              "nodes": {
+                "初赛": "2021-10-31 至 11-14 23:00",
+                "答辩": "2021-11-21"
+              }
+            },
+            {
+              "year": 2022,
+              "notice": "2022-11-17",
+              "nodes": {
+                "初赛截止": "11月下旬",
+                "答辩": "11月下旬"
+              }
+            },
+            {
+              "year": 2023,
+              "notice": "2023-11-16",
+              "nodes": {
+                "初赛截止": "2023-12-01 23:00",
+                "答辩": "2023-12-09 14:00"
+              }
+            },
+            {
+              "year": 2024,
+              "notice": "2024-11-25",
+              "nodes": {
+                "初审截止": "2024-12-03 23:00",
+                "答辩": "2024-12-07"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-12-04",
+              "nodes": {
+                "初审截止": "2025-12-24 23:00",
+                "答辩": "2025-12-28"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-11-03",
+              "nodes": {
+                "初审截止": "2026-12-15 23:00",
+                "答辩": "2026-12-19"
+              }
+            }
+          ],
+          "observed_pattern": "11月发通知，3—6周后答辩；近年稳定在12月中下旬；校赛不淘汰但获奖队必须参加国赛",
+          "model": "schedule",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "报名及区域赛初赛提交",
+                "date": "2026-10-30 至 2027-01-15 18:00"
+              },
+              {
+                "stage": "区域赛",
+                "date": "2027-01-16 至 2027-04-16"
+              },
+              {
+                "stage": "全国赛复赛提交",
+                "date": "2027-04-17 至 2027-04-19"
+              },
+              {
+                "stage": "全国赛决赛提交",
+                "date": "2027-05-01 至 2027-05-18"
+              },
+              {
+                "stage": "全国赛决赛与颁奖",
+                "date": "2027-05-22 至 2027-05-23"
+              }
+            ],
+            "note": "第二十届国赛 2026.10.30 启动，2027.1.15 初赛截止；校内 12 月校赛比国赛早一个月，两条链并存"
+          },
+          "correction_note": "校内 11-12 月只是校赛；国赛报名截止在次年 1 月 15 日"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://cse.csu.edu.cn/index/tzgg.htm",
+        "notice_board_url": "https://cse.csu.edu.cn/index/tzgg.htm",
+        "secondary_urls": [
+          "https://bksy.csu.edu.cn/tztg/cxycyjybgs.htm"
+        ],
+        "allowed_hosts": [
+          "cse.csu.edu.cn",
+          "bksy.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告（主发布）",
+          "本科生院创新与创业教育办公室"
+        ],
+        "crawl_notes": "校赛完全由中南大学校内既有源发布（已在模块二 runtime_registry.json 内启用），无需新增外部源。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学软件创新竞赛交流群",
+            "qq": "303684690"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "校赛比全国赛初赛截稿早约一个月，非常适合先把核心可运行 Demo 和架构文档打磨成型，顺带拿到校级奖并直接衔接国赛提交。",
+          "校赛现场答辩评委会关注软件完整度、技术深度与真实场景演示，优先保证主流程稳定无崩溃。",
+          "注意校赛不淘汰，但校赛获奖团队须履行参加全国大学生软件创新大赛的义务。"
+        ],
+        "past_materials_note": "历届校赛通知与评审要求可在计算机学院官网通知公告及软创交流群文件中查阅。"
+      }
+    },
+    {
+      "seq": "04",
+      "contest_id": "A09",
+      "legacy_id": "A09",
+      "is_new": false,
+      "name": "全国大学生软件创新大赛（国赛）",
+      "short_name": "全国软创（国赛）",
+      "base_name": "全国大学生软件创新大赛",
+      "stage": "区域赛 → 全国复赛 → 全国决赛",
+      "categories": [
+        "professional",
+        "benefit"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "由示范性软件学院联盟主办的全国性软件工程创新赛事，强调原创软件创意、工程实现、软件工程文档与脱稿路演答辩，与“中国软件杯”分属不同赛事。",
+      "matching": {
+        "family_regex": "全国大学生软件创新大赛",
+        "whitelist_aliases": [
+          "全国大学生软件创新大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "校内选拔赛|校级选拔赛",
+        "classification_aliases": [
+          "全国大学生软件创新大赛",
+          "软件创新大赛"
+        ],
+        "classification_requirement": "全国"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D020"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 20 项：国家级一等奖排名前五名。",
+        "disclaimer": "公开旧目录列名不等于现届自动认可；进入区域赛/全国复赛/决赛各阶段证书等级认定以学院当年度细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "同校组队，最多 4 名学生（每人限报 1 队）+ 指导教师 ≤ 2",
+        "registration_mode": "在官网 swcontest.com.cn 注册组队并按区域赛赛区提交初赛材料；严格遵守全国赛作品匿名规范（正文、视频、UI 与代码注释不得出现校名与个人姓名）。",
+        "prerequisites": "需紧扣当届命题方向（如第 20 届 AI 赋能学习生产力/生活服务等），提交完整文档、演示视频与源代码。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 10,
+        "past_period_summary": "上年 10 月底启动 → 次年 1 月中旬初赛提交截止 → 1–4 月区域赛 → 4 月中旬全国复赛 → 5 月下旬全国决赛",
+        "key_nodes_summary": "官网报名与初赛提交（10月底–次年1/15 18:00）→ 区域赛（1–4月）→ 全国复赛（4月中）→ 全国决赛（5月下旬）",
+        "typical_spans": [
+          {
+            "label": "国赛报名与初赛提交",
+            "start_mmdd": "10-30",
+            "end_mmdd": "01-15",
+            "kind": "registration"
+          },
+          {
+            "label": "区域赛评审",
+            "start_mmdd": "01-16",
+            "end_mmdd": "04-16",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国复赛提交",
+            "start_mmdd": "04-17",
+            "end_mmdd": "04-19",
+            "kind": "semifinal"
+          },
+          {
+            "label": "全国决赛提交与答辩",
+            "start_mmdd": "05-01",
+            "end_mmdd": "05-23",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2019,
+              "notice": "2019-10-26",
+              "nodes": {
+                "初赛": "2019-10-20 至 11-17 23:00",
+                "答辩": "2019-11-24"
+              }
+            },
+            {
+              "year": 2021,
+              "notice": "2021-11-01",
+              "nodes": {
+                "初赛": "2021-10-31 至 11-14 23:00",
+                "答辩": "2021-11-21"
+              }
+            },
+            {
+              "year": 2022,
+              "notice": "2022-11-17",
+              "nodes": {
+                "初赛截止": "11月下旬",
+                "答辩": "11月下旬"
+              }
+            },
+            {
+              "year": 2023,
+              "notice": "2023-11-16",
+              "nodes": {
+                "初赛截止": "2023-12-01 23:00",
+                "答辩": "2023-12-09 14:00"
+              }
+            },
+            {
+              "year": 2024,
+              "notice": "2024-11-25",
+              "nodes": {
+                "初审截止": "2024-12-03 23:00",
+                "答辩": "2024-12-07"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-12-04",
+              "nodes": {
+                "初审截止": "2025-12-24 23:00",
+                "答辩": "2025-12-28"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-11-03",
+              "nodes": {
+                "初审截止": "2026-12-15 23:00",
+                "答辩": "2026-12-19"
+              }
+            }
+          ],
+          "observed_pattern": "11月发通知，3—6周后答辩；近年稳定在12月中下旬；校赛不淘汰但获奖队必须参加国赛",
+          "model": "schedule",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "报名及区域赛初赛提交",
+                "date": "2026-10-30 至 2027-01-15 18:00"
+              },
+              {
+                "stage": "区域赛",
+                "date": "2027-01-16 至 2027-04-16"
+              },
+              {
+                "stage": "全国赛复赛提交",
+                "date": "2027-04-17 至 2027-04-19"
+              },
+              {
+                "stage": "全国赛决赛提交",
+                "date": "2027-05-01 至 2027-05-18"
+              },
+              {
+                "stage": "全国赛决赛与颁奖",
+                "date": "2027-05-22 至 2027-05-23"
+              }
+            ],
+            "note": "第二十届国赛 2026.10.30 启动，2027.1.15 初赛截止；校内 12 月校赛比国赛早一个月，两条链并存"
+          },
+          "correction_note": "校内 11-12 月只是校赛；国赛报名截止在次年 1 月 15 日"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.swcontest.com.cn/",
+        "notice_board_url": "https://www.swcontest.com.cn/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.swcontest.com.cn",
+          "swcontest.com.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告",
+          "本科生院"
+        ],
+        "crawl_notes": "swcontest.com.cn 首页及通知公告区公开可访问，须注意部分年份官网静态文本曾出现跨年日期笔误（如将次年 5 月误写上年），LLM 提取时须结合届次校验。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学软件创新竞赛交流群",
+            "qq": "303684690"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "初赛极度看重文档质量与清晰选题，文档优先级建议：创新性分析报告 > 开发/架构文档（多画架构与流程图）> 技术研究报告 > 测试文档。",
+          "复赛阶段演示视频必须展示真实可交互 Demo；若顺利入围全国决赛（通常为全国前 20–45 强区间），赛前一个月要集中打磨脱稿演讲 PPT 与评委现场实操稳定性。",
+          "务必在初赛与复赛前反复自查匿名化要求，避免在界面、文档页眉或录屏通知栏暴露学校和真实姓名。"
+        ],
+        "past_materials_note": "历届一等奖答辩思路、文档模板与规则说明可在官网及学院软创交流群获取。"
+      }
+    },
+    {
+      "seq": "05",
+      "contest_id": "A11",
+      "legacy_id": "A11",
+      "is_new": false,
+      "name": "全国大学生信息安全竞赛—作品赛",
+      "short_name": "信安作品赛",
+      "base_name": "全国大学生信息安全竞赛",
+      "stage": "作品赛",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": "信安专业",
+      "overview": "由教育部高等学校网络空间安全专业教指委主办的国家级 A 类信息安全作品赛，要求团队围绕系统、网络、应用、数据或密码安全自主研发防御性软硬件系统作品。",
+      "matching": {
+        "family_regex": "全国大学生信息安全竞赛",
+        "whitelist_aliases": [
+          "全国大学生信息安全竞赛",
+          "信息安全竞赛作品赛"
+        ],
+        "qualifiers": [
+          "作品赛"
+        ],
+        "other_tracks": "创新实践能力赛|CTF|攻防赛",
+        "classification_aliases": [
+          "信息安全竞赛"
+        ],
+        "classification_requirement": "作品赛|作品(?:类|赛)"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D058"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 58 项：国家级一等奖排名前三名。",
+        "disclaimer": "作品赛与创新实践能力赛（CTF）分赛道管理，当届综测及推免认定以学院细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "最多 4 名全日制在校本科生 + 1 名指导教师（不得跨校组队）",
+        "registration_mode": "先参加中南大学校内信息安全作品赛选拔，再通过 CISCN 官网（ciscn.cn）提交作品说明书、演示视频与源码。",
+        "prerequisites": "需具备网络空间安全、密码学、漏洞分析或安全系统开发能力。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 12,
+        "past_period_summary": "上年 12 月初校内通知 → 次年 3 月底作品截稿 → 4 月校内初审 → 6–7 月国赛初评 → 8 月全国总决赛",
+        "key_nodes_summary": "校内启动（12月初）→ 作品截稿（次年3月下旬）→ 校/国赛初评（4–7月）→ 全国总决赛（8月）",
+        "typical_spans": [
+          {
+            "label": "校内启动与选题研发",
+            "start_mmdd": "12-02",
+            "end_mmdd": "03-28",
+            "kind": "registration"
+          },
+          {
+            "label": "校内初审与国赛网评",
+            "start_mmdd": "04-01",
+            "end_mmdd": "07-15",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛答辩",
+            "start_mmdd": "08-01",
+            "end_mmdd": "08-30",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-04-24",
+              "nodes": {
+                "报名截止": "2018-05-09 22:00",
+                "比赛": "2018-05-11 20:00 至 05-18 20:00"
+              }
+            },
+            {
+              "year": 2019,
+              "notice": "2019-01-12",
+              "nodes": {
+                "报名截止": "2019-02-28 22:00",
+                "设计报告提交": "2019-03-18 22:00",
+                "初审现场": "2019-03-31 08:30",
+                "CTF比赛": "2019-05-11 20:00 至 05-18 20:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-12-16",
+              "nodes": {
+                "报名截止": "2025-12-19 22:00",
+                "比赛": "2025-12-20 至 12-21",
+                "作品赛报名": "2026-03-15 22:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-12-02",
+              "nodes": {
+                "报名截止": "2026-12-19 22:00",
+                "比赛": "2026-12-20 09:00—17:00",
+                "作品赛截止": "2027-03-28 22:00",
+                "作品赛初审": "2027年4月"
+              }
+            }
+          ],
+          "observed_pattern": "近两年固定12月初发通知、12/19报名截止、12/20比赛；作品赛跨年到次年3月；2019年节奏完全不同（2月报名5月比赛）",
+          "model": "schedule",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "国赛线上初赛",
+                "date": "2025-12-28"
+              },
+              {
+                "stage": "国赛初赛报名截止",
+                "date": "2025-12-21 00:00"
+              },
+              {
+                "stage": "六大赛区半决赛",
+                "date": "2026-03-22"
+              },
+              {
+                "stage": "全国总决赛",
+                "date": "2026-08-29 至 2026-08-30（济南·齐鲁工业大学）"
+              }
+            ],
+            "note": "校内 12 月校赛与国赛 12 月下旬初赛同月，衔接顺畅"
+          },
+          "correction_note": "注意 4 月 28 日福州那场是“长城杯”防护赛，与本赛事不是同一场"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.ciscn.cn/",
+        "notice_board_url": "https://www.ciscn.cn/announcement",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.ciscn.cn",
+          "ciscn.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告",
+          "本科生院"
+        ],
+        "crawl_notes": "ciscn.cn/announcement 为官方公告目录（实测偶发响应慢或超时，需配置较宽超时与失败重试/降级）。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "作品赛侧重“防御性安全创新”，建议尽早联系学院网安系导师定题，鼓励结合国产密码、AI 安全或系统内核防护等前沿方向。",
+          "作品赛跨年推进至次年 3 月底截稿，寒假是完成核心原型与实验评估的关键窗口。",
+          "注意区分“信息安全作品赛”与“创新实践能力赛（CTF）”以及单独举办的“长城杯”。"
+        ],
+        "past_materials_note": "历届作品赛评审标准与获奖选题方向可查阅 CISCN 官网公告栏。"
+      }
+    },
+    {
+      "seq": "06",
+      "contest_id": "A12",
+      "legacy_id": "A12",
+      "is_new": false,
+      "name": "全国大学生信息安全竞赛—创新实践赛(CTF)",
+      "short_name": "信安实践赛(CTF)",
+      "base_name": "全国大学生信息安全竞赛",
+      "stage": "创新实践能力赛（CTF/攻防）",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": "信安专业",
+      "overview": "全国大学生信息安全竞赛实战对抗赛道，融合 CTF 解题、AWD 攻防与 Build 综合渗透，历经校赛、国赛线上初赛、六大赛区半决赛与全国总决赛。",
+      "matching": {
+        "family_regex": "全国大学生信息安全竞赛",
+        "whitelist_aliases": [
+          "全国大学生信息安全竞赛",
+          "信息安全竞赛创新实践能力赛",
+          "CISCN"
+        ],
+        "qualifiers": [
+          "创新实践能力赛|创新实践赛|CTF"
+        ],
+        "other_tracks": "作品赛",
+        "classification_aliases": [
+          "信息安全竞赛"
+        ],
+        "classification_requirement": "创新实践|实践能力|CTF|攻防"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D058"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 58 项：国家级一等奖排名前三名；与“长城杯”联办赛项须按当届细则分别核验。",
+        "disclaimer": "注意 4 月份独立举办的“长城杯”防护赛并非本赛事常规节点，当届认定以学院文件为准。"
+      },
+      "registration_and_team": {
+        "team_size": "每队最多 4 人（全日制在校本科生，同校组队）",
+        "registration_mode": "12 月中旬先参加计算机学院校内实践赛选拔，同步在 CISCN 官网（ciscn.cn）完成国赛初赛报名。",
+        "prerequisites": "需分工覆盖 Web、Pwn、Reverse、Crypto、Misc 等 CTF 方向。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 12,
+        "past_period_summary": "12 月初校内通知 → 12/19 截报 / 12/20 校赛 → 12 月底国赛初赛 → 次年 3 月半决赛 → 次年 8 月底国总决赛",
+        "key_nodes_summary": "校内选拔（12月中下旬）→ 国赛线上初赛（12月底）→ 分区半决赛（次年3月）→ 全国总决赛（次年8月底）",
+        "typical_spans": [
+          {
+            "label": "校赛与国赛初赛报名",
+            "start_mmdd": "12-02",
+            "end_mmdd": "12-21",
+            "kind": "registration"
+          },
+          {
+            "label": "校赛及国赛线上初赛",
+            "start_mmdd": "12-20",
+            "end_mmdd": "12-30",
+            "kind": "preliminary"
+          },
+          {
+            "label": "六大赛区半决赛",
+            "start_mmdd": "03-18",
+            "end_mmdd": "03-28",
+            "kind": "semifinal"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "08-25",
+            "end_mmdd": "08-31",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-04-24",
+              "nodes": {
+                "报名截止": "2018-05-09 22:00",
+                "比赛": "2018-05-11 20:00 至 05-18 20:00"
+              }
+            },
+            {
+              "year": 2019,
+              "notice": "2019-01-12",
+              "nodes": {
+                "报名截止": "2019-02-28 22:00",
+                "设计报告提交": "2019-03-18 22:00",
+                "初审现场": "2019-03-31 08:30",
+                "CTF比赛": "2019-05-11 20:00 至 05-18 20:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-12-16",
+              "nodes": {
+                "报名截止": "2025-12-19 22:00",
+                "比赛": "2025-12-20 至 12-21",
+                "作品赛报名": "2026-03-15 22:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-12-02",
+              "nodes": {
+                "报名截止": "2026-12-19 22:00",
+                "比赛": "2026-12-20 09:00—17:00",
+                "作品赛截止": "2027-03-28 22:00",
+                "作品赛初审": "2027年4月"
+              }
+            }
+          ],
+          "observed_pattern": "近两年固定12月初发通知、12/19报名截止、12/20比赛；作品赛跨年到次年3月；2019年节奏完全不同（2月报名5月比赛）",
+          "model": "schedule",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "国赛线上初赛",
+                "date": "2025-12-28"
+              },
+              {
+                "stage": "国赛初赛报名截止",
+                "date": "2025-12-21 00:00"
+              },
+              {
+                "stage": "六大赛区半决赛",
+                "date": "2026-03-22"
+              },
+              {
+                "stage": "全国总决赛",
+                "date": "2026-08-29 至 2026-08-30（济南·齐鲁工业大学）"
+              }
+            ],
+            "note": "校内 12 月校赛与国赛 12 月下旬初赛同月，衔接顺畅"
+          },
+          "correction_note": "注意 4 月 28 日福州那场是“长城杯”防护赛，与本赛事不是同一场"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.ciscn.cn/",
+        "notice_board_url": "https://www.ciscn.cn/announcement",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.ciscn.cn",
+          "ciscn.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告",
+          "本科生院"
+        ],
+        "crawl_notes": "与 A11 共用 ciscn.cn/announcement 官网通知源，按标题/正文关键词（作品赛 vs 创新实践能力赛）消歧路由。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "近两年中南校赛固定在 12 月初发通知、12/19 截止报名、12/20 开打，与 12 月底国赛线上初赛无缝衔接，报名窗口短须盯紧。",
+          "团队 4 人务必提前按 Web/Pwn/逆向/密码做好专攻分工，半决赛与国赛常包含 AWD 攻防与应急响应环节。",
+          "关注校内 CTF 战队招新与训练平台，日常积累 Writeup 和自动化利用脚本。"
+        ],
+        "past_materials_note": "历届 CISCN 初赛与半决赛赛题 Writeup 可参考公开 CTF 归档及官网总决赛手册。"
+      }
+    },
+    {
+      "seq": "07",
+      "contest_id": "A13",
+      "legacy_id": "A13",
+      "is_new": false,
+      "name": "华为 ICT 大赛—实践赛",
+      "short_name": "华为 ICT 实践赛",
+      "base_name": "华为 ICT 大赛",
+      "stage": "实践赛（网络/云/计算/昇腾AI）",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由华为面向全球高校举办的 ICT 技术赛事，实践赛覆盖网络赛道、云赛道、计算赛道与昇腾 AI 赛道，考核理论机试与真机/云平台实验操作。",
+      "matching": {
+        "family_regex": "华为\\s*ict\\s*大赛",
+        "whitelist_aliases": [
+          "华为ICT大赛",
+          "华为 ICT 大赛"
+        ],
+        "qualifiers": [
+          "实践赛"
+        ],
+        "other_tracks": "创新赛|编程赛|教学赛",
+        "classification_aliases": [
+          "华为ICT大赛",
+          "ICT大赛"
+        ],
+        "classification_requirement": "实践赛"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D053"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 53 项：国家级一等奖排名前三名。",
+        "disclaimer": "实践赛与创新赛/编程赛/教学赛规则与认定边界不同，当届政策请以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "初赛个人报名参加理论机试，晋级省赛/国赛后按 3 人同校同赛道组队",
+        "registration_mode": "在华为人才在线官网（e.huawei.com/cn/talent）注册账号并选择对应赛道报名，免费参赛。",
+        "prerequisites": "需系统学习数通/云计算/欧拉/高斯/昇腾等华为认证体系知识。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 9,
+        "past_period_summary": "上年 9–11 月报名与初赛 → 12 月省赛 → 次年 3 月中国区总决赛 → 次年 5 月全球总决赛",
+        "key_nodes_summary": "官网报名（9–11月）→ 省赛初赛（11月）→ 省赛复赛（12月）→ 全国总决赛（次年3月）",
+        "typical_spans": [
+          {
+            "label": "报名与初赛机试",
+            "start_mmdd": "09-15",
+            "end_mmdd": "11-20",
+            "kind": "registration"
+          },
+          {
+            "label": "省赛实验复赛",
+            "start_mmdd": "12-01",
+            "end_mmdd": "12-20",
+            "kind": "preliminary"
+          },
+          {
+            "label": "中国区全国总决赛",
+            "start_mmdd": "03-20",
+            "end_mmdd": "03-31",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://e.huawei.com/cn/talent/ict-academy/#/ict-contest",
+        "notice_board_url": "https://e.huawei.com/cn/talent/ict-academy/#/ict-contest",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "e.huawei.com",
+          "e-file.huawei.com"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "计算机学院通知公告（偶有转发）"
+        ],
+        "crawl_notes": "华为人才在线页面为 Hash 路由 SPA（/#/ict-contest），常规静态爬虫无法渲染正文；建议采用华为公开赛事手册 PDF 链接监控或定时人工核对兜底。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "实践赛非常看重华为官方学习路线与认证实验（HCIA/HCIP/HCIE 知识点），备赛时直接跟官网免费微课和模拟题库效率最高。",
+          "初赛为个人线上考试，同校同赛道高分同学可组队冲击省赛实验与国赛，建议尽早物色队友。"
+        ],
+        "past_materials_note": "赛事手册（含各赛道考试大纲与实验环境说明）每年秋季在华为人才在线页面公开发布。"
+      }
+    },
+    {
+      "seq": "09",
+      "contest_id": "AS01",
+      "legacy_id": "AS01",
+      "is_new": false,
+      "name": "“中国软件杯”大学生软件设计大赛",
+      "short_name": "中国软件杯",
+      "base_name": "“中国软件杯”大学生软件设计大赛",
+      "stage": "初赛 → 全国总决赛",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由工信部与教育部等单位联合主办的企业命题软件设计赛事，每年春季发布数十道来自头部软件企业的工程与 AI 赛题，6 月底截止提交，8 月全国总决赛。",
+      "matching": {
+        "family_regex": "中国软件杯(?:大学生)?软件设计大赛|中国软件杯",
+        "whitelist_aliases": [
+          "中国软件杯",
+          "“中国软件杯”大学生软件设计大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "中国软件杯",
+          "软件杯"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D041"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 41 项：国家级一等奖排名前三名。",
+        "disclaimer": "注意与“全国大学生软件创新大赛（A09）”区分；当届认定以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "通常 1–4 名在校生 + 1 名指导教师（以当届赛题要求为准）",
+        "registration_mode": "在官网 cnsoftbei.com 自主注册组队、认领企业赛题并在线提交代码仓库、说明文档与演示视频。",
+        "prerequisites": "适合具备全栈开发、AI 算法落地或工业软件工程能力的团队。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "3 月下旬发布赛题与报名 → 6 月 30 日作品提交截止 → 7 月初赛评审 → 8 月总决赛",
+        "key_nodes_summary": "报名与选题（3月下旬–6/30）→ 作品截止（6/30 15:00）→ 初赛网评（7月）→ 全国总决赛（8月）",
+        "typical_spans": [
+          {
+            "label": "报名选题与作品研发",
+            "start_mmdd": "03-24",
+            "end_mmdd": "06-30",
+            "kind": "registration"
+          },
+          {
+            "label": "初赛线上评审",
+            "start_mmdd": "07-01",
+            "end_mmdd": "07-31",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "08-10",
+            "end_mmdd": "08-25",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2026,
+              "notice": "2026-03-24",
+              "nodes": {
+                "报名": "2026-03-24 — 06-30",
+                "作品提交截止": "2026-06-30 15:00",
+                "初赛评审": "2026年7月",
+                "总决赛": "2026年8月"
+              }
+            }
+          ],
+          "observed_pattern": "3月下旬报名，6月30日作品截止，7月初赛评审，8月总决赛",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://www.cnsoftbei.com/",
+        "notice_board_url": "http://www.cnsoftbei.com/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.cnsoftbei.com",
+          "cnsoftbei.com"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "主要依赖赛事官网（中南校内较少单独发文）"
+        ],
+        "crawl_notes": "cnsoftbei.com 公告栏目为传统服务端渲染 HTML，可直接纳入官网源抓取；需兼容 HTTP/HTTPS。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "软件杯属于典型企业命题赛，选对题等于成功一半：优先挑选与团队技术栈匹配、评价指标明确且有官方答疑群活跃支持的赛题。",
+          "6 月底截稿时间撞期末考周，建议 4–5 月就完成核心原型与基准测试，6 月仅做文档整理和录屏。"
+        ],
+        "past_materials_note": "历届赛题列表、评审标准和优秀作品展示可在官网查阅。"
+      }
+    },
+    {
+      "seq": "10",
+      "contest_id": "AS05",
+      "legacy_id": "AS05",
+      "is_new": false,
+      "name": "中国高校计算机大赛—大数据挑战赛",
+      "short_name": "C4 大数据挑战赛",
+      "base_name": "中国高校计算机大赛",
+      "stage": "大数据挑战赛",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "中国高校计算机大赛核心数据科学模块，由清华大学大数据系统软件国家工程研究中心等单位承办，依托真实大规模数据集开展算法建模与在线榜单评测。",
+      "matching": {
+        "family_regex": "中国高校计算机大赛",
+        "whitelist_aliases": [
+          "中国高校计算机大赛—大数据挑战赛",
+          "中国高校计算机大赛大数据挑战赛"
+        ],
+        "qualifiers": [
+          "大数据挑战赛"
+        ],
+        "other_tracks": "团体程序设计天梯赛|天梯赛|网络技术挑战赛|移动应用创新赛|aigc|人工智能创意赛",
+        "classification_aliases": [
+          "大数据挑战赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D038"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 38 项明确列名“中国高校计算机大赛-大数据挑战赛”：国家级一等奖排名前三名。",
+        "disclaimer": "C4 下属各赛项独立评审与排名，当届综测及推免认可请以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "通常 1–3 名全日制在校生（允许跨校或同校视当届章程）",
+        "registration_mode": "通过清华大数据挑战赛官网（nercbds.tsinghua.edu.cn/bdc.html）及当年合作数据竞赛平台报名并提交评测结果。",
+        "prerequisites": "熟悉 Python、机器学习/深度学习、特征工程与大规模数据处理。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "anchor",
+        "anchor_month": 4,
+        "past_period_summary": "4–6 月报名与线上初赛刷榜 → 7 月复赛 → 8 月全国总决赛答辩",
+        "key_nodes_summary": "启动报名（4–5月）→ 初赛榜单评测（5–6月）→ 复赛（7月）→ 决赛答辩（8月）",
+        "typical_spans": [
+          {
+            "label": "报名与初赛刷榜",
+            "start_mmdd": "04-15",
+            "end_mmdd": "06-25",
+            "kind": "registration"
+          },
+          {
+            "label": "复赛与代码复现",
+            "start_mmdd": "07-01",
+            "end_mmdd": "07-31",
+            "kind": "semifinal"
+          },
+          {
+            "label": "全国总决赛答辩",
+            "start_mmdd": "08-10",
+            "end_mmdd": "08-25",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://nercbds.tsinghua.edu.cn/bdc.html",
+        "notice_board_url": "https://nercbds.tsinghua.edu.cn/bdc/szsm.html",
+        "secondary_urls": [
+          "http://www.c4best.cn/"
+        ],
+        "allowed_hosts": [
+          "nercbds.tsinghua.edu.cn",
+          "www.c4best.cn",
+          "c4best.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "主要依赖赛事官网与 C4 总网"
+        ],
+        "crawl_notes": "nercbds.tsinghua.edu.cn/bdc.html 与 szsm.html 为轻量静态 HTML 页面，可直接抓取赛制和年度时间表更新。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "属于典型数据挖掘/机器学习刷榜赛，前期先跑通稳健的本地交叉验证（CV）框架，再迭代特征工程与模型融合。",
+          "复赛与决赛须提交可复现代码并接受评委质询，务必做好实验记录和代码版本管理。"
+        ],
+        "past_materials_note": "赛制说明与奖项设置每年更新于清华大学大数据中心专题页。"
+      }
+    },
+    {
+      "seq": "11",
+      "contest_id": "C05",
+      "legacy_id": "C05",
+      "is_new": false,
+      "name": "中国国际大学生创新大赛（原互联网+）",
+      "short_name": "创新大赛（原互联网+）",
+      "base_name": "中国国际大学生创新大赛（原互联网+）",
+      "stage": "高教主赛道 / 红旅 / 产业赛道",
+      "categories": [
+        "professional"
+      ],
+      "stars": 4,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "由教育部等 12 部委联合主办的最高级别大学生双创综合赛事，强调硬核技术创新与清晰商业落地并重，中南大学设有校级重点培育项目与多轮校赛路演。",
+      "matching": {
+        "family_regex": "中国国际大学生创新大赛|(?:中国国际)?互联网\\+大学生创新创业大赛",
+        "whitelist_aliases": [
+          "中国国际大学生创新大赛",
+          "互联网+大学生创新创业大赛",
+          "“互联网+”大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "中国国际大学生创新大赛",
+          "互联网+"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D001"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）第 1 项：国家级金奖、银奖排名前五名。",
+        "disclaimer": "项目团队人数可达 15 人，但保研/综测有效名次严格限前排（如前 5 名或以当届细则为准），入队前务必确认排位。"
+      },
+      "registration_and_team": {
+        "team_size": "3–15 人（可跨学院/跨校组合，建议技术+商业+财务+美工协同）",
+        "registration_mode": "在全国大学生创业服务网（cy.ncss.cn）及中南大学创新创业教育管理平台（cxcygl.csu.edu.cn）双端报名。",
+        "prerequisites": "需准备完整商业计划书、路演 PPT、核心技术专利/软著/落地背书及项目视频。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "1 月重点培育项目推荐 → 3 月中下旬校赛报名（2026已前移）→ 4 月下旬校内现场赛 → 7 月排位赛 / 8 月省赛 → 10 月全国总决赛",
+        "key_nodes_summary": "重点培育（1月）→ 校赛报名（3月中下旬）→ 校赛现场赛（4月底）→ 省赛（7–8月）→ 国赛（9–10月）",
+        "typical_spans": [
+          {
+            "label": "校级重点培育推荐",
+            "start_mmdd": "01-15",
+            "end_mmdd": "01-31",
+            "kind": "registration"
+          },
+          {
+            "label": "校赛报名与网评",
+            "start_mmdd": "03-14",
+            "end_mmdd": "03-31",
+            "kind": "registration"
+          },
+          {
+            "label": "校内现场赛",
+            "start_mmdd": "04-20",
+            "end_mmdd": "04-30",
+            "kind": "school_round"
+          },
+          {
+            "label": "排位赛与省复赛",
+            "start_mmdd": "07-05",
+            "end_mmdd": "08-15",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "09-20",
+            "end_mmdd": "10-20",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2019,
+              "notice": "2019-05-11",
+              "nodes": {
+                "系统开放": "2019-04-05 至 08-15",
+                "学院网报截止": "2019-06-01",
+                "校赛": "5月下旬—6月底"
+              }
+            },
+            {
+              "year": 2022,
+              "notice": "2022-05-21",
+              "nodes": {
+                "系统开放": "至 2022-07-31",
+                "省赛报名截止": "2022-06-24 17:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-05-15",
+              "nodes": {
+                "系统开放": "2025-05-09",
+                "校赛": "2025年6月",
+                "第一轮路演": "2025-06-21 09:00—17:30",
+                "第二轮路演": "2025-06-28 09:00—16:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-03-14",
+              "nodes": {
+                "报名截止": "2026-03-25",
+                "网络初评": "2026年3月底",
+                "现场赛": "2026-04-26 09:00—17:30",
+                "决赛排位赛": "2026-07-11 09:00—16:00",
+                "重点培育项目推荐": "2026-01-22"
+              }
+            }
+          ],
+          "observed_pattern": "2025年及以前为5月发通知、6月校赛；2026年前移至3月报名、4月现场赛、7月排位赛；每年1月先发重点培育项目通知",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://cy.ncss.cn/",
+        "notice_board_url": "https://cy.ncss.cn/",
+        "secondary_urls": [
+          "https://cxcygl.csu.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "cy.ncss.cn",
+          "cy.ncss.org.cn",
+          "cxcygl.csu.edu.cn"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "中南大学创新创业教育管理平台",
+          "本科生院",
+          "计算机学院通知公告"
+        ],
+        "crawl_notes": "全国大创网（cy.ncss.cn）动态渲染且校内时间（尤其 2026 已前移至 3 月报名、4 月校赛）强依赖校内双创平台与学院通知，建议以校内源为主、官网为辅。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院互联网+",
+            "qq": "822013981"
+          },
+          {
+            "name": "计算机学院创业类竞赛交流群",
+            "qq": "622130303"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "注意 2026 届中南校赛时间大幅前移至 3 月报名、4 月现场赛（往年多为 5–6 月），切勿按旧经验拖延！1 月就要关注“重点培育项目”通知。",
+          "与软创/服创“小而精”不同，互联网+既看技术壁垒也极度看重商业闭环、市场数据与背书（专利、合作协议、试用/营收证据），跨院联合商学院/设计同学很有优势。",
+          "计算机同学可以依托科研课题组或已有工程作品切入高教主赛道，优先确保核心成员排位。"
+        ],
+        "past_materials_note": "校赛细则与重点培育申报表每年发布于中南大学双创平台与计算机学院官网。"
+      }
+    },
+    {
+      "seq": "12",
+      "contest_id": "C06",
+      "legacy_id": "C06",
+      "is_new": false,
+      "name": "挑战杯—课外学术科技作品竞赛（大挑/升华杯）",
+      "short_name": "挑战杯·大挑（升华杯）",
+      "base_name": "挑战杯—课外学术科技作品竞赛",
+      "stage": "奇数年国赛（校赛称“升华杯”）",
+      "categories": [
+        "professional"
+      ],
+      "stars": 4,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "共青团中央等主办的高校学术科技竞赛“大挑”，每两年一届（奇数年全国决赛，如 2025/2027），中南校内选拔对应“升华杯”，侧重学术论文、科技发明制作与科研创新。",
+      "matching": {
+        "family_regex": "挑战杯(?:全国)?大学生课外学术科技作品竞赛",
+        "whitelist_aliases": [
+          "挑战杯",
+          "挑战杯全国大学生课外学术科技作品竞赛",
+          "升华杯"
+        ],
+        "qualifiers": [
+          "大挑|课外学术科技作品|科技作品竞赛"
+        ],
+        "other_tracks": "创业计划|小挑",
+        "classification_aliases": [
+          "挑战杯"
+        ],
+        "classification_requirement": "大挑|课外学术科技作品|科技作品竞赛"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:T01"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）挑战杯专项 T01：国家级特等奖、一等奖排名前五名（主体赛与“揭榜挂帅”等专项分开核验）。",
+        "disclaimer": "大挑为两年一届奇数年国赛，主体赛与专项赛认定口径不同，以学院当届细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "个人或集体作品（集体申报一般不超过 8–10 人，核心作者排名靠前）",
+        "registration_mode": "通过中南大学校团委“升华杯”院级选拔 → 校赛 → 湖南省赛 → 全国决赛逐级推报。",
+        "prerequisites": "科技发明制作/自然科学论文类通常需依托实验室科研积累、原型样机或论文/专利成果。"
+      },
+      "schedule": {
+        "cycle": "odd_year",
+        "model": "anchor",
+        "anchor_month": 11,
+        "past_period_summary": "偶数年年底至奇数年 3 月“升华杯”院选/校赛 → 奇数年 5 月湖南省赛 → 奇数年 10–11 月全国终审决赛",
+        "key_nodes_summary": "升华杯校赛（奇数年3月左右）→ 省赛（奇数年5月）→ 国赛网评与终审决赛（奇数年10–11月）",
+        "typical_spans": [
+          {
+            "label": "升华杯院选与校赛",
+            "start_mmdd": "02-20",
+            "end_mmdd": "04-15",
+            "kind": "school_round"
+          },
+          {
+            "label": "湖南省赛评审",
+            "start_mmdd": "05-01",
+            "end_mmdd": "06-05",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国终审决赛（奇数年）",
+            "start_mmdd": "10-15",
+            "end_mmdd": "11-15",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "http://www.tiaozhanbei.net/",
+        "notice_board_url": "http://www.tiaozhanbei.net/",
+        "secondary_urls": [
+          "https://54sh.csu.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "www.tiaozhanbei.net",
+          "tiaozhanbei.net",
+          "gaoxiao.tiaozhanbei.net",
+          "old.tiaozhanbei.net",
+          "54sh.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "中南大学校团委（升华网 54sh.csu.edu.cn）",
+          "计算机学院通知公告"
+        ],
+        "crawl_notes": "挑战杯主站每届会启用年度子域名（如 2025.tiaozhanbei.net、2027.tiaozhanbei.net），爬虫须监控主站跳转与校团委升华网双入口。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院创业类竞赛交流群",
+            "qq": "622130303"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "大挑偏“硬核学术/科技发明”，与偏商业落地的小挑（偶数年）错年举办；计算机同学可重点瞄准科技发明制作 A/B 类或“揭榜挂帅”专项。",
+          "高年级本科生跟随课题组打磨论文、发明专利和软硬件系统原型的项目，在升华杯与国赛极具竞争力。"
+        ],
+        "past_materials_note": "章程、申报书模板与升华杯校赛通知可查阅挑战杯官网与校团委升华网。"
+      }
+    },
+    {
+      "seq": "13",
+      "contest_id": "C07",
+      "legacy_id": "C07",
+      "is_new": false,
+      "name": "挑战杯—创业计划竞赛（小挑/升华杯）",
+      "short_name": "挑战杯·小挑（升华杯）",
+      "base_name": "挑战杯—创业计划竞赛",
+      "stage": "偶数年国赛（校赛称“升华杯”）",
+      "categories": [
+        "professional",
+        "benefit"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "共青团中央等主办的全国大学生创业计划竞赛“小挑”，每两年一届（偶数年全国决赛，如 2026/2028），中南校内通过“升华杯”选拔，兼顾技术创新与社会/商业价值。",
+      "matching": {
+        "family_regex": "挑战杯(?:中国|全国)?大学生创业计划竞赛",
+        "whitelist_aliases": [
+          "挑战杯",
+          "挑战杯中国大学生创业计划竞赛",
+          "升华杯"
+        ],
+        "qualifiers": [
+          "小挑|创业计划"
+        ],
+        "other_tracks": "大挑|课外学术科技作品",
+        "classification_aliases": [
+          "挑战杯",
+          "升华杯"
+        ],
+        "classification_requirement": "小挑|创业计划"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:T02"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）挑战杯专项 T02 旧制为国家金奖前 5 名。注意 2026 年第十五届小挑起国赛奖制已由金/银/铜改为特/一/二/三等奖，新旧奖等映射须待学院当届文件明确。",
+        "disclaimer": "2026 年起小挑奖项名称改为特/一/二/三等奖，推免/综测映射口径请以学校及学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "通常 3–15 人（全日制在校本硕博，可跨学院组队，核心前 5 位最关键）",
+        "registration_mode": "经计算机学院院赛 → 中南大学“升华杯”校赛（约 3 月）→ 湖南省赛 → 全国决赛逐级推报。",
+        "prerequisites": "需提交创业计划书、产品原型/落地数据、社会价值论证及路演答辩 PPT。"
+      },
+      "schedule": {
+        "cycle": "even_year",
+        "model": "anchor",
+        "anchor_month": 3,
+        "past_period_summary": "偶数年 3 月“升华杯”院选/校赛 → 5–6 月湖南省赛 → 9–11 月全国终审决赛（2026 第15届 9 月发国赛通知）",
+        "key_nodes_summary": "升华杯院选/校赛（偶数年3月）→ 省赛（偶数年5–6月）→ 国赛终审决赛（偶数年10–11月）",
+        "typical_spans": [
+          {
+            "label": "升华杯校赛选拔",
+            "start_mmdd": "03-01",
+            "end_mmdd": "04-15",
+            "kind": "school_round"
+          },
+          {
+            "label": "湖南省赛评审",
+            "start_mmdd": "05-10",
+            "end_mmdd": "06-20",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国终审决赛（偶数年）",
+            "start_mmdd": "10-15",
+            "end_mmdd": "11-20",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "http://www.tiaozhanbei.net/",
+        "notice_board_url": "https://2026.tiaozhanbei.net/",
+        "secondary_urls": [
+          "https://54sh.csu.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "www.tiaozhanbei.net",
+          "tiaozhanbei.net",
+          "2026.tiaozhanbei.net",
+          "gaoxiao.tiaozhanbei.net",
+          "54sh.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "中南大学校团委（升华网 54sh.csu.edu.cn）",
+          "计算机学院通知公告"
+        ],
+        "crawl_notes": "与大挑共享 tiaozhanbei.net 体系及年度子域（如 2026.tiaozhanbei.net），同时由校团委升华网发布中南校赛通知。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院创业类竞赛交流群",
+            "qq": "622130303"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "小挑与互联网+高度互补，许多优秀计算机落地项目会在同一年“一鱼两吃”，但小挑更看重青年视角、社会治理/民生痛点与真实调研数据。",
+          "关注 2026 第十五届起的新赛制与奖等改革，提前向学院团委了解当届升华杯推荐名额分配。"
+        ],
+        "past_materials_note": "升华杯往届通知与学院备赛指导会材料可在学院官网及创业类竞赛交流群查阅。"
+      }
+    },
+    {
+      "seq": "14",
+      "contest_id": "C10",
+      "legacy_id": "C10",
+      "is_new": false,
+      "name": "中国大学生服务外包大赛—企业命题类 A",
+      "short_name": "服创大赛（企业命题 A）",
+      "base_name": "中国大学生服务外包创新创业大赛",
+      "stage": "企业命题类 A",
+      "categories": [
+        "professional",
+        "benefit"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "由教育部与商务部等单位主办的计算机与软件工程品牌赛事，A 类由知名科技企业真实出题（含大模型、云计算、信创、安全等），中部区域赛常由中南大学计算机学院承办。",
+      "matching": {
+        "family_regex": "中国大学生服务外包创新创业大赛",
+        "whitelist_aliases": [
+          "中国大学生服务外包创新创业大赛",
+          "服创大赛",
+          "服务外包大赛"
+        ],
+        "qualifiers": [
+          "企业命题类|a类(?:赛题|赛道)"
+        ],
+        "other_tracks": "创业实践类|b类(?:赛题|赛道)",
+        "classification_aliases": [
+          "服务外包创新创业大赛",
+          "服创大赛"
+        ],
+        "classification_requirement": "企业命题|A\\s*类"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D027"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）第 27 项：国家级一等奖排名前五名（计算机学院传统强项，中部赛区主场优势明显）。",
+        "disclaimer": "A 类无全校 2 队上限，按企业命题直接报国赛/区域赛；当届综测及推免认可请以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "最多 5 名全日制在校本科生 + 1–2 名指导教师（不得跨校组队）",
+        "registration_mode": "在服创官网（fwwb.org.cn）注册组队、2–3 月选定企业赛题（A01–A30+）并按期提交概要设计、演示视频与源码；寒假是核心开发期。",
+        "prerequisites": "适合前后端、AI 算法、系统架构与产品文档配合默契的 4–5 人小队。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "anchor",
+        "anchor_month": 2,
+        "past_period_summary": "2 月中旬官网启动报名与选题 → 3/20 截报 → 4 月中旬 A 类初赛提交 → 5 中–6 下中部区域赛（中南大学）→ 8 月无锡总决赛",
+        "key_nodes_summary": "国赛报名选题（2/11–3/20）→ A类初赛提交（4/11–4/15）→ 区域赛决赛（5中–6下）→ 全国总决赛（8月无锡）",
+        "typical_spans": [
+          {
+            "label": "国赛报名与企业选题",
+            "start_mmdd": "02-11",
+            "end_mmdd": "03-20",
+            "kind": "registration"
+          },
+          {
+            "label": "A类初赛作品提交",
+            "start_mmdd": "04-11",
+            "end_mmdd": "04-15",
+            "kind": "preliminary"
+          },
+          {
+            "label": "中部区域赛决赛",
+            "start_mmdd": "05-15",
+            "end_mmdd": "06-25",
+            "kind": "semifinal"
+          },
+          {
+            "label": "全国总决赛（无锡）",
+            "start_mmdd": "08-05",
+            "end_mmdd": "08-20",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-11-06",
+              "nodes": {
+                "A类报名截止": "2018-12-09 23:59"
+              }
+            },
+            {
+              "year": 2022,
+              "notice": "2022-02-11",
+              "nodes": {
+                "校赛答辩": "2022-02-16（腾讯会议）"
+              }
+            },
+            {
+              "year": 2023,
+              "notice": "2022-12-29",
+              "nodes": {
+                "校赛答辩": "次年2月（暂定）"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-02-23",
+              "nodes": {
+                "校赛答辩": "3月上旬"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-03-06",
+              "nodes": {
+                "B类报名截止": "2026-03-12 23:59",
+                "校赛形式": "5分钟展示+2分钟提问"
+              }
+            }
+          ],
+          "observed_pattern": "近年2—3月发通知、3月中旬校赛；中部区域赛由学院承办，历年决赛 2020/7/17、2021/5/29、2022/5/29、2024/6/2、2025/6/8",
+          "model": "anchor",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "国赛报名",
+                "date": "2026-02-11 至 2026-03-20 16:00"
+              },
+              {
+                "stage": "选题",
+                "date": "2026-02-14 至 2026-03-20"
+              },
+              {
+                "stage": "初赛作品提交（B/C类）",
+                "date": "2026-04-04 至 2026-04-08"
+              },
+              {
+                "stage": "初赛作品提交（A类/D04-D06）",
+                "date": "2026-04-11 至 2026-04-15"
+              },
+              {
+                "stage": "成员调整",
+                "date": "2026-04-16 至 2026-04-17"
+              },
+              {
+                "stage": "初赛线上评审",
+                "date": "2026-04-16 至 2026-05-05"
+              },
+              {
+                "stage": "区域赛决赛",
+                "date": "2026-05 中旬 至 06 月下旬（中部赛区在中南大学）"
+              },
+              {
+                "stage": "全国总决赛",
+                "date": "2026-08（江苏无锡）"
+              }
+            ],
+            "note": "校内 3/12 的 B 类校赛截止正好卡在国赛 3/20 报名截止前，衔接合理"
+          },
+          "correction_note": "校内通知只覆盖校赛；国赛初赛作品提交在 4 月上旬"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.fwwb.org.cn/",
+        "notice_board_url": "https://www.fwwb.org.cn/index.php?s=/Home/Index/announcement",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.fwwb.org.cn",
+          "fwwb.org.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告",
+          "本科生院"
+        ],
+        "crawl_notes": "fwwb.org.cn 公告列表页为标准服务端 HTML，结构清晰、稳定性极高，是赛事官网采集的标杆源。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学服创交流群",
+            "qq": "922214511"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "服创 A 类赛题在 2 月放题，4 月中旬交初赛，寒假及开学前 6 周是冲刺黄金期；建议选“需求清晰、能做出直观 Demo 且自带评测指标”的题目。",
+          "初赛评审看重技术深度、文档规范（需求/架构/测试报告图文并茂）与演示视频流畅度；务必完整覆盖赛题每一条基本要求再做加分项。",
+          "中南大学常年承办中部区域赛，积极参加学院服创交流群与往届学长经验分享会收获极大。"
+        ],
+        "past_materials_note": "历届 A 类企业赛题清单与学院获奖案例可在服创官网及 2024 版指南中查阅。"
+      }
+    },
+    {
+      "seq": "15",
+      "contest_id": "C11",
+      "legacy_id": "C11",
+      "is_new": false,
+      "name": "中国大学生服务外包大赛—创业实践类 B",
+      "short_name": "服创大赛（创业实践 B）",
+      "base_name": "中国大学生服务外包创新创业大赛",
+      "stage": "创业实践类 B",
+      "categories": [
+        "professional"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "中国大学生服务外包大赛自拟题创业实践赛道，适合已具备自主创新软件产品与商业落地雏形的团队；每所高校全校限报 2 支队伍，必须通过校内选拔答辩。",
+      "matching": {
+        "family_regex": "中国大学生服务外包创新创业大赛",
+        "whitelist_aliases": [
+          "中国大学生服务外包创新创业大赛",
+          "服创大赛",
+          "服务外包大赛"
+        ],
+        "qualifiers": [
+          "创业实践类|b类(?:赛题|赛道)"
+        ],
+        "other_tracks": "企业命题类|a类(?:赛题|赛道)",
+        "classification_aliases": [
+          "服务外包创新创业大赛",
+          "服创大赛"
+        ],
+        "classification_requirement": "创业实践|B\\s*类"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D027"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）第 27 项：国家级一等奖排名前五名。",
+        "disclaimer": "B 类每校仅限推荐 2 队（需先过校赛），与 A 类评审及截稿时间均有差异，以当届通知为准。"
+      },
+      "registration_and_team": {
+        "team_size": "最多 5 名全日制在校本科生 + 1–2 名指导教师（不得跨校；全校限 2 队）",
+        "registration_mode": "3 月上旬先报名中南大学校内选拔答辩（5 分钟展示 + 2 分钟提问），拿到全校仅 2 个名额后再于 3/20 前完成官网报名并在 4 月上旬提交作品。",
+        "prerequisites": "需有成熟自研软件作品与商业模式验证，竞争烈度高于校内自由报名的 A 类。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "anchor",
+        "anchor_month": 3,
+        "past_period_summary": "3 月初校赛通知 → 3/12 B 类校赛截报（全校限2队）→ 3/20 官网截报 → 4/4–4/8 初赛提交 → 5–6 月区域赛 → 8 月无锡决赛",
+        "key_nodes_summary": "B类校赛截报（3/12）→ 官网报名（3/20前）→ B类初赛提交（4/4–4/8）→ 区域赛（5–6月）→ 全国决赛（8月）",
+        "typical_spans": [
+          {
+            "label": "B类校赛选拔（限2队）",
+            "start_mmdd": "03-01",
+            "end_mmdd": "03-16",
+            "kind": "school_round"
+          },
+          {
+            "label": "国赛注册与B类初赛提交",
+            "start_mmdd": "03-16",
+            "end_mmdd": "04-08",
+            "kind": "preliminary"
+          },
+          {
+            "label": "中部区域赛决赛",
+            "start_mmdd": "05-15",
+            "end_mmdd": "06-25",
+            "kind": "semifinal"
+          },
+          {
+            "label": "全国总决赛（无锡）",
+            "start_mmdd": "08-05",
+            "end_mmdd": "08-20",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-11-06",
+              "nodes": {
+                "A类报名截止": "2018-12-09 23:59"
+              }
+            },
+            {
+              "year": 2022,
+              "notice": "2022-02-11",
+              "nodes": {
+                "校赛答辩": "2022-02-16（腾讯会议）"
+              }
+            },
+            {
+              "year": 2023,
+              "notice": "2022-12-29",
+              "nodes": {
+                "校赛答辩": "次年2月（暂定）"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-02-23",
+              "nodes": {
+                "校赛答辩": "3月上旬"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-03-06",
+              "nodes": {
+                "B类报名截止": "2026-03-12 23:59",
+                "校赛形式": "5分钟展示+2分钟提问"
+              }
+            }
+          ],
+          "observed_pattern": "近年2—3月发通知、3月中旬校赛；中部区域赛由学院承办，历年决赛 2020/7/17、2021/5/29、2022/5/29、2024/6/2、2025/6/8",
+          "model": "anchor",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "国赛报名",
+                "date": "2026-02-11 至 2026-03-20 16:00"
+              },
+              {
+                "stage": "选题",
+                "date": "2026-02-14 至 2026-03-20"
+              },
+              {
+                "stage": "初赛作品提交（B/C类）",
+                "date": "2026-04-04 至 2026-04-08"
+              },
+              {
+                "stage": "初赛作品提交（A类/D04-D06）",
+                "date": "2026-04-11 至 2026-04-15"
+              },
+              {
+                "stage": "成员调整",
+                "date": "2026-04-16 至 2026-04-17"
+              },
+              {
+                "stage": "初赛线上评审",
+                "date": "2026-04-16 至 2026-05-05"
+              },
+              {
+                "stage": "区域赛决赛",
+                "date": "2026-05 中旬 至 06 月下旬（中部赛区在中南大学）"
+              },
+              {
+                "stage": "全国总决赛",
+                "date": "2026-08（江苏无锡）"
+              }
+            ],
+            "note": "校内 3/12 的 B 类校赛截止正好卡在国赛 3/20 报名截止前，衔接合理"
+          },
+          "correction_note": "校内通知只覆盖校赛；国赛初赛作品提交在 4 月上旬"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.fwwb.org.cn/",
+        "notice_board_url": "https://www.fwwb.org.cn/index.php?s=/Home/Index/announcement",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.fwwb.org.cn",
+          "fwwb.org.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告（B类校赛主渠道）",
+          "本科生院"
+        ],
+        "crawl_notes": "B 类校赛名额卡在 3 月中旬（2026 为 3/12 截报），须同时监控校内通知与 fwwb.org.cn 官网公告。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学服创交流群",
+            "qq": "922214511"
+          },
+          {
+            "name": "计算机学院创业类竞赛交流群",
+            "qq": "622130303"
+          }
+        ],
+        "tips": [
+          "B 类最关键的关卡是 3 月上旬中南校内选拔（全校仅 2 个晋级名额），务必在 2 月底前就准备好可演示系统与商业计划书。",
+          "B 类初赛提交通常比 A 类早一周（约 4 月上旬），且需同时证明技术原创性与创业可行性；若未拿到 B 类校内名额，可立即转报同届 A 类企业命题保底。"
+        ],
+        "past_materials_note": "历届校赛通知（如 S087）及 B 类评审要点可在计算机学院官网与服创群查阅。"
+      }
+    },
+    {
+      "seq": "16",
+      "contest_id": "C14",
+      "legacy_id": "C14",
+      "is_new": false,
+      "name": "中国机器人大赛暨 RoboCup 中国赛",
+      "short_name": "RoboCup 中国赛",
+      "base_name": "中国机器人大赛暨 RoboCup 机器人世界杯中国赛",
+      "stage": "校赛选拔 → 中国赛",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由中国自动化学会主办的国内顶级机器人综合性赛事，涵盖机器人足球、救援仿真、家庭服务、先进视觉等赛项，中南大学校队在救援仿真等项目拥有深厚传统。",
+      "matching": {
+        "family_regex": "中国机器人大赛暨\\s*robocup(?:机器人世界杯)?中国赛|robocup(?:机器人世界杯)?中国赛|中国机器人大赛",
+        "whitelist_aliases": [
+          "中国机器人大赛",
+          "RoboCup中国赛",
+          "机器人世界杯中国赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "中国机器人大赛",
+          "RoboCup",
+          "机器人世界杯"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D060"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）第 60 项：国家级一等奖排名前三名。",
+        "disclaimer": "跨学科多赛项（含电院/自动化/计院联合校队），当届认定与技术赛道归属以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "通常 3–5 人/队（视具体赛项与校队编制而定，常跨学院组队）",
+        "registration_mode": "3 月上旬关注本科生院智能机器人校赛通知报名入队，7 月参加中国赛各赛项。",
+        "prerequisites": "救援仿真等软件组需熟悉 Linux、C++/Java/Python 与多智能体路径/调度算法；实体组需嵌入式与视觉基础。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "3 月上旬校赛通知与报名 → 3 月底校内选拔赛 → 7 月中国赛（部分专项 10 月总决赛）",
+        "key_nodes_summary": "校赛报名（3月上–中旬）→ 校赛选拔（3月底）→ RoboCup 中国赛（7月/秋季专项）",
+        "typical_spans": [
+          {
+            "label": "校赛报名与培训",
+            "start_mmdd": "03-02",
+            "end_mmdd": "03-22",
+            "kind": "registration"
+          },
+          {
+            "label": "校内选拔赛",
+            "start_mmdd": "03-27",
+            "end_mmdd": "03-29",
+            "kind": "school_round"
+          },
+          {
+            "label": "中国赛正式赛程",
+            "start_mmdd": "07-01",
+            "end_mmdd": "07-25",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-03-14",
+              "nodes": {
+                "报名截止": "2018-03-21",
+                "培训": "2018-03-18 09:00—12:00",
+                "预交流": "2018-03-21 14:30—15:30",
+                "比赛": "2018-03-24 09:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-03-05",
+              "nodes": {
+                "报名": "2025-03-05 至 03-15"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-03-06",
+              "nodes": {
+                "报名": "2026-03-02 至 03-22",
+                "材料提交": "2026-03-27 12:00",
+                "比赛": "2026-03-28 至 03-29"
+              }
+            }
+          ],
+          "observed_pattern": "3月上旬发通知，报名2—3周，3月底比赛；另有中国机器人及人工智能大赛（2026报名截止5/8 23:59）、RoboCup中国赛（先进视觉组7/1、创新创意赛7/13）",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://crc.drct-caa.org.cn/",
+        "notice_board_url": "http://crc.drct-caa.org.cn/index.php/index/news",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "crc.drct-caa.org.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院",
+          "电子信息学院 / 计算机学院"
+        ],
+        "crawl_notes": "crc.drct-caa.org.cn/index.php/index/news 为标准服务端 HTML 新闻列表，可直接抓取。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "计算机学院同学非常适合切入救援仿真组或先进视觉组，比赛大量依赖 Linux、Shell 与多智能体算法调优，提前学好 Linux 开发环境非常省力。",
+          "中南校队有成熟的传承体系，建议大一大二就跟队学习往届代码架构。"
+        ],
+        "past_materials_note": "赛事规则与地图评测规范每年由组委会在官网新闻栏发布。"
+      }
+    },
+    {
+      "seq": "17",
+      "contest_id": "C15",
+      "legacy_id": "C15",
+      "is_new": false,
+      "name": "全国大学生智能汽车竞赛",
+      "short_name": "全国智能汽车竞赛",
+      "base_name": "全国大学生智能汽车竞赛",
+      "stage": "校赛 → 室内/室外双轨国赛",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由教育部自动化类专业教指委发起的高水平机电控综合竞赛，涵盖视觉识别、自动避障、无人驾驶与缩微/室外竞速等组别，含室内（暑期）与室外（年底）双轨赛程。",
+      "matching": {
+        "family_regex": "全国大学生智能汽车竞赛",
+        "whitelist_aliases": [
+          "全国大学生智能汽车竞赛",
+          "智能汽车竞赛",
+          "智能车竞赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "智能汽车竞赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D018"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）第 18 项：国家级一等奖排名前三名。",
+        "disclaimer": "跨学科硬件+算法竞赛，涉及不同赛道组别（室内/室外/视觉等），当届认定以学院细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "通常 3–5 人/队（按具体组别规则，鼓励计算机+自动化+机械跨院组队）",
+        "registration_mode": "4–5 月报名中南校内选拔赛，晋级后按组别在 smartcarrace.com 完成分赛区与全国赛注册。",
+        "prerequisites": "计算机同学通常负责嵌入式控制算法、OpenCV/深度学习视觉巡线或 ROS 自主导航。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "anchor",
+        "anchor_month": 4,
+        "dual_track": true,
+        "past_period_summary": "4–5 月校赛（5/10 左右检车比赛）→ 室内轨：7/1 截报、7 月区域赛、8 月国赛；室外轨：11/1 截报、12 月选拔与国赛",
+        "key_nodes_summary": "校赛（4–5月）→ 室内轨国赛（7–8月）/ 室外轨国赛（11–12月底）",
+        "typical_spans": [
+          {
+            "label": "校内选拔赛",
+            "start_mmdd": "04-20",
+            "end_mmdd": "05-15",
+            "kind": "school_round"
+          },
+          {
+            "label": "室内赛道区域赛与国赛",
+            "start_mmdd": "07-01",
+            "end_mmdd": "08-25",
+            "kind": "regional_or_final"
+          },
+          {
+            "label": "室外赛道报名与国赛",
+            "start_mmdd": "11-01",
+            "end_mmdd": "12-28",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2025,
+              "notice": "2025-05-23",
+              "nodes": {
+                "比赛": "2025-06-08 09:00 检车、10:00 比赛"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-04-20",
+              "nodes": {
+                "报名截止": "2026-05-03",
+                "比赛": "2026-05-10 09:00 检车、10:00 比赛"
+              }
+            }
+          ],
+          "observed_pattern": "4—5月发通知，5—6月校赛；省赛区预赛与国赛在暑假",
+          "model": "anchor",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "校内选拔",
+                "date": "2026 年 4—6 月（各校自定）"
+              },
+              {
+                "stage": "室内/缩微赛道报名截止",
+                "date": "2026-07-01"
+              },
+              {
+                "stage": "室内赛道区域赛",
+                "date": "2026-07"
+              },
+              {
+                "stage": "室内赛道全国总决赛",
+                "date": "2026-08"
+              },
+              {
+                "stage": "室外赛道报名截止",
+                "date": "2026-11-01"
+              },
+              {
+                "stage": "室外赛道赛区选拔",
+                "date": "2026-12 上旬"
+              },
+              {
+                "stage": "室外赛道全国总决赛",
+                "date": "2026-12 底"
+              }
+            ],
+            "note": "国赛分两条线：室内 7 月区域赛、8 月国赛；室外 11 月截止报名、12 月底国赛"
+          },
+          "correction_note": "指南与校内口径都写“暑假”，只对室内赛道成立；室外赛道要跑到 12 月底"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://www.smartcarrace.com/",
+        "notice_board_url": "http://www.smartcarrace.com/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.smartcarrace.com",
+          "smartcarrace.com"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院",
+          "自动化学院"
+        ],
+        "crawl_notes": "smartcarrace.com 公告栏目可直接抓取，部分年度细则同时通过组委会公众号发布；须特别区分室内/室外两条截稿线。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "注意智能车分室内赛道（暑期 7–8 月完赛）与室外赛道（11 月截报、12 月底国赛）两条时间线，不要误以为所有组别都在暑假结束。",
+          "计算机同学跨院组队时，视觉感知、ROS 建图导航与控制策略调参是最具不可替代性的核心贡献点。"
+        ],
+        "past_materials_note": "各组别车模与赛道规则每年由组委会在官网发布完整文档。"
+      }
+    },
+    {
+      "seq": "19",
+      "contest_id": "N03",
+      "legacy_id": "N03",
+      "is_new": false,
+      "name": "全国大学生嵌入式芯片与系统设计竞赛",
+      "short_name": "嵌入式芯片设计竞赛",
+      "base_name": "全国大学生嵌入式芯片与系统设计竞赛",
+      "stage": "芯片应用赛道为主",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由中国电子学会主办的嵌入式硬核工程竞赛，采用海思、沁恒、ST、瑞萨等芯片厂商指定开发板命题，涵盖芯片应用、FPGA 创新与芯片设计赛道。",
+      "matching": {
+        "family_regex": "全国大学生嵌入式芯片与系统设计(?:竞赛|大赛)",
+        "whitelist_aliases": [
+          "全国大学生嵌入式芯片与系统设计竞赛",
+          "全国大学生嵌入式芯片与系统设计大赛",
+          "嵌入式芯片竞赛"
+        ],
+        "qualifiers": [
+          "芯片应用"
+        ],
+        "other_tracks": "",
+        "classification_aliases": [
+          "嵌入式芯片与系统设计竞赛",
+          "嵌入式芯片"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D054"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 54 项：国家级一等奖排名前三名。",
+        "disclaimer": "须关注具体芯片应用/FPGA 等赛道及当届学院技术赛道认定细则。"
+      },
+      "registration_and_team": {
+        "team_size": "最多 3 名在校生 + 1–2 名指导教师（不得跨校）",
+        "registration_mode": "在官网 socchina.net 注册报名、选择厂商芯片平台并申请免费/押金开发板套件。",
+        "prerequisites": "需具备单片机/ARM/Linux 嵌入式驱动开发、硬件电路调试与边缘端 AI 部署基础。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "3–5 月官网报名与申领开发板 → 7 月作品提交与分赛区评审 → 8 月全国总决赛（南京）",
+        "key_nodes_summary": "报名与领板（3–5月）→ 分赛区评审（7月）→ 全国总决赛（8月中下旬）",
+        "typical_spans": [
+          {
+            "label": "报名与申领开发板",
+            "start_mmdd": "03-01",
+            "end_mmdd": "05-15",
+            "kind": "registration"
+          },
+          {
+            "label": "分赛区作品提交与评审",
+            "start_mmdd": "07-01",
+            "end_mmdd": "07-28",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "08-10",
+            "end_mmdd": "08-22",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://www.socchina.net/",
+        "notice_board_url": "https://www.socchina.net/wx/home?trackType=2",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.socchina.net",
+          "socchina.net"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "电子信息学院 / 自动化学院 / 计算机学院（零星转发）"
+        ],
+        "crawl_notes": "socchina.net 采用前后端分离动态页面（/wx/home），建议解析其公开通知 API 或定期人工同步关键日期。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "尽早报名申请厂商开发板，部分热门芯片赛道（如昇腾/海思/RISC-V）板卡寄送周期较长。",
+          "作品答辩既看底层嵌入式系统稳定性，也看真实应用场景与端侧算法创新。"
+        ],
+        "past_materials_note": "各芯片赛道指南与开发板申请说明发布在 socchina.net 对应赛道专区。"
+      }
+    },
+    {
+      "seq": "21",
+      "contest_id": "N07",
+      "legacy_id": "N07",
+      "is_new": false,
+      "name": "中国机器人及人工智能大赛",
+      "short_name": "机器人及 AI 大赛",
+      "base_name": "中国机器人及人工智能大赛",
+      "stage": "算法赛 / 机器人技术赛等",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由中国人工智能学会主办的全国性机器人与 AI 综合赛事（CRAIC），涵盖创新赛、应用赛、竞技赛与挑战赛，计算机学生可重点参与纯软件算法/大模型/视觉赛道。",
+      "matching": {
+        "family_regex": "中国机器人及人工智能大赛",
+        "whitelist_aliases": [
+          "中国机器人及人工智能大赛",
+          "CRAIC"
+        ],
+        "qualifiers": [
+          "算法赛|机器人技术赛|创新赛|应用赛"
+        ],
+        "other_tracks": "",
+        "classification_aliases": [
+          "机器人及人工智能大赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D046"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 46 项：国家级一等奖排名前三名。",
+        "disclaimer": "赛项众多（含硬件实体与软件算法类），当届学院技术赛道及认定细则请提前核实。"
+      },
+      "registration_and_team": {
+        "team_size": "通常每队不超过 3 名学生 + 1–2 名指导教师（以各赛项细则为准）",
+        "registration_mode": "在官网 caairobot.com / craic.aicomp.cn 注册报名并按湖南省赛区通知参赛。",
+        "prerequisites": "可按方向选择深度学习视觉、仿真机器人控制、具身智能或实体机器人。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "3–5 月初报名（2026 报名截止 5/8 23:59）→ 5–6 月省赛 → 7–8 月全国总决赛",
+        "key_nodes_summary": "官网报名（3月–5月上旬）→ 省赛选拔（5–6月）→ 全国总决赛（7–8月）",
+        "typical_spans": [
+          {
+            "label": "官网注册与报名",
+            "start_mmdd": "03-10",
+            "end_mmdd": "05-08",
+            "kind": "registration"
+          },
+          {
+            "label": "湖南省赛评审",
+            "start_mmdd": "05-20",
+            "end_mmdd": "06-25",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "07-20",
+            "end_mmdd": "08-25",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-03-14",
+              "nodes": {
+                "报名截止": "2018-03-21",
+                "培训": "2018-03-18 09:00—12:00",
+                "预交流": "2018-03-21 14:30—15:30",
+                "比赛": "2018-03-24 09:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-03-05",
+              "nodes": {
+                "报名": "2025-03-05 至 03-15"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-03-06",
+              "nodes": {
+                "报名": "2026-03-02 至 03-22",
+                "材料提交": "2026-03-27 12:00",
+                "比赛": "2026-03-28 至 03-29"
+              }
+            }
+          ],
+          "observed_pattern": "3月上旬发通知，报名2—3周，3月底比赛；另有中国机器人及人工智能大赛（2026报名截止5/8 23:59）、RoboCup中国赛（先进视觉组7/1、创新创意赛7/13）",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.caairobot.com/",
+        "notice_board_url": "https://www.caairobot.com/",
+        "secondary_urls": [
+          "https://craic.aicomp.cn/"
+        ],
+        "allowed_hosts": [
+          "www.caairobot.com",
+          "caairobot.com",
+          "craic.aicomp.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院（偶有与机器人校赛合并通知）"
+        ],
+        "crawl_notes": "同时关注 caairobot.com 与 craic.aicomp.cn 两个官方域名（2026 第 28 届预通知 PDF 托管于 craic.aicomp.cn）。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "无硬件实验室条件的计算机同学可优先选择“人工智能创新赛”或机器人仿真/算法赛道，避免采购高价硬件。",
+          "关注 5 月初的报名截止节点，省赛常要求提交演示视频与技术方案报告。"
+        ],
+        "past_materials_note": "年度各赛项规则手册与预通知 PDF 发布于官网公告栏。"
+      }
+    },
+    {
+      "seq": "22",
+      "contest_id": "B01",
+      "legacy_id": "B01",
+      "is_new": false,
+      "name": "全国大学生英语竞赛 NECCS C 类",
+      "short_name": "大英赛 NECCS (C类)",
+      "base_name": "全国大学生英语竞赛 NECCS",
+      "stage": "C 类（非英语专业本科生）",
+      "categories": [
+        "benefit",
+        "broad"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "面向全国高校的唯一综合性英语能力竞赛，非英语专业本科生报考 C 类；单人笔试（含听力、词汇、阅读、翻译、写作与智力题），备考周期短、性价比极高。",
+      "matching": {
+        "family_regex": "全国大学生英语竞赛|(?<![a-z])neccs(?![a-z])",
+        "whitelist_aliases": [
+          "全国大学生英语竞赛",
+          "NECCS",
+          "大英赛"
+        ],
+        "qualifiers": [
+          "c类"
+        ],
+        "other_tracks": "[abd]类",
+        "classification_aliases": [
+          "全国大学生英语竞赛",
+          "NECCS"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D022"
+        ],
+        "bonus_summary": "P01 综测列项（省/国各级证书在综测中性价比高）；P04（中大教字〔2021〕107号）第 22 项：国家级特等奖个人。",
+        "disclaimer": "2026-12-05 核查备注：旧版目录确认状态已过往届周期，现届综测及推免认可请以当年度学院细则重新核验。"
+      },
+      "registration_and_team": {
+        "team_size": "个人赛（1 人）",
+        "registration_mode": "上年 12 月至次年 3 月在中南大学本科生院/校内报名系统（通常限校内网或统一通知入口）完成报名与小额缴费（约 25–50 元）。",
+        "prerequisites": "适合已过四六级或英语基础较好的本科生，需专门练习 NECCS 题型与时间分配。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 1,
+        "past_period_summary": "上年 12 月–当年 3 月校内报名 → 4 月第 2 个周日 9:00–11:00 初赛 → 5 月第 2 个周日 9:00–11:00 决赛",
+        "key_nodes_summary": "网上报名缴费（12月–3月）→ 全国初赛（4月第2周日）→ 省级决赛（5月第2周日）",
+        "typical_spans": [
+          {
+            "label": "校内网上报名缴费",
+            "start_mmdd": "12-18",
+            "end_mmdd": "03-05",
+            "kind": "registration"
+          },
+          {
+            "label": "全国统一初赛",
+            "start_mmdd": "04-10",
+            "end_mmdd": "04-16",
+            "kind": "preliminary"
+          },
+          {
+            "label": "省级统一决赛",
+            "start_mmdd": "05-08",
+            "end_mmdd": "05-14",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2015,
+              "notice": "2014-12-19",
+              "nodes": {
+                "报名": "2014-12-18 至 2015-01-10 24:00（25元）",
+                "初赛": "2015-04-12 09:00—11:00",
+                "决赛": "2015-05-10 09:00—11:00"
+              }
+            },
+            {
+              "year": 2019,
+              "notice": "2019-01-07",
+              "nodes": {
+                "报名": "2019-01-09 至 03-01 24:00（限校内IP）",
+                "初赛": "2019-04-14 09:00—11:00",
+                "决赛": "2019-05-12 09:00—11:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-04-25",
+              "nodes": {
+                "初赛": "2026-04-12 09:00—11:00",
+                "决赛": "2026-05-10 09:00—11:00",
+                "获奖名单公布": "2026-04-16"
+              }
+            }
+          ],
+          "observed_pattern": "前一年12月至当年3月网上报名缴费；初赛4月第二周日、决赛5月第二周日上午9:00—11:00",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://www.chinaneccs.cn/",
+        "notice_board_url": "http://www.chinaneccs.cn/",
+        "secondary_urls": [
+          "https://equ.csu.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "www.chinaneccs.cn",
+          "chinaneccs.cn",
+          "equ.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院",
+          "外国语学院 / 校内竞赛管理平台"
+        ],
+        "crawl_notes": "chinaneccs.cn 可抓全国统一初决赛日期；校内报名时间与缴费链接强依赖中南大学本科生院通知。"
+      },
+      "archive_guide": {
+        "qq_groups": [],
+        "tips": [
+          "NECCS 题量大、时间紧（120 分钟完成听力、单选、阅读、完形、翻译、改错、智力题和大小作文），考前务必限时刷近 5 年 C 类真题。",
+          "听力部分一定要利用播音间隙提前扫读题干抓关键词；智力题分值虽小但容易拉开一等奖与特等奖差距，建议赛前集中总结高频逻辑题型。",
+          "初赛前 6‰ 进决赛冲刺特等奖/一等奖，二三等奖在初赛即按比例评出，投入产出比极高。"
+        ],
+        "past_materials_note": "历年 C 类真题及听力音频为最核心备考材料。"
+      }
+    },
+    {
+      "seq": "23",
+      "contest_id": "B04",
+      "legacy_id": "B04",
+      "is_new": false,
+      "name": "全国大学生数学竞赛（非数学 A）",
+      "short_name": "全国大学生数学竞赛",
+      "base_name": "全国大学生数学竞赛",
+      "stage": "非数学专业 A 类（工科）",
+      "categories": [
+        "broad"
+      ],
+      "stars": 3,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "由中国数学会主办的全国性高水平大学数学个人笔试竞赛，理工科学生报考非数学 A 类，考核高等数学为主，非常适合大二刚学完高数的同学顺手冲奖。",
+      "matching": {
+        "family_regex": "全国大学生数学竞赛",
+        "whitelist_aliases": [
+          "全国大学生数学竞赛",
+          "中国大学生数学竞赛"
+        ],
+        "qualifiers": [
+          "非数学(?:专业)?(?:类)?a",
+          "湖南",
+          "初赛"
+        ],
+        "other_tracks": "非数学(?:专业)?(?:类)?b|(?<!非)数学专业组",
+        "classification_aliases": [
+          "全国大学生数学竞赛",
+          "大学生数学竞赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D090"
+        ],
+        "bonus_summary": "P01 综测列项；P04（中大教字〔2021〕107号）第 90 项：赛事最高奖个人（每年推荐最多四人加分）。",
+        "disclaimer": "计算机学院本科生须报非数学 A 类（非 B 类/数学专业类），当届省奖/国奖认定请以学院细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "个人赛（1 人，本科二年级及以上在校生）",
+        "registration_mode": "每年 9–10 月由中南大学数学与统计学院 / 本科生院统一发布湖南赛区报名通知，线下笔试。",
+        "prerequisites": "大一高数（微积分、级数、微分方程、多元函数微积分）扎实；决赛额外涉及线性代数。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 9,
+        "past_period_summary": "9–10 月湖南赛区校内报名 → 11 月上中旬初赛（省赛）→ 次年 3–4 月全国决赛",
+        "key_nodes_summary": "校内报名（9–10月）→ 全国初赛/省赛（11月上中旬）→ 全国决赛（次年3–4月）",
+        "typical_spans": [
+          {
+            "label": "湖南赛区校内报名",
+            "start_mmdd": "09-15",
+            "end_mmdd": "10-18",
+            "kind": "registration"
+          },
+          {
+            "label": "全国初赛（省赛）",
+            "start_mmdd": "11-05",
+            "end_mmdd": "11-15",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "03-25",
+            "end_mmdd": "04-20",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "http://www.cmathc.cn/",
+        "notice_board_url": "http://www.cmathc.cn/",
+        "secondary_urls": [
+          "https://www.hnssxxh.org.cn/",
+          "https://www.cms.org.cn/"
+        ],
+        "allowed_hosts": [
+          "www.cmathc.cn",
+          "cmathc.cn",
+          "www.hnssxxh.org.cn",
+          "www.cms.org.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "数学与统计学院",
+          "本科生院"
+        ],
+        "crawl_notes": "全国官网（cmathc.cn）与湖南省数学学会官网（hnssxxh.org.cn）均为传统 HTML 站点，适合直接抓取初赛/决赛通知。"
+      },
+      "archive_guide": {
+        "qq_groups": [],
+        "tips": [
+          "大二上学期刚学完高数是最佳参赛窗口，初赛内容 100% 集中在高等数学（不含线代概率），备考可同步反哺考研数学基础。",
+          "刷题优先做历年非数学 A 类真题与蒲和平/陈兆斗竞赛辅导书，重点攻克中值定理、反常积分、级数敛散性与曲线曲面积分。"
+        ],
+        "past_materials_note": "历届非数学 A 类初赛及决赛真题可在数学竞赛官网和数统院培训渠道获取。"
+      }
+    },
+    {
+      "seq": "24",
+      "contest_id": "C08",
+      "legacy_id": "C08",
+      "is_new": false,
+      "name": "全国大学生电子商务“三创赛”",
+      "short_name": "电商“三创赛”",
+      "base_name": "全国大学生电子商务“三创赛”",
+      "stage": "常规赛为主",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "全国大学生电子商务“创新、创意及创业”挑战赛，强调电商模式创新、技术赋能零售/乡村振兴与可行商业策划，采用校赛→省赛→国赛三级晋级制。",
+      "matching": {
+        "family_regex": "全国大学生电子商务(?:三创赛|创新[、,]?创意(?:及|和|与)创业挑战赛)|三创赛",
+        "whitelist_aliases": [
+          "三创赛",
+          "全国大学生电子商务三创赛",
+          "全国大学生电子商务“创新、创意及创业”挑战赛"
+        ],
+        "qualifiers": [
+          "常规赛"
+        ],
+        "other_tracks": "实战赛",
+        "classification_aliases": [
+          "三创赛",
+          "电子商务.{0,8}(?:创新创业|三创)"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D007"
+        ],
+        "bonus_summary": "P01 综测明确列上位类别；P04（中大教字〔2021〕107号）第 7 项：国家级一等奖排名前三名。",
+        "disclaimer": "常规赛与实战赛（跨境电商/乡村振兴/直播等专项）规则有别，当届认定以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "3–5 名全日制在校生 + 0–2 名高校指导老师 + 0–2 名企业导师（不可跨校）",
+        "registration_mode": "11 月 1 日至次年 1 月 20 日在官网 3chuang.net 注册组队，并关注中南大学创新创业学院校赛通知。",
+        "prerequisites": "适合计算机同学与商学院/外院/设计同学跨院互补，将软件原型包装为电商落地项目。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 11,
+        "past_period_summary": "上年 11/1–次年 1/20 官网报名 → 3–4 月校赛 → 4–6 月省赛 → 7–8 月国赛",
+        "key_nodes_summary": "官网注册报名（11/1–次年1/20）→ 校赛（3–4月）→ 省赛（4–6月）→ 国赛（7–8月）",
+        "typical_spans": [
+          {
+            "label": "官网注册报名",
+            "start_mmdd": "11-01",
+            "end_mmdd": "01-20",
+            "kind": "registration"
+          },
+          {
+            "label": "校级选拔赛",
+            "start_mmdd": "03-01",
+            "end_mmdd": "04-10",
+            "kind": "school_round"
+          },
+          {
+            "label": "省级选拔赛",
+            "start_mmdd": "04-20",
+            "end_mmdd": "06-20",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "07-10",
+            "end_mmdd": "08-10",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2026,
+              "notice": "2026-11-01",
+              "nodes": {
+                "注册报名": "2026-11-01 — 2027-01-20",
+                "校级赛": "2027-03-01 — 04-10",
+                "省级赛": "2027-04-20 — 06-20",
+                "国赛": "2027-07-10 — 08-10"
+              }
+            }
+          ],
+          "observed_pattern": "11月1日启动报名，跨年到次年1月20日截止；3月校赛、4-6月省赛、7-8月国赛",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.3chuang.net/",
+        "notice_board_url": "https://www.3chuang.net/",
+        "secondary_urls": [
+          "https://equ.csu.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "www.3chuang.net",
+          "3chuang.net",
+          "equ.csu.edu.cn"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "中南大学创新创业学院",
+          "商学院 / 本科生院"
+        ],
+        "crawl_notes": "3chuang.net 采用 Vue SPA（/#/home），静态抓取无法直接取到公告正文；建议走接口解析或依赖校内创新创业学院通知。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院创业类竞赛交流群",
+            "qq": "622130303"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "报名时间较早（11 月开始、次年 1 月 20 日即截止），切勿拖到春季开学才想起报名。",
+          "计算机同学自带“技术实现 + 真实小程序/Web Demo”参加商科主导的三创赛非常加分，但需补齐市场调研与财务测算板块。"
+        ],
+        "past_materials_note": "当届规则手册与高校镜像通知可在官网及创新创业学院网站获取。"
+      }
+    },
+    {
+      "seq": "25",
+      "contest_id": "C12",
+      "legacy_id": "C12",
+      "is_new": false,
+      "name": "全国高校商业精英挑战赛—品牌策划",
+      "short_name": "商精英·品牌策划",
+      "base_name": "全国高校商业精英挑战赛",
+      "stage": "品牌策划赛道",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由中国贸促会商业行业委员会等主办的全国性商科实践赛事，要求团队为真实中小企业撰写品牌策划方案、设计视觉/数字营销策略并参与答辩。",
+      "matching": {
+        "family_regex": "全国高校商业精英挑战赛",
+        "whitelist_aliases": [
+          "全国高校商业精英挑战赛",
+          "商业精英挑战赛品牌策划"
+        ],
+        "qualifiers": [
+          "品牌策划"
+        ],
+        "other_tracks": "会计与商业管理|国际贸易|会展|文旅",
+        "classification_aliases": [
+          "商业精英挑战赛"
+        ],
+        "classification_requirement": "品牌策划"
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D047"
+        ],
+        "bonus_summary": "P01 综测上位类别需审核；P04（中大教字〔2021〕107号）第 47 项：国家级一等奖排名前三名。",
+        "disclaimer": "跨学科商科赛事，仅部分赛道在旧目录列名，计算机同学参赛前请核对当届学院综测/推免认定政策。"
+      },
+      "registration_and_team": {
+        "team_size": "3–5 名在校生 + 1–2 名指导教师（跨院联合商学院同学常见）",
+        "registration_mode": "通过中国贸促会商业行业委员会竞赛平台（cubec.org.cn）完成知识赛测评 → 校赛 → 省赛 → 全国总决赛。",
+        "prerequisites": "需联系真实合作企业取得授权，适合对品牌营销、数字媒体或数据驱动增长感兴趣的跨学科同学。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "anchor",
+        "anchor_month": 10,
+        "past_period_summary": "上年 10 月–次年 3 月知识赛与报名 → 次年 3–4 月校/省赛 → 次年 5 月全国总决赛",
+        "key_nodes_summary": "知识赛与报名（上年10月–次年3月）→ 省赛方案评审（3–4月）→ 全国总决赛（5月）",
+        "typical_spans": [
+          {
+            "label": "报名与线上知识赛",
+            "start_mmdd": "10-15",
+            "end_mmdd": "03-15",
+            "kind": "registration"
+          },
+          {
+            "label": "校赛与省赛方案评审",
+            "start_mmdd": "03-20",
+            "end_mmdd": "04-25",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛答辩",
+            "start_mmdd": "05-10",
+            "end_mmdd": "05-30",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://www.ccpitcsc.org/",
+        "notice_board_url": "https://www.ccpitcsc.org/mcdt/",
+        "secondary_urls": [
+          "http://www.cubec.org.cn/",
+          "https://ssyth.cubec.org.cn/"
+        ],
+        "allowed_hosts": [
+          "www.ccpitcsc.org",
+          "ccpitcsc.org",
+          "www.cubec.org.cn",
+          "ssyth.cubec.org.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "商学院（主要校内组织方）"
+        ],
+        "crawl_notes": "ccpitcsc.org/mcdt/ 为主办方贸促会商业行业委员会动态公告栏，HTML 结构清晰可直接抓取。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "跨院与商学院/建艺院同学组队时，计算机同学可主打数字营销数据分析、AIGC 品牌物料或小程序互动方案形成差异化亮点。",
+          "注意品牌策划赛道一般需要先通过个人线上知识赛才能获得团队参赛资格。"
+        ],
+        "past_materials_note": "赛事管理办法及年度品牌策划赛道通知发布于 ccpitcsc.org/mcdt/。"
+      }
+    },
+    {
+      "seq": "26",
+      "contest_id": "C01",
+      "legacy_id": "C01",
+      "is_new": false,
+      "name": "全国大学生数学建模竞赛（高教社杯）",
+      "short_name": "全国数模（高教社杯）",
+      "base_name": "全国大学生数学建模竞赛（高教社杯）",
+      "stage": "校赛 → 暑期集训 → 9月国赛",
+      "categories": [
+        "professional",
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "国内参赛规模最大、认可度最高的基础学科竞赛之一（CUMCM），每队 3 人（建模+编程+论文写作）在每年 9 月上中旬 72 小时内完成实际问题建模求解并提交中文论文。",
+      "matching": {
+        "family_regex": "全国大学生数学建模竞赛|(?<![a-z])cumcm(?![a-z])",
+        "whitelist_aliases": [
+          "全国大学生数学建模竞赛",
+          "CUMCM",
+          "高教社杯数学建模",
+          "全国数模"
+        ],
+        "qualifiers": [],
+        "other_tracks": "美国大学生数学建模|(?<![a-z])mcm(?:/icm)?(?![a-z])|美赛|研究生数学建模",
+        "classification_aliases": [
+          "全国大学生数学建模竞赛",
+          "CUMCM",
+          "高教社杯"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D016"
+        ],
+        "bonus_summary": "P01 综测明确列项；P04（中大教字〔2021〕107号）第 16 项：国家级一等奖排名前三名。",
+        "disclaimer": "国赛（CUMCM）与美赛（MCM/ICM）认定口径分开核算，当届细则请以学院通知为准。"
+      },
+      "registration_and_team": {
+        "team_size": "3 人/队（全日制在校本科生，同校组队，可跨学院）",
+        "registration_mode": "3–4 月参加中南大学数模校赛，7 月参加数模指导教师团队暑期集训，通过学校统一注册参加 9 月国赛。",
+        "prerequisites": "经典三人分工：建模手 + 编程手（Python/MATLAB，计算机学生强项）+ 论文写作排版手（LaTeX/Word）。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 4,
+        "past_period_summary": "3–4 月校赛通知与 4/30 截报 → 5–6 月校赛 → 7 月暑期集训 → 9 月上中旬周四 18:00 至周日 20:00（72小时）国赛",
+        "key_nodes_summary": "校赛报名（3月底–4月底）→ 校赛（5–6月）→ 暑期集训（7月）→ 全国赛72h（9月上中旬）",
+        "typical_spans": [
+          {
+            "label": "校赛报名与校赛",
+            "start_mmdd": "03-27",
+            "end_mmdd": "06-10",
+            "kind": "school_round"
+          },
+          {
+            "label": "校内暑期集训",
+            "start_mmdd": "07-05",
+            "end_mmdd": "07-31",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国赛 72 小时正赛",
+            "start_mmdd": "09-05",
+            "end_mmdd": "09-15",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-04-12",
+              "nodes": {
+                "竞赛": "2018-04-16 08:00 — 05-25 17:00",
+                "暑假集训报名截止": "2018-07-15"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-03-27",
+              "nodes": {
+                "报名截止": "2025-04-30",
+                "竞赛": "2025-04-30 — 06-10"
+              }
+            }
+          ],
+          "observed_pattern": "3—4月发通知，4月底报名截止，校赛跨度约6周；暑假办集训；国赛9月另行组织",
+          "model": "schedule",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "2026 年全国赛",
+                "date": "2026-09-10 18:00 至 2026-09-13 20:00"
+              }
+            ],
+            "note": "国赛窗口印证“9 月上中旬、周四发题、72 小时”，并给出精确到小时的起止"
+          }
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.mcm.edu.cn/",
+        "notice_board_url": "https://www.mcm.edu.cn/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.mcm.edu.cn",
+          "mcm.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院",
+          "数学与统计学院"
+        ],
+        "crawl_notes": "mcm.edu.cn 为标准服务端渲染 HTML + 官方 PDF 通知，抓取稳定；中南校赛与暑期集训以本科生院与数统院为准。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "国赛重在“模型严谨、结果可复现、摘要清晰”：摘要一定要写清每问方法与最终数值结果，评委初筛首先看摘要。",
+          "72 小时切忌熬通宵硬扛导致最后一天写不完论文，务必在周日 18:00 前留出充足时间检查格式与生成 MD5 校验码提交。",
+          "计算机同学做编程手非常抢手，提前准备优化求解（SciPy/PuLP/Gurobi）、统计预测与可视化代码模板。"
+        ],
+        "past_materials_note": "历年赛题、优秀论文评析与竞赛通知均长期归档于 mcm.edu.cn。"
+      }
+    },
+    {
+      "seq": "27",
+      "contest_id": "C03",
+      "legacy_id": "C03",
+      "is_new": false,
+      "name": "全国大学生统计建模大赛",
+      "short_name": "全国统计建模大赛",
+      "base_name": "全国大学生统计建模大赛",
+      "stage": "校赛 → 省赛 → 国赛",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由中国统计教育学会主办的国家级数据与统计建模赛事，围绕年度统计主题自选现实数据问题完成实证分析论文、数据与代码提交，周期长于 72 小时数模。",
+      "matching": {
+        "family_regex": "全国大学生统计建模大赛",
+        "whitelist_aliases": [
+          "全国大学生统计建模大赛",
+          "统计建模大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "统计建模大赛",
+          "统计建模"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D083"
+        ],
+        "bonus_summary": "P01 综测列项待核；P04（中大教字〔2021〕107号）第 83 项：赛事最高奖排名前两名（每年推荐最多四人加分）。",
+        "disclaimer": "跨学科统计与数据科学竞赛，当届综测及推免认可请以学院细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "每队 3 人，不可跨校组队（可跨院组合，需指导教师）",
+        "registration_mode": "在统计建模官方平台（ai-learning.net / tjjmds.ai-learning.net）报名并按年度主题提交论文与查重报告。",
+        "prerequisites": "需掌握统计学推断、计量/机器学习建模与真实公开数据获取清洗能力。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 2,
+        "past_period_summary": "2–3 月官网发通知并报名 → 5 月校赛与提交论文 → 7 月省赛获奖与入围名单 → 8 月全国总决赛答辩",
+        "key_nodes_summary": "启动报名（2–3月）→ 校赛论文提交（5月）→ 省赛评审（6–7月）→ 国赛答辩（8月）",
+        "typical_spans": [
+          {
+            "label": "官网报名与选题调研",
+            "start_mmdd": "02-20",
+            "end_mmdd": "04-15",
+            "kind": "registration"
+          },
+          {
+            "label": "校赛与省赛论文提交",
+            "start_mmdd": "05-01",
+            "end_mmdd": "05-31",
+            "kind": "preliminary"
+          },
+          {
+            "label": "省赛结果与国赛答辩",
+            "start_mmdd": "07-15",
+            "end_mmdd": "08-25",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://www.ai-learning.net/",
+        "notice_board_url": "https://www.ai-learning.net/dstz/",
+        "secondary_urls": [
+          "https://www.ai-learning.net/dsdt/",
+          "http://tjjmds.ai-learning.net/"
+        ],
+        "allowed_hosts": [
+          "www.ai-learning.net",
+          "ai-learning.net",
+          "tjjmds.ai-learning.net"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "数学与统计学院",
+          "商学院"
+        ],
+        "crawl_notes": "ai-learning.net/dstz/（大赛通知）与 /dsdt/（大赛动态）为静态 .jhtml 列表，极易抓取且 2026 已验证有效。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "与高教社数模不同，统计建模有数月准备周期，严查数据来源真实性与论文查重率，重在统计方法恰当与政策/业务解读深度。",
+          "计算机同学适合和数统院/商学院同学组队，负责多源数据爬取清洗、深度/集成模型与交互式可视化。"
+        ],
+        "past_materials_note": "历年大赛主题通知与获奖论文案例可在 ai-learning.net/dstz/ 查阅。"
+      }
+    },
+    {
+      "seq": "28",
+      "contest_id": "C04",
+      "legacy_id": "C04",
+      "is_new": false,
+      "name": "全国大学生市场调查与分析大赛（正大杯）",
+      "short_name": "市调大赛（正大杯）",
+      "base_name": "全国大学生市场调查与分析大赛",
+      "stage": "知识赛 → 校赛 → 省赛 → 国赛",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由中国商业统计学会主办的国家级社会调查与数据分析赛事，须先通过个人理论知识网考，再组队完成实地问卷/访谈调研、统计建模与报告答辩。",
+      "matching": {
+        "family_regex": "全国大学生市场调查与分析大赛|正大杯(?:全国)?大学生市场调查与分析大赛",
+        "whitelist_aliases": [
+          "全国大学生市场调查与分析大赛",
+          "正大杯",
+          "市场调查与分析大赛",
+          "市调大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "市场调查与分析大赛",
+          "正大杯"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D035"
+        ],
+        "bonus_summary": "P01 综测列项待核；P04（中大教字〔2021〕107号）第 35 项：国家级一等奖排名前三名。",
+        "disclaimer": "跨学科调研+统计分析赛事，本科生组与研究生组分设，当届认定以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "3–5 名通过个人知识网考的同校本科生",
+        "registration_mode": "上年 9–10 月报名参加个人网考（60 分及格），合格后组队开展寒假/春季调研并参加次年 3–4 月校赛与省赛。",
+        "prerequisites": "需抽样设计、SPSS/Python/R 统计建模与高质量实地调研报告撰写能力。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 9,
+        "past_period_summary": "上年 9–10 月报名 → 11 月个人知识网考 → 次年 3–4 月校赛/省赛 → 次年 5 月全国总决赛",
+        "key_nodes_summary": "报名（上年9–10月）→ 知识赛网考（11月）→ 校/省赛（次年3–4月）→ 全国总决赛（次年5月）",
+        "typical_spans": [
+          {
+            "label": "报名与个人知识网考",
+            "start_mmdd": "09-20",
+            "end_mmdd": "11-25",
+            "kind": "registration"
+          },
+          {
+            "label": "校赛与省赛评审",
+            "start_mmdd": "03-15",
+            "end_mmdd": "04-25",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛答辩",
+            "start_mmdd": "05-15",
+            "end_mmdd": "05-31",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "http://www.china-cssc.org/",
+        "notice_board_url": "http://www.china-cssc.org/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.china-cssc.org",
+          "china-cssc.org"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "数学与统计学院",
+          "商学院"
+        ],
+        "crawl_notes": "china-cssc.org 为中国商业统计学会官方网站，通知公告栏目 HTML 结构清晰，适合直接抓取。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "切记 10 月就要报名 11 月的个人网考，没过网考无法参加次年春季的团队实践赛。",
+          "计算机同学可在团队中负责舆情爬虫、文本情感分析与高颜值数据看板，显著提升报告的技术含金量。"
+        ],
+        "past_materials_note": "历届通知（如第 17 届中商统〔2026〕33号）及优秀报告范例可在学会官网查阅。"
+      }
+    },
+    {
+      "seq": "29",
+      "contest_id": "A16",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "CCF-CSP 计算机软件能力认证",
+      "short_name": "CCF-CSP 认证",
+      "base_name": "CCF-CSP 计算机软件能力认证",
+      "stage": "一年 4 次（3 / 5 / 9 / 12 月）",
+      "categories": [
+        "professional",
+        "benefit"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": "计算机学院学生必考",
+      "overview": "由中国计算机学会（CCF）主办的权威算法与编程能力认证考试（满分 500 分，5 题 4 小时），中南大学计算机学院高度重视，既是培养/保研/综测重要参考，也是参加 CCSP 的前置门槛。",
+      "matching": {
+        "family_regex": "(?<![a-z])(?:ccf[- ]?)?csp(?![a-z])|计算机软件能力认证",
+        "whitelist_aliases": [
+          "CCF-CSP",
+          "CCF CSP",
+          "计算机软件能力认证",
+          "CSP认证"
+        ],
+        "qualifiers": [],
+        "other_tracks": "ccsp|大学生计算机系统与程序设计竞赛",
+        "classification_aliases": [
+          "CCF-CSP",
+          "CCF CSP",
+          "CSP认证",
+          "计算机软件能力认证"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P03"
+        ],
+        "bonus_summary": "中南大学计算机学院本科生核心必考项，常设考费补贴通知（每年 1 月/6 月左右），高分成绩在学院综测/推免/复试中认可度极高，且为 CCSP 参赛前置门槛（≥200–230 分视当届要求）。",
+        "disclaimer": "具体分数线换算、综测加分档次及报名费补贴条件请以计算机学院当年度通知与细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "个人机试认证（1 人，4 小时 5 题，满分 500 分）",
+        "registration_mode": "在 cspro.org 注册报名并选择中南大学考点（考前一周截止报名），每场周日下午 13:30–17:30 统一上机。",
+        "prerequisites": "大一学完 C/C++ 与数据结构即可首次试水，冲刺 300+ 分需系统刷历届 CSP 真题。"
+      },
+      "schedule": {
+        "cycle": "quarterly",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "每年 4 次固定认证：3 月、5 月、9 月、11 月中旬发通知，考前一周截报，3 月底 / 5 月底 / 9 月中 / 12 月中周日下午考试",
+        "key_nodes_summary": "春季场（3月底）· 夏季场（5月底）· 秋季场（9月中）· 冬季场（12月中）；另 1 月/6 月关注补贴通知",
+        "typical_spans": [
+          {
+            "label": "春季场报名与考试",
+            "start_mmdd": "03-01",
+            "end_mmdd": "03-30",
+            "kind": "preliminary"
+          },
+          {
+            "label": "夏季场报名与考试",
+            "start_mmdd": "05-05",
+            "end_mmdd": "05-31",
+            "kind": "preliminary"
+          },
+          {
+            "label": "秋季场报名与考试",
+            "start_mmdd": "08-25",
+            "end_mmdd": "09-20",
+            "kind": "preliminary"
+          },
+          {
+            "label": "冬季场报名与考试",
+            "start_mmdd": "11-15",
+            "end_mmdd": "12-15",
+            "kind": "preliminary"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2026,
+              "notice": "2026-03-03",
+              "nodes": {
+                "场次": "第41次",
+                "报名截止": "2026-03-22 23:59",
+                "考试": "2026-03-29 13:30—17:30"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-11-16",
+              "nodes": {
+                "场次": "第44次",
+                "报名截止": "2026-12-06 23:59",
+                "考试": "2026-12-13 13:30—17:30"
+              }
+            }
+          ],
+          "observed_pattern": "每年3、5、9、11月各一次通知；考前一周报名截止；周日下午13:30—17:30；另有报名费补贴通知（次年1月、6月）",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.cspro.org/",
+        "notice_board_url": "https://www.cspro.org/",
+        "secondary_urls": [
+          "https://cse.csu.edu.cn/index/tzgg.htm"
+        ],
+        "allowed_hosts": [
+          "www.cspro.org",
+          "cspro.org",
+          "cse.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告（每次必发中南考点通知及考费补贴通知）"
+        ],
+        "crawl_notes": "cspro.org 与计算机学院官网均会准时发布每次 CSP 通知，中南考点具体机房安排与补贴以学院通知为准。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          },
+          {
+            "name": "CSU-ACM校ACM交流",
+            "qq": "168549267"
+          }
+        ],
+        "tips": [
+          "CSP 前两题偏基础模拟与数据结构，第 3 题是大模拟（字符串解析/规则实现，稳拿 100 分非常关键），第 4–5 题偏进阶算法与图论/DP。",
+          "建议大二前拿到 250–300+ 分打好保研与 CCSP 选拔底子，注意保留成绩单与缴费凭证以便申请学院报名费补贴。"
+        ],
+        "past_materials_note": "历次 CSP 真题可在 cspro.org 官方真题系统及主流 OJ 刷题练习。"
+      }
+    },
+    {
+      "seq": "30",
+      "contest_id": "AS06",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "中国高校计算机大赛—团体程序设计天梯赛（GPLT）",
+      "short_name": "天梯赛（GPLT）",
+      "base_name": "中国高校计算机大赛—团体程序设计天梯赛",
+      "stage": "校内选拔 → 全国统一总决赛",
+      "categories": [
+        "professional"
+      ],
+      "stars": 4,
+      "tier": "featured",
+      "user_note": "几乎竞赛生专属",
+      "overview": "中国高校计算机大赛重磅算法模块，采用“10 人组团、个人独立上机、3 小时 3 梯级（基础/进阶/登顶）积分叠加”赛制，既考个人基本功又极度考验全校梯队整体实力。",
+      "matching": {
+        "family_regex": "团体程序设计天梯赛|天梯赛|(?<![a-z])gplt(?![a-z])",
+        "whitelist_aliases": [
+          "团体程序设计天梯赛",
+          "天梯赛",
+          "GPLT"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "团体程序设计天梯赛",
+          "天梯赛",
+          "GPLT"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:C4系列待核"
+        ],
+        "bonus_summary": "属于中国高校计算机大赛核心赛项，中南大学长期由计算机学院/ACM 校队组织选拔参赛，团体与个人奖在学院综测/评优中认可度高；推免目录须核实当届学院细则。",
+        "disclaimer": "2021 版 P04 附件仅明列大数据挑战赛，天梯赛在当届综测与推免中的具体认定请以学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "每支团队 10 人（单校一般派 3 支主力队共 30 人，个人独立机试计团体总分）",
+        "registration_mode": "每年 3 月中旬通过计算机学院/校 ACM 队组织校内天梯赛选拔，按成绩编入一队/二队/三队统一在 gplt.patest.cn 参赛。",
+        "prerequisites": "适合算法竞赛生与高水平编程选手，要求 3 小时内高准确率稳拿 L1/L2 并冲击 L3 难题。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "past_period_summary": "3 月上中旬校内选拔 → 4 月中下旬全国统一总决赛（3 小时 PTA 线上监考/集中赛场）",
+        "key_nodes_summary": "校内选拔（3月上中旬）→ 全国总决赛（4月中下旬周六下午）",
+        "typical_spans": [
+          {
+            "label": "校内选拔报名与测试",
+            "start_mmdd": "03-01",
+            "end_mmdd": "03-20",
+            "kind": "school_round"
+          },
+          {
+            "label": "全国统一总决赛",
+            "start_mmdd": "04-15",
+            "end_mmdd": "04-25",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-03-13",
+              "nodes": {
+                "天梯赛报名截止": "2018-03-04",
+                "天梯赛比赛": "2018-03-07 13:00—16:00"
+              }
+            },
+            {
+              "year": 2019,
+              "notice": "2019-03-08",
+              "nodes": {
+                "天梯赛报名截止": "2019-03-13",
+                "天梯赛比赛": "2019-03-16 13:00—16:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-04-09",
+              "nodes": {
+                "网络预选": "2025-04-26 19:00—21:30",
+                "热身赛": "2025-05-10 14:00—16:00",
+                "正式比赛": "2025-05-11 13:00—18:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-04-10",
+              "nodes": {
+                "网络预选": "2026-04-25 19:00—21:30",
+                "热身赛": "2026-05-09 14:00—16:00",
+                "正式比赛": "2026-05-10 12:00—17:00",
+                "颁奖": "2026-05-10 17:30"
+              }
+            }
+          ],
+          "observed_pattern": "4月上旬发通知，4月最后一个周六晚网络预选（前120名进现场），5月第二个周末现场赛；天梯赛3月中旬",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://gplt.patest.cn/",
+        "notice_board_url": "https://gplt.patest.cn/notification",
+        "secondary_urls": [
+          "http://www.c4best.cn/"
+        ],
+        "allowed_hosts": [
+          "gplt.patest.cn",
+          "www.c4best.cn"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "计算机学院通知公告",
+          "中南大学天梯赛交流群"
+        ],
+        "crawl_notes": "gplt.patest.cn/notification 为 PTA 前端 SPA 页面（底层有公开 JSON 通知接口），校内选拔则主要通过计算机学院官网与交流群发布。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学天梯赛交流群",
+            "qq": "179178328"
+          },
+          {
+            "name": "CSU-ACM校ACM交流",
+            "qq": "168549267"
+          }
+        ],
+        "tips": [
+          "天梯赛规则核心是“门槛制”：L1 达到基础线才计 L2 分，L2 达线才计 L3 分，因此切忌死磕难题丢掉 L1/L2 的稳定分。",
+          "刷题直接上 PTA 官网天梯赛练习集，熟悉输入输出坑点、模拟细节与树/图/并查集/最短路高频考点。"
+        ],
+        "past_materials_note": "PTA 平台内置全部历年天梯赛真题与自动评测环境。"
+      }
+    },
+    {
+      "seq": "31",
+      "contest_id": "AS07",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "中国高校计算机大赛—网络技术 / 移动应用 / AIGC / AI 创意",
+      "short_name": "C4 网络/移动/AIGC/AI",
+      "base_name": "中国高校计算机大赛",
+      "stage": "网络技术 / 移动应用 / AIGC / AI 创意",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "中国高校计算机大赛除大数据与天梯赛外的四大应用与创新模块合集，各赛道独立办赛，覆盖计算机网络工程、iOS/移动应用开发、AIGC 大模型应用与人工智能创意。",
+      "matching": {
+        "family_regex": "中国高校计算机大赛",
+        "whitelist_aliases": [
+          "网络技术挑战赛",
+          "移动应用创新赛",
+          "AIGC创新赛",
+          "人工智能创意赛"
+        ],
+        "qualifiers": [
+          "网络技术挑战赛|移动应用创新赛|aigc创新赛|人工智能创意赛"
+        ],
+        "other_tracks": "大数据挑战赛|团体程序设计天梯赛|天梯赛",
+        "classification_aliases": [
+          "网络技术挑战赛",
+          "移动应用创新赛",
+          "AIGC创新赛",
+          "人工智能创意赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:C4系列待核"
+        ],
+        "bonus_summary": "同属中国高校计算机大赛（全国高教学会排行榜权威赛事），计算机专业契合度高；各具体子赛项在当届综测及推免中的认定请以学院细则核实。",
+        "disclaimer": "四个子赛道主办承办高校与评审节奏相互独立，报名与政策认定须按具体子赛项单独核对。"
+      },
+      "registration_and_team": {
+        "team_size": "通常 1–4 人/队（网络技术/移动应用/AI 创意等略有差异，以各子站章程为准）",
+        "registration_mode": "通过 C4 总网（c4best.cn）跳转各子赛道官网独立报名提交。",
+        "prerequisites": "网络技术偏 SDN/网安/协议工程；移动应用偏 iOS/Swift（Apple 合作）；AIGC 与 AI 创意偏大模型与多模态应用。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 3,
+        "dual_track": true,
+        "past_period_summary": "多赛道并行：网络技术 3/4–4/14 报、8 月决赛；AIGC 3/16–5/11 初赛、8 月决赛；AI 创意 7/26 初赛截、9/30 复赛截、11 月决赛",
+        "key_nodes_summary": "网络技术（3–8月）· AIGC（3–8月）· 移动应用（春季–秋季）· AI 创意（5–11月）",
+        "typical_spans": [
+          {
+            "label": "网络技术/AIGC报名与初赛",
+            "start_mmdd": "03-04",
+            "end_mmdd": "05-11",
+            "kind": "registration"
+          },
+          {
+            "label": "网络/AIGC选拔与AI创意初赛",
+            "start_mmdd": "06-01",
+            "end_mmdd": "07-26",
+            "kind": "preliminary"
+          },
+          {
+            "label": "网络/AIGC总决赛",
+            "start_mmdd": "08-10",
+            "end_mmdd": "08-30",
+            "kind": "regional_or_final"
+          },
+          {
+            "label": "AI创意复赛与决赛",
+            "start_mmdd": "09-20",
+            "end_mmdd": "11-20",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2026,
+              "notice": "2026-03-04",
+              "nodes": {
+                "网络技术挑战赛报名": "2026-03-04 — 04-14",
+                "资格赛": "2026-04-15 — 04-21",
+                "选拔赛": "2026-06-08 — 06-19",
+                "挑战赛": "2026-08-10 — 08-30",
+                "AIGC创新赛报名/初赛": "2026-03-16 — 05-11",
+                "AIGC复赛": "2026-05-25 — 07-06",
+                "AIGC决赛答辩": "2026-08-21 — 08-23",
+                "人工智能创意赛初赛截止": "2026-07-26 24:00",
+                "该赛道复赛截止": "2026-09-30 24:00"
+              }
+            }
+          ],
+          "observed_pattern": "多赛道并行，各自独立赛程；网络技术挑战赛节奏最早（3-4月报名、8月底决赛），AIGC 与人工智能创意赛分别在 8月、11月收口",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://www.c4best.cn/",
+        "notice_board_url": "http://www.c4best.cn/",
+        "secondary_urls": [
+          "http://net.c4best.cn/",
+          "http://www.appcontest.net/"
+        ],
+        "allowed_hosts": [
+          "www.c4best.cn",
+          "c4best.cn",
+          "net.c4best.cn",
+          "www.appcontest.net",
+          "appcontest.net"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "主要依赖 C4 总网与各赛道官网"
+        ],
+        "crawl_notes": "c4best.cn、net.c4best.cn、appcontest.net 均为常规 HTML 站点，可分别抓取；多赛道通知合并映射到 AS07。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "四个子赛道时间错峰明显，同一团队可按兴趣分别匹配：偏系统网络的选网络技术，有 Apple 开发设备的选移动应用，做大模型应用的可冲 AIGC 或 AI 创意。",
+          "AI 创意赛截稿晚至 7 月底、决赛在 11 月，适合春季打完软创/服创后利用暑期打磨升级作品再战。"
+        ],
+        "past_materials_note": "各分赛项详细章程与年度命题通过 c4best.cn 入口进入对应官网查阅。"
+      }
+    },
+    {
+      "seq": "32",
+      "contest_id": "N08",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "全国大学生电子设计竞赛（含 TI 杯专题赛）",
+      "short_name": "全国电赛（含 TI 杯）",
+      "base_name": "全国大学生电子设计竞赛",
+      "stage": "单数年国赛 / 双数年 TI 杯专题赛",
+      "categories": [
+        "professional",
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由教育部与工信部联合主办的电子信息领域旗舰竞赛，实行“四天三夜”全封闭限时硬核实作；单数年（2025/2027）办全国赛，双数年（2026/2028）办 TI 杯专题赛，中南每年 5–6 月办校赛。",
+      "matching": {
+        "family_regex": "全国大学生电子设计竞赛",
+        "whitelist_aliases": [
+          "全国大学生电子设计竞赛",
+          "全国电赛",
+          "TI杯电子设计竞赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "全国大学生电子设计竞赛",
+          "电子设计竞赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D008"
+        ],
+        "bonus_summary": "P01 综测列项；P04（中大教字〔2021〕107号）第 8 项：国家级一等奖排名前三名（含嵌入式系统专题邀请赛）。",
+        "disclaimer": "单数年为全国赛、双数年为 TI 杯专题赛（含省赛），单双年奖项级别与认定口径请以学院当年度细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "3 人/队（同校全日制本科生，经典分工：硬件电路 + 嵌入式软件/视觉算法 + 测试报告）",
+        "registration_mode": "3–4 月关注本科生院通知，5 月下旬校赛截报、6 月初现场测评选拔，暑假由学校统一报省赛/国赛。",
+        "prerequisites": "需提前在实验室完成单片机/FPGA/电源/信号/视觉模块训练，单枪匹马难以完成四天三夜制作。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "anchor",
+        "anchor_month": 4,
+        "dual_track": true,
+        "past_period_summary": "3–4 月校内通知 → 5 月下旬校赛截报 / 6 月初校赛测评 → 7 月底–8 月初（四天三夜）省/国赛 → 8 月下旬国测/TI杯决赛",
+        "key_nodes_summary": "校赛选拔（5–6月）→ 省/国赛四天三夜（7月底–8月初）→ 国赛复测/专题赛决赛（8月下旬）",
+        "typical_spans": [
+          {
+            "label": "校赛报名与现场测评",
+            "start_mmdd": "04-20",
+            "end_mmdd": "06-08",
+            "kind": "school_round"
+          },
+          {
+            "label": "四天三夜正式竞赛",
+            "start_mmdd": "07-28",
+            "end_mmdd": "08-03",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国综合测评 / TI杯决赛",
+            "start_mmdd": "08-20",
+            "end_mmdd": "08-28",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-05-03",
+              "nodes": {
+                "报名截止": "2018-05-15",
+                "现场赛": "2018-06-24"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-03-28",
+              "nodes": {
+                "报名截止": "2025-04-25 24:00",
+                "测评答辩": "2025-05-24"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-04-25",
+              "nodes": {
+                "报名截止": "2026-05-25 24:00",
+                "测评答辩": "2026-06-06"
+              }
+            }
+          ],
+          "observed_pattern": "3—4月发通知，5月下旬报名截止，6月上旬现场测评；国赛按全国统一时间",
+          "model": "anchor",
+          "confidence": "high",
+          "national_cross_check": {
+            "verified": "2026-12-06",
+            "source": "赛事官网/高校转发通知",
+            "national": [
+              {
+                "stage": "省赛（初赛，与专题赛合并）",
+                "date": "2026-07-29 08:00 至 2026-08-01 20:00（四天三夜）"
+              },
+              {
+                "stage": "专题赛决赛",
+                "date": "2026-08-23 至 2026-08-27（武汉大学，两天一夜封闭）"
+              }
+            ],
+            "note": "单数年办省赛+全国赛，双数年办模拟电子系统设计专题赛（TI 杯）"
+          },
+          "correction_note": "不是每年都有全国赛：2025/2027 是国赛年，2026/2028 是专题赛年；校内每年 5—6 月都有校赛"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://nuedc.xjtu.edu.cn/",
+        "notice_board_url": "http://nuedc.xjtu.edu.cn/",
+        "secondary_urls": [
+          "https://www.nuedc-training.com.cn/"
+        ],
+        "allowed_hosts": [
+          "nuedc.xjtu.edu.cn",
+          "www.nuedc-training.com.cn",
+          "nuedc-training.com.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院",
+          "自动化学院 / 电子信息学院"
+        ],
+        "crawl_notes": "nuedc.xjtu.edu.cn（组委会官网）与 nuedc-training.com.cn（官方培训网）均支持直接 HTML 抓取。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "务必分清奇偶年：单数年（2025/2027）有正式全国赛国一/国二，双数年（2026/2028）为省赛+TI 杯模拟电子专题赛。",
+          "计算机学院学生参与控制类/综合视觉题（如无人机追踪、小车云台打靶）非常吃香，提前准备好 OpenMV/树莓派/K210 等端侧视觉方案库。"
+        ],
+        "past_materials_note": "历届电赛真题、元器件清单与培训讲座均归档于 nuedc-training.com.cn。"
+      }
+    },
+    {
+      "seq": "33",
+      "contest_id": "N09",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "全国大学生物联网设计竞赛（+ 校内物联网创意赛）",
+      "short_name": "物联网设计/创意赛",
+      "base_name": "全国大学生物联网设计竞赛",
+      "stage": "国赛（4–8月）+ 校内物联网创意赛（6月底）",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由全国高等学校计算机教育研究会与上海交通大学等单位主办的物联网专业核心赛事，覆盖端-边-云协同与智能感知应用；中南计算机学院另于 6 月底承办校内物联网创意赛。",
+      "matching": {
+        "family_regex": "全国大学生物联网设计竞赛|大学生物联网创意赛",
+        "whitelist_aliases": [
+          "全国大学生物联网设计竞赛",
+          "大学生物联网创意赛",
+          "物联网设计竞赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "全国大学生物联网设计竞赛",
+          "物联网设计竞赛",
+          "物联网创意赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D093"
+        ],
+        "bonus_summary": "全国高教学会排行榜赛事；P04（中大教字〔2021〕107号）第 93 项列物联网应用创新设计类（赛事最高奖前两名，每年推荐最多四人）；校创意赛由计算机学院承办，具体综测/推免认定以学院细则为准。",
+        "disclaimer": "包含“全国大学生物联网设计竞赛（国赛）”与“中南大学物联网创意赛（校赛/省学会链）”两条关联线，认定级别分别以学院当年度细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "国赛每队最多 4 名本科生 + 1–2 名指导教师；校创意赛按学院 6 月底通知要求组队",
+        "registration_mode": "国赛在 iot.sjtu.edu.cn 自主报名提交；校内物联网创意赛按计算机学院 6/23 左右通知在 4–5 天短窗口内报名。",
+        "prerequisites": "涉及传感器采集、通信协议（MQTT/BLE/WiFi/LoRa）、边缘计算与云端 App/Web 联动。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 4,
+        "dual_track": true,
+        "past_period_summary": "国赛：4/1–6/15 报名、5/15–7/27 提交、8 月分区与总决赛；校创意赛：6/23 发通知、6/27–28 截报（仅4–5天）、一周后交作品",
+        "key_nodes_summary": "国赛报名（4/1–6/15）· 校创意赛极短窗口（6/23–6/28）· 国赛提交（7/27）· 分区/总决赛（8月）",
+        "typical_spans": [
+          {
+            "label": "国赛报名与研发",
+            "start_mmdd": "04-01",
+            "end_mmdd": "06-15",
+            "kind": "registration"
+          },
+          {
+            "label": "校物联网创意赛（极短窗口）",
+            "start_mmdd": "06-23",
+            "end_mmdd": "07-05",
+            "kind": "school_round"
+          },
+          {
+            "label": "国赛作品截止",
+            "start_mmdd": "07-15",
+            "end_mmdd": "07-27",
+            "kind": "preliminary"
+          },
+          {
+            "label": "分区赛与全国总决赛",
+            "start_mmdd": "08-05",
+            "end_mmdd": "08-31",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "iot_national": {
+            "observed_years": [
+              {
+                "year": 2026,
+                "notice": "2026-04-01",
+                "nodes": {
+                  "报名": "2026-04-01 — 06-15",
+                  "作品提交": "2026-05-15 — 07-27",
+                  "分区评审": "2026-08-10 前",
+                  "分区决赛": "2026-08-20 前",
+                  "全国总决赛": "2026-08-20 — 08-31"
+                }
+              }
+            ],
+            "observed_pattern": "4月1日开放报名、6月15日截止，7月27日作品截止，8月内完成分区赛与国赛",
+            "model": "schedule",
+            "confidence": "high"
+          },
+          "iot_school_creative": {
+            "observed_years": [
+              {
+                "year": 2025,
+                "notice": "2025-06-23",
+                "nodes": {
+                  "报名截止": "2025-06-27 17:00",
+                  "作品提交": "2025-07-04"
+                }
+              },
+              {
+                "year": 2026,
+                "notice": "2026-06-23",
+                "nodes": {
+                  "报名截止": "2026-06-28 17:00",
+                  "作品提交": "2026-07-05"
+                }
+              }
+            ],
+            "observed_pattern": "6月下旬发通知，报名窗口仅4—5天，一周后交作品；7月底公示",
+            "model": "schedule",
+            "confidence": "high"
+          }
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://iot.sjtu.edu.cn/",
+        "notice_board_url": "http://iot.sjtu.edu.cn/",
+        "secondary_urls": [
+          "https://cse.csu.edu.cn/index/tzgg.htm"
+        ],
+        "allowed_hosts": [
+          "iot.sjtu.edu.cn",
+          "cse.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告（校物联网创意赛主渠道）",
+          "本科生院"
+        ],
+        "crawl_notes": "iot.sjtu.edu.cn 为上海交大维护的传统 HTML 站点，适合直接抓取国赛节点；校创意赛 6 月底窗口极短，高度依赖学院源实时推送。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          },
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "特别提醒：校内物联网创意赛连续两年都在 6 月 23 日发通知、6 月 27–28 日截止报名，窗口只有 4–5 天且一周后即交作品，有意参赛须提前备好硬件原型。",
+          "国赛作品强调“真实物理感知 + 云端智能决策”的完整闭环，可顺带选报华为/TI/乐鑫等企业合作选题。"
+        ],
+        "past_materials_note": "国赛选题指南与评分细则发布于 iot.sjtu.edu.cn。"
+      }
+    },
+    {
+      "seq": "34",
+      "contest_id": "C17",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "全国大学生机器人大赛 RoboMaster / RoboCon",
+      "short_name": "RoboMaster / RoboCon",
+      "base_name": "全国大学生机器人大赛",
+      "stage": "RoboMaster 机甲大师 / RoboCon",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "国内最具工程震撼力的跨学科大型机器人竞技联赛，包含大疆发起的 RoboMaster 机甲大师对抗赛与 ABU RoboCon 机器人大赛，高度依赖校队长期多兵种协同研发。",
+      "matching": {
+        "family_regex": "全国大学生机器人大赛|(?<![a-z])robomaster(?![a-z])|(?<![a-z])robocon(?![a-z])|机甲大师",
+        "whitelist_aliases": [
+          "全国大学生机器人大赛",
+          "RoboMaster",
+          "RoboCon",
+          "机甲大师赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "RoboMaster",
+          "RoboCon",
+          "机甲大师",
+          "全国大学生机器人大赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D030"
+        ],
+        "bonus_summary": "P01 综测列项；P04（中大教字〔2021〕107号）第 30 项明确列名“全国大学生机器人大赛 RoboMaster、RoboCon”：国家级一等奖排名前三名。",
+        "disclaimer": "校队人数通常达数十人，但保研/综测有效名额严格限前排核心队员，入队前请了解战队分工与署名规则。"
+      },
+      "registration_and_team": {
+        "team_size": "校队制大型团队（常 15–40 人，分机械、电控、视觉算法、导航、运营组）",
+        "registration_mode": "通常秋季（9–10 月）招新加入中南大学 RM/RC 机器人校队，按赛季规范通过官网完成战队注册、规则测评、中期进度与区域/全国赛。",
+        "prerequisites": "计算机学生核心战场在视觉自瞄（OpenCV/TensorRT/C++）、雷达站定位、哨兵自主导航（ROS2）与嵌入式电控。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 9,
+        "past_period_summary": "上年 9–11 月校队招新与赛季注册 → 次年 3–4 月中期/完整形态考核 → 5–6 月区域赛/联盟赛 → 7–8 月全国总决赛",
+        "key_nodes_summary": "招新与赛季注册（9–11月）→ 形态/技术考核（3–4月）→ 区域赛（5–6月）→ 全国总决赛（7–8月）",
+        "typical_spans": [
+          {
+            "label": "战队招新与赛季注册",
+            "start_mmdd": "09-15",
+            "end_mmdd": "11-15",
+            "kind": "registration"
+          },
+          {
+            "label": "中期/完整形态审核",
+            "start_mmdd": "03-10",
+            "end_mmdd": "04-20",
+            "kind": "preliminary"
+          },
+          {
+            "label": "区域赛 / 高校联盟赛",
+            "start_mmdd": "05-10",
+            "end_mmdd": "06-25",
+            "kind": "semifinal"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "07-20",
+            "end_mmdd": "08-15",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://www.robomaster.com/",
+        "notice_board_url": "https://www.robomaster.com/zh-CN/resource/pages/announcement",
+        "secondary_urls": [
+          "https://www.cnrobocon.net/"
+        ],
+        "allowed_hosts": [
+          "www.robomaster.com",
+          "robomaster.com",
+          "www.cnrobocon.net",
+          "cnrobocon.net"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "校内机器人战队招新渠道",
+          "机电/自动化/本科生院"
+        ],
+        "crawl_notes": "robomaster.com 为现代前端 SPA（可抓其官方公开公告 API）；cnrobocon.net 部分栏目可直接抓 HTML。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "投入周期长达一整个学年，但对视觉算法、ROS2 导航、Linux/C++ 实时系统工程能力的锤炼无可替代，大厂校招和机器人方向保研极其认可。",
+          "建议大一秋季就关注中南机器人校队招新，提前了解战队工作量并平衡好课内绩点。"
+        ],
+        "past_materials_note": "RM 赛季规则手册、裁判系统规范与开源视觉框架长期公开于 robomaster.com。"
+      }
+    },
+    {
+      "seq": "36",
+      "contest_id": "N10",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "“大唐杯”全国大学生新一代信息通信技术大赛",
+      "short_name": "大唐杯（新一代通信）",
+      "base_name": "“大唐杯”全国大学生新一代信息通信技术大赛",
+      "stage": "工程实践 / 5G+创新应用 / ICT通识",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由工信部人才交流中心与中国通信企业协会主办的 5G/6G 信息通信技术赛事，包含信息通信工程实践赛、产教融合 5G+ 创新应用设计赛等赛道。",
+      "matching": {
+        "family_regex": "大唐杯",
+        "whitelist_aliases": [
+          "大唐杯",
+          "大唐杯全国大学生新一代信息通信技术大赛",
+          "大唐杯移动通信5G技术大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "大唐杯"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D050"
+        ],
+        "bonus_summary": "P01 综测列项待核；P04（中大教字〔2021〕107号）第 50 项（旧名“大唐杯”全国大学生移动通信5G技术大赛）：国家级一等奖排名前二名。",
+        "disclaimer": "赛事已由“移动通信5G技术大赛”更名为“新一代信息通信技术大赛”，当届各赛道认定请以学院细则核实。"
+      },
+      "registration_and_team": {
+        "team_size": "工程实践赛通常 2 人/队；产教融合创新应用赛 2–3 人/队（同校组队）",
+        "registration_mode": "在官网 dtcup.dtxiaotangren.com 报名并缴费参赛（经省赛晋级国赛）。",
+        "prerequisites": "适合对 5G/6G 网络、物联网通信、边缘计算与 AI+通信应用感兴趣的计算机/通信学子。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 2,
+        "past_period_summary": "1–3 月官网报名与线上练习 → 4 月省赛 → 6–7 月全国总决赛",
+        "key_nodes_summary": "报名与备赛（1–3月）→ 省级选拔赛（4月）→ 全国总决赛（6–7月）",
+        "typical_spans": [
+          {
+            "label": "官网报名与平台练习",
+            "start_mmdd": "01-15",
+            "end_mmdd": "03-20",
+            "kind": "registration"
+          },
+          {
+            "label": "省级竞赛",
+            "start_mmdd": "04-10",
+            "end_mmdd": "04-28",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国总决赛",
+            "start_mmdd": "06-15",
+            "end_mmdd": "07-15",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://dtcup.dtxiaotangren.com/",
+        "notice_board_url": "https://dtcup.dtxiaotangren.com/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "dtcup.dtxiaotangren.com"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "电子信息学院 / 计算机学院（零星转发）"
+        ],
+        "crawl_notes": "dtcup.dtxiaotangren.com 为前后端分离动态门户，建议定期通过公开通知接口或人工核验更新年度赛程。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "计算机学院学生参与“产教融合 5G+ 创新应用”赛道可用软件/AI 工程优势切入，工程实践赛则需重点刷官方 5G 仿真实验平台。",
+          "注意报名截止多在 3 月中下旬，需提前完成指导教师绑定。"
+        ],
+        "past_materials_note": "赛事章程与官方仿真实训入口均集成在大唐杯官网平台。"
+      }
+    },
+    {
+      "seq": "40",
+      "contest_id": "B05",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "“外研社·国才杯”全国大学生外语能力大赛",
+      "short_name": "外研社·国才杯",
+      "base_name": "“外研社·国才杯”全国大学生外语能力大赛",
+      "stage": "英语组（综合能力/演讲/笔译/口译/短视频）",
+      "categories": [
+        "broad"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由北京外国语大学主办、外研社承办的权威全国外语赛事（已升级为“理解当代中国”系列），涵盖英语综合能力、演讲、笔译、口译与短视频等分赛项。",
+      "matching": {
+        "family_regex": "外研社[·・\\s]*国才杯|理解当代中国.{0,10}全国大学生外语能力大赛",
+        "whitelist_aliases": [
+          "外研社·国才杯",
+          "外研社国才杯",
+          "全国大学生外语能力大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "外研社·国才杯",
+          "外研社国才杯",
+          "全国大学生外语能力大赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:D006"
+        ],
+        "bonus_summary": "P01 综测列项待核；P04（中大教字〔2021〕107号）第 6 项（旧名外研社全国大学生英语系列赛-演讲/辩论/写作/阅读）：国家级一等奖个人。",
+        "disclaimer": "赛事已整合升级为“理解当代中国”外语能力大赛，各赛项对应综测/推免认定请以学院当届细则核实。"
+      },
+      "registration_and_team": {
+        "team_size": "除短视频赛项可 2–5 人组队外，综合能力/演讲/笔译/口译均为个人赛",
+        "registration_mode": "在官网 ucc.fltrp.com 注册并按中南大学外国语学院秋季通知报名参加校级初赛。",
+        "prerequisites": "适合英语综合素质突出、口语/写作或跨文化表达能力强的同学。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 9,
+        "past_period_summary": "9 月校赛报名 → 10 月校内初赛 → 11 月湖南省复赛 → 11 月底–12 月全国总决赛",
+        "key_nodes_summary": "报名（9月）→ 校赛（10月）→ 省赛（11月上中旬）→ 全国总决赛（11月底–12月）",
+        "typical_spans": [
+          {
+            "label": "官网与校赛报名",
+            "start_mmdd": "09-01",
+            "end_mmdd": "10-08",
+            "kind": "registration"
+          },
+          {
+            "label": "校级初赛",
+            "start_mmdd": "10-10",
+            "end_mmdd": "10-25",
+            "kind": "school_round"
+          },
+          {
+            "label": "省级复赛与全国决赛",
+            "start_mmdd": "11-01",
+            "end_mmdd": "12-12",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://ucc.fltrp.com/",
+        "notice_board_url": "https://ucc.fltrp.com/",
+        "secondary_urls": [
+          "https://sfl.csu.edu.cn/"
+        ],
+        "allowed_hosts": [
+          "ucc.fltrp.com",
+          "sfl.csu.edu.cn"
+        ],
+        "crawlability": "spa_or_dynamic_fallback",
+        "campus_channels": [
+          "外国语学院（主校内组织方）",
+          "本科生院"
+        ],
+        "crawl_notes": "ucc.fltrp.com 动态程度较高，建议结合中南大学外国语学院（已在模块二 runtime_registry.json 内）通知进行校内时间同步。"
+      },
+      "archive_guide": {
+        "qq_groups": [],
+        "tips": [
+          "与春季的大英赛（NECCS）错峰在秋季举办，英语功底好的同学可以春夏秋季各拿一块外语类证书。",
+          "改革后的题型深度结合“理解当代中国”语料，备考务必提前熟悉时政英译、演讲定题与 iTEST 机考流程。"
+        ],
+        "past_materials_note": "各赛项样题、定题演讲题目与备赛书单每年公布于 ucc.fltrp.com。"
+      }
+    },
+    {
+      "seq": "47",
+      "contest_id": "C18",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "中国创新创业大赛",
+      "short_name": "中国创新创业大赛",
+      "base_name": "中国创新创业大赛",
+      "stage": "地方赛 → 全国赛（企业/成熟创业主体）",
+      "categories": [
+        "professional"
+      ],
+      "stars": null,
+      "tier": "standard",
+      "user_note": null,
+      "overview": "由科技部等国家部门指导举办的国家级科技创业顶级赛事，主要面向已注册科技型企业或高度成熟的科技成果转化项目，设地方赛、全国半决赛与总决赛。",
+      "matching": {
+        "family_regex": "(?<!大学生)中国创新创业大赛",
+        "whitelist_aliases": [
+          "中国创新创业大赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "互联网\\+|中国国际大学生创新大赛|大学生创新创业训练计划",
+        "classification_aliases": [
+          "中国创新创业大赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P04:D002"
+        ],
+        "bonus_summary": "P04（中大教字〔2021〕107号）第 2 项：国家级金奖、银奖排名前五名（高含金量但门槛偏成熟创业企业，非常规学生入门赛）。",
+        "disclaimer": "该赛事以工商注册企业主体为主，在校生须确认当届参赛身份资格及学院综测/推免认定细则。"
+      },
+      "registration_and_team": {
+        "team_size": "企业/创业核心团队（需满足企业成立年限、知识产权与营收规模等国家赛硬性准入条件）",
+        "registration_mode": "在官方服务平台 cxcyds.com 自主注册申报，经湖南省地方赛选拔推荐进入全国赛。",
+        "prerequisites": "适合已成立初创科技公司或依托导师科技成果转化的成熟团队，不建议零项目基础新生盲目申报。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 5,
+        "past_period_summary": "上半年启动 → 6/30 地方赛报名截止 → 7–8 月地方赛 → 8/30 推荐全国赛 → 9–12 月全国半决赛与总决赛",
+        "key_nodes_summary": "地方赛报名截止（6/30）→ 地方赛（7–8月）→ 全国赛半决赛与决赛（9–12月）",
+        "typical_spans": [
+          {
+            "label": "地方赛网上申报",
+            "start_mmdd": "05-01",
+            "end_mmdd": "06-30",
+            "kind": "registration"
+          },
+          {
+            "label": "省级/地方赛选拔",
+            "start_mmdd": "07-01",
+            "end_mmdd": "08-25",
+            "kind": "preliminary"
+          },
+          {
+            "label": "全国赛半决赛与决赛",
+            "start_mmdd": "09-10",
+            "end_mmdd": "12-15",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2026,
+              "notice": "2026-06",
+              "nodes": {
+                "地方赛报名截止": "2026-06-30",
+                "地方赛": "2026-07-01 — 08-15",
+                "推荐全国赛截止": "2026-08-30",
+                "全国赛（半决赛+决赛）": "2026-09 — 12"
+              }
+            }
+          ],
+          "observed_pattern": "6月30日地方赛报名截止，7-8月地方赛，9-12月全国赛；专业赛时间另行公布",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "http://www.cxcyds.com/",
+        "notice_board_url": "http://www.cxcyds.com/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "www.cxcyds.com",
+          "cxcyds.com"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "主要依赖赛事官网与湖南省科技厅/双创平台"
+        ],
+        "crawl_notes": "cxcyds.com 官网新闻通知页为常规 HTML，可直接抓取；须注意与 C05（中国国际大学生创新大赛）严格消歧。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "计算机学院创业类竞赛交流群",
+            "qq": "622130303"
+          }
+        ],
+        "tips": [
+          "注意区分“中国创新创业大赛（企业主体，cxcyds.com）”与“中国国际大学生创新大赛（原互联网+，cy.ncss.cn）”。",
+          "若团队已成立科技实体公司并拥有专利与真实客户营收，可与互联网+初创/成长组联动申报。"
+        ],
+        "past_materials_note": "历届国家赛通知与行业赛道划分发布于 cxcyds.com。"
+      }
+    },
+    {
+      "seq": "49",
+      "contest_id": "A17",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "CCF CCSP 大学生计算机系统与程序设计竞赛",
+      "short_name": "CCF CCSP 竞赛",
+      "base_name": "CCF 大学生计算机系统与程序设计竞赛",
+      "stage": "9月校内选拔 → 10月下旬全国总决赛",
+      "categories": [
+        "professional"
+      ],
+      "stars": 4,
+      "tier": "featured",
+      "user_note": "对代码能力要求高",
+      "overview": "由中国计算机学会（CCF）主办的个人硬核系统与程序设计大赛，连续 12 小时单机编程解决高难度系统工程与算法综合题，由高分 CSP 认证者选拔参加。",
+      "matching": {
+        "family_regex": "(?<![a-z])(?:ccf[- ]?)?ccsp(?![a-z])|大学生计算机系统与程序设计竞赛",
+        "whitelist_aliases": [
+          "CCF CCSP",
+          "CCF-CCSP",
+          "CCSP",
+          "大学生计算机系统与程序设计竞赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "CCSP",
+          "大学生计算机系统与程序设计竞赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P03"
+        ],
+        "bonus_summary": "CCF 旗舰级个人高含金量系统竞赛，中南大学计算机学院每年 9 月下旬按 CSP 成绩遴选约 10 名尖子生组队出征并报销报名费与差旅，在学院综测与名校保研夏令营中认可度极高。",
+        "disclaimer": "2021 版 P04 附件未单列 CCSP，当届综测加分与推免认定口径请以计算机学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "个人赛（按高校统一推荐；中南计算机学院每年选拔约 10 人并资助差旅）",
+        "registration_mode": "先在近期 CCF-CSP 认证中取得 ≥ 200–230 分（视当届学院遴选线），9 月下旬关注计算机学院官网通知报名校内选拔。",
+        "prerequisites": "极高代码工程与调试能力，要求在 12 小时马拉松赛程中独立手写复杂系统/算法题。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 9,
+        "past_period_summary": "9 月下旬学院发选拔通知（窗口仅数天，需 CSP≥230）→ 10 月下旬全国总决赛（两天：首日 09:00–21:00 12h 实战 + 次日总结）",
+        "key_nodes_summary": "前置 CSP 达标 → 学院遴选（9月下旬）→ 全国总决赛12小时赛（10月下旬）",
+        "typical_spans": [
+          {
+            "label": "学院选拔与报名",
+            "start_mmdd": "09-20",
+            "end_mmdd": "09-30",
+            "kind": "registration"
+          },
+          {
+            "label": "全国总决赛（12h实战）",
+            "start_mmdd": "10-18",
+            "end_mmdd": "10-26",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2025,
+              "notice": "2025-09-24",
+              "nodes": {
+                "加群截止": "2025-09-27 18:00",
+                "比赛第一天": "2025-10-22 09:00—21:00",
+                "比赛第二天": "2025-10-23 14:00—16:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-09-27",
+              "nodes": {
+                "比赛第一天": "2026-10-21 09:00—21:00",
+                "比赛第二天": "2026-10-22 14:00—16:00"
+              }
+            }
+          ],
+          "observed_pattern": "9月下旬选拔（学院约10人，报报名费与住宿交通），10月下旬比赛两天；前提是CSP≥230",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://www.ccf.org.cn/ccsp/",
+        "notice_board_url": "https://www.ccf.org.cn/ccsp/",
+        "secondary_urls": [
+          "https://cse.csu.edu.cn/index/tzgg.htm"
+        ],
+        "allowed_hosts": [
+          "www.ccf.org.cn",
+          "ccf.org.cn",
+          "cse.csu.edu.cn"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "计算机学院通知公告（每年 9 月下旬发布校内遴选与报销通知）"
+        ],
+        "crawl_notes": "ccf.org.cn/ccsp/ 为静态 .shtml 专题栏目，适合常规 HTML 抓取；校内选拔通知（加群窗口通常仅 3–4 天）强依赖学院源。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "CSU-ACM校ACM交流",
+            "qq": "168549267"
+          },
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "CCSP 最大的特点是“12 小时 + 系统工程题（如操作系统/文件系统/网络协议/数据库模拟）+ 综合算法题”，平时的 CSAPP、操作系统和大作业底层功底会直接变现。",
+          "9 月下旬学院遴选窗口通常只有几天，想冲 CCSP 的同学务必在 3 月/5 月/9 月 CSP 认证中提前刷出高分。"
+        ],
+        "past_materials_note": "CCSP 竞赛章程（2026 年 9 月修订版等）与历届回顾发布于 ccf.org.cn/ccsp/。"
+      }
+    },
+    {
+      "seq": "50",
+      "contest_id": "A18",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "CCPC 中国大学生程序设计竞赛",
+      "short_name": "CCPC 中国程序设计",
+      "base_name": "CCPC 中国大学生程序设计竞赛",
+      "stage": "网络赛 → 省赛/邀请赛 → 分站赛 → 总决赛",
+      "categories": [
+        "professional"
+      ],
+      "stars": 5,
+      "tier": "featured",
+      "user_note": "对代码能力要求高",
+      "overview": "由中国大学生程序设计竞赛组委会主办的国内自主顶级算法团队赛事，与 ICPC 并称国内程序设计双璧，采用 3 人 1 机 5 小时中文/英文赛制，含网络赛、多站分站赛、女生专场与总决赛。",
+      "matching": {
+        "family_regex": "中国大学生程序设计竞赛|(?<![a-z])ccpc(?![a-z])",
+        "whitelist_aliases": [
+          "CCPC",
+          "中国大学生程序设计竞赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "",
+        "classification_aliases": [
+          "CCPC",
+          "中国大学生程序设计竞赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01",
+          "P04:待核对"
+        ],
+        "bonus_summary": "国内程序设计领域与 ICPC 同级的顶尖高含金量赛事，计算机学院高度认可且纳入校 ACM 集训队统一出征体系；推免与综测当届具体认定细则请以学院文件核实。",
+        "disclaimer": "2021 版 P04 附件明列 ACM-ICPC，CCPC 当届综测及推免认可层级（分站赛金银铜/总决赛）请以计算机学院最新细则为准。"
+      },
+      "registration_and_team": {
+        "team_size": "3 人/队（同校全日制在校生，由校 ACM 队统一统筹分站赛名额）",
+        "registration_mode": "通过 4–5 月中南校赛与暑期集训进入校队，8–9 月打 CCPC 全国网络预选赛争取各分站赛现场名额。",
+        "prerequisites": "要求高强度数据结构、算法思维、数学推导与 5 小时团队抗压编码能力。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 4,
+        "past_period_summary": "4–5 月校赛与省赛/邀请赛 → 8–9 月 CCPC 网络赛 → 10–11 月各分站赛（含女生专场）→ 次年 5 月全国总决赛",
+        "key_nodes_summary": "校赛/省赛（4–5月）→ 网络预选赛（8–9月）→ 各分站现场赛（10–11月）→ 总决赛（次年5月）",
+        "typical_spans": [
+          {
+            "label": "校赛与春季邀请赛/省赛",
+            "start_mmdd": "04-10",
+            "end_mmdd": "05-25",
+            "kind": "school_round"
+          },
+          {
+            "label": "CCPC 全国网络赛",
+            "start_mmdd": "08-25",
+            "end_mmdd": "09-20",
+            "kind": "preliminary"
+          },
+          {
+            "label": "各分站现场赛（含女生赛）",
+            "start_mmdd": "10-12",
+            "end_mmdd": "11-28",
+            "kind": "regional_or_final"
+          }
+        ],
+        "observed_history": {
+          "observed_years": [
+            {
+              "year": 2018,
+              "notice": "2018-03-13",
+              "nodes": {
+                "天梯赛报名截止": "2018-03-04",
+                "天梯赛比赛": "2018-03-07 13:00—16:00"
+              }
+            },
+            {
+              "year": 2019,
+              "notice": "2019-03-08",
+              "nodes": {
+                "天梯赛报名截止": "2019-03-13",
+                "天梯赛比赛": "2019-03-16 13:00—16:00"
+              }
+            },
+            {
+              "year": 2025,
+              "notice": "2025-04-09",
+              "nodes": {
+                "网络预选": "2025-04-26 19:00—21:30",
+                "热身赛": "2025-05-10 14:00—16:00",
+                "正式比赛": "2025-05-11 13:00—18:00"
+              }
+            },
+            {
+              "year": 2026,
+              "notice": "2026-04-10",
+              "nodes": {
+                "网络预选": "2026-04-25 19:00—21:30",
+                "热身赛": "2026-05-09 14:00—16:00",
+                "正式比赛": "2026-05-10 12:00—17:00",
+                "颁奖": "2026-05-10 17:30"
+              }
+            }
+          ],
+          "observed_pattern": "4月上旬发通知，4月最后一个周六晚网络预选（前120名进现场），5月第二个周末现场赛；天梯赛3月中旬",
+          "model": "schedule",
+          "confidence": "high"
+        }
+      },
+      "official_sources": {
+        "homepage_url": "https://ccpc.io/",
+        "notice_board_url": "https://ccpc.io/",
+        "secondary_urls": [],
+        "allowed_hosts": [
+          "ccpc.io",
+          "www.ccpc.io"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "本科生院",
+          "计算机学院通知公告",
+          "CSU-ACM 校队"
+        ],
+        "crawl_notes": "ccpc.io 官网公告栏结构简洁、静态 HTML 友好，可直接抓取全国网络赛、各分站赛与总决赛通知。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "CSU-ACM校ACM交流",
+            "qq": "168549267"
+          },
+          {
+            "name": "计算机学院IT训练营",
+            "qq": "929414458"
+          }
+        ],
+        "tips": [
+          "与 ICPC 共享几乎完全相同的训练路线，通常秋赛赛季（10–11 月）两项赛事交叉密集出战，务必提前准备纸质算法模板。",
+          "CCPC 另设“女生专场”，计算机学院女生组队参加极具性价比与锻炼价值。"
+        ],
+        "past_materials_note": "年度规程、名额分配方案与历届榜单可于 ccpc.io 查阅。"
+      }
+    },
+    {
+      "seq": "51",
+      "contest_id": "C19",
+      "legacy_id": null,
+      "is_new": true,
+      "name": "美国大学生数学建模竞赛（MCM / ICM）",
+      "short_name": "美赛（MCM / ICM）",
+      "base_name": "美国大学生数学建模竞赛（MCM / ICM）",
+      "stage": "MCM（A/B/C题）& ICM（D/E/F题）",
+      "categories": [
+        "professional"
+      ],
+      "stars": 2,
+      "tier": "featured",
+      "user_note": null,
+      "overview": "由美国数学及其应用联合会（COMAP）主办的国际性数学建模竞赛，每年寒假（1 月底或 2 月初）举行，3 人团队在约 96 小时内完成建模、求解并撰写全英文学术论文。",
+      "matching": {
+        "family_regex": "美国大学生数学建模竞赛|(?<![a-z])mcm(?:/icm)?(?![a-z])|美赛数学建模",
+        "whitelist_aliases": [
+          "美国大学生数学建模竞赛",
+          "MCM/ICM",
+          "美赛"
+        ],
+        "qualifiers": [],
+        "other_tracks": "全国大学生数学建模竞赛|高教社杯|(?<![a-z])cumcm(?![a-z])",
+        "classification_aliases": [
+          "美国大学生数学建模竞赛",
+          "MCM/ICM",
+          "美赛"
+        ],
+        "classification_requirement": null
+      },
+      "policy": {
+        "default_policy_status": "unverified",
+        "policy_basis_codes": [
+          "P01:须核实",
+          "P04:未单列"
+        ],
+        "bonus_summary": "国际知名数模竞赛（O/F/M/H/S 奖等），申请海外留学或锻炼英文论文与建模能力有帮助；注意 P04 旧版推免目录未单列美赛，综测与推免具体认可与否务必以学院当年度细则核实。",
+        "disclaimer": "美赛需自费美元报名（约 100 美元/队），近年在多所高校推免加分政策中存在变动，参赛前请务必核实计算机学院当届认定政策。"
+      },
+      "registration_and_team": {
+        "team_size": "最多 3 名同校本科生 + 1 名指导教师",
+        "registration_mode": "上年秋季至开赛前在 COMAP 官网（contest.comap.com）自主注册并支付美元报名费（约 $100/队）。",
+        "prerequisites": "需具备数学建模、Python/MATLAB 编程、学术图表绘制与全英文 LaTeX 论文写作能力。"
+      },
+      "schedule": {
+        "cycle": "annual",
+        "model": "schedule",
+        "anchor_month": 1,
+        "past_period_summary": "上年秋季–当年开赛前官网报名 → 每年 1 月底或 2 月初（寒假期间）约 96 小时正赛 → 4–5 月公布 O/F/M/H/S 获奖结果",
+        "key_nodes_summary": "官网注册缴费（开赛前）→ 寒假 4 天正赛（1月底–2月初）→ 成绩公布（4–5月）",
+        "typical_spans": [
+          {
+            "label": "COMAP 官网注册报名",
+            "start_mmdd": "11-01",
+            "end_mmdd": "01-25",
+            "kind": "registration"
+          },
+          {
+            "label": "寒假 96 小时正式竞赛",
+            "start_mmdd": "01-28",
+            "end_mmdd": "02-06",
+            "kind": "regional_or_final"
+          },
+          {
+            "label": "获奖结果公布",
+            "start_mmdd": "04-20",
+            "end_mmdd": "05-15",
+            "kind": "result"
+          }
+        ],
+        "observed_history": null
+      },
+      "official_sources": {
+        "homepage_url": "https://www.contest.comap.com/",
+        "notice_board_url": "https://www.contest.comap.com/undergraduate/contests/mcm/",
+        "secondary_urls": [
+          "https://www.comap.com/contests/mcm-icm"
+        ],
+        "allowed_hosts": [
+          "www.contest.comap.com",
+          "contest.comap.com",
+          "www.comap.com",
+          "comap.com"
+        ],
+        "crawlability": "direct_html",
+        "campus_channels": [
+          "学生自主组队为主（校内较少统一发文）"
+        ],
+        "crawl_notes": "COMAP 官网为英文静态页面，可直接抓取开赛精确 UTC/EST 时间并换算为北京时间（Asia/Shanghai）。"
+      },
+      "archive_guide": {
+        "qq_groups": [
+          {
+            "name": "中南大学创新创业比赛组团",
+            "qq": "956616367"
+          }
+        ],
+        "tips": [
+          "美赛极度看重论文视觉排版（强烈建议用 LaTeX）与一页纸 Summary（摘要），图表清晰、逻辑自洽且有灵敏度分析与优缺点反思最受评委青睐。",
+          "6 道题中 C 题（数据洞察）和 E/F 题（环境/政策交叉）更受计算机同学欢迎，提前用寒假前一周磨合好 LaTeX 模板与画图脚本。",
+          "COMAP 对 AI 工具使用有明确披露政策（必须如实声明使用情况），务必严格阅读当届官方 AI Policy。"
+        ],
+        "past_materials_note": "历年英文赛题、评委点评（Judges' Commentary）与官方规则均发布于 contest.comap.com。"
+      }
+    }
+  ]
+}

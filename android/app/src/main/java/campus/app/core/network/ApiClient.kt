@@ -449,6 +449,21 @@ class ApiClient(
         return call("PUT", "/v2/community/users/$userId/follow", body = body, csrf = true)
     }
 
+    // ---------------------------------------------------------------- 个性化日程表
+
+    suspend fun schedule(
+        categories: String? = null,
+        starredOnly: Boolean = false,
+    ): ApiResult<JsonObject> {
+        val query = linkedMapOf<String, String>()
+        if (categories != null) query["categories"] = categories
+        if (starredOnly) query["starred_only"] = "true"
+        return call("GET", "/v2/me/schedule", query = query)
+    }
+
+    suspend fun scheduleDetail(contestId: String): ApiResult<JsonObject> =
+        call("GET", "/v2/me/schedule/${java.net.URLEncoder.encode(contestId, Charsets.UTF_8.name())}")
+
     // ---------------------------------------------------------------- 类型化封装
 
     suspend fun loginSession(email: String, password: String): ApiResult<SessionView> =

@@ -55,4 +55,16 @@ sealed interface Screen {
         val contestId: String? = null,
         val initialTopicTag: String? = null,
     ) : Screen
+
+    /** 某项赛事对应的全部社区讨论列表页（按 contest_id 聚合）。 */
+    data class ContestDiscussions(
+        val contestId: String,
+        val contestName: String,
+    ) : Screen
+
+    /** 某项赛事的往届实测时间档案、官网入口与备赛资料页。 */
+    data class ContestArchive(
+        val contestId: String,
+        val contestName: String,
+    ) : Screen
 }

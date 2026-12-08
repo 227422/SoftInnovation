@@ -39,3 +39,19 @@ val StarAmberLight = Color(0xFFD97706)
 val StarAmberDark = Color(0xFFFBBF24)
 val DeadlineRedLight = Color(0xFFDC2626)
 val DeadlineRedDark = Color(0xFFF87171)
+
+// 个性化日程表三色偏好（冷/清爽色系，与火焰暖色系严格解耦）
+val ScheduleBenefitLight = Color(0xFF10B981)
+val ScheduleBenefitDark = Color(0xFF34D399)
+val ScheduleProfessionalLight = Color(0xFF1D4ED8)
+val ScheduleProfessionalDark = Color(0xFF60A5FA)
+val ScheduleBroadLight = Color(0xFF7C3AED)
+val ScheduleBroadDark = Color(0xFFA78BFA)
+
+// 实时火焰与紧迫度三档暖色阶（琥珀 → 橙红 → 深红）
+val FlameMildLight = Color(0xFFD97706)
+val FlameMildDark = Color(0xFFFBBF24)
+val FlameMediumLight = Color(0xFFEA580C)
+val FlameMediumDark = Color(0xFFFB923C)
+val FlameIntenseLight = Color(0xFFDC2626)
+val FlameIntenseDark = Color(0xFFF87171)
