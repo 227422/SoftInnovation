@@ -12,7 +12,6 @@ CATALOG_TITLES = [
     ('A11', '全国大学生信息安全竞赛报名'),
     ('A12', '全国大学生信息安全竞赛报名'),
     ('A13', '华为ICT大赛报名'),
-    ('A15', '中国大学生计算机设计大赛报名'),
     ('AS01', '中国软件杯大学生软件设计大赛报名'),
     ('AS05', '中国高校计算机大赛报名'),
     ('C05', '中国国际大学生创新大赛报名'),
@@ -21,9 +20,7 @@ CATALOG_TITLES = [
     ('C10', '中国大学生服务外包创新创业大赛报名'),
     ('C14', '中国机器人大赛暨RoboCup机器人世界杯中国赛报名'),
     ('C15', '全国大学生智能汽车竞赛报名'),
-    ('C16', '中国大学生工程实践与创新能力大赛报名'),
     ('N03', '全国大学生嵌入式芯片与系统设计竞赛报名'),
-    ('N05', '全国大学生集成电路创新创业大赛报名'),
     ('N07', '中国机器人及人工智能大赛报名'),
     ('B01', '全国大学生英语竞赛报名'),
     ('B04', '全国大学生数学竞赛报名'),
@@ -52,7 +49,6 @@ def test_each_catalog_event_matches_without_track_or_policy(contest_id, title):
     '全国大学生数学竞赛广东赛区数学专业组决赛',
     '全国大学生英语竞赛A类报名',
     '华为ICT大赛创新赛报名',
-    '全国大学生集成电路创新创业大赛职业技能赛',
     '蓝桥杯艺术设计赛报名',
     '全国大学生软件创新大赛校内选拔赛报名',
     '全国大学生信息安全竞赛暂停报名通知',
@@ -73,8 +69,6 @@ def test_visibility_does_not_apply_strict_tracks_regions_or_status(title):
     '中国机器人大赛报名',
     '全国大学生嵌入式芯片与系统设计大赛报名',
     '全国大学生电子商务“创新、创意及创业”挑战赛报名',
-    '集创赛报名通知',
-    '工创赛报名通知',
     '服创大赛报名通知',
     '“正大杯”大学生市场调查与分析大赛报名',
 ])
@@ -84,7 +78,9 @@ def test_common_aliases_and_typography_match(title):
 
 @pytest.mark.parametrize('title', [
     '篮球比赛报名', '网络安全知识竞赛报名', '软件创新大赛报名',
-    '美国大学生数学建模竞赛报名', '全国大学生物理竞赛报名',
+    '全国大学生物理竞赛报名', '长城杯报名', '集创赛报名', '工创赛报名',
+    '中国大学生计算机设计大赛报名', '全国大学生集成电路创新创业大赛职业技能赛',
+    '中国大学生工程实践与创新能力大赛报名', '超PCSPEXT实验室开放日',
     '全国大学生创新创业训练计划报名', '研究生数学建模竞赛报名',
     '超ICPCext实验室开放日', 'PNECCST创新赛报名',
 ])
@@ -221,3 +217,103 @@ def test_negation_is_scoped_to_the_named_event_not_another_affirmed_event(conten
 ])
 def test_negative_details_do_not_deny_the_actual_event(content):
     assert whitelist('报名通知', content, catalog={'A06': contests.CONTESTS['A06']}) is True
+
+
+NEW_CONTESTS = [
+    ('A16', 'CCF-CSP 计算机软件能力认证报名'),
+    ('AS06', '中国高校计算机大赛团体程序设计天梯赛报名'),
+    ('AS07', '网络技术挑战赛报名'),
+    ('N08', '全国大学生电子设计竞赛报名'),
+    ('N09', '全国大学生物联网设计竞赛报名'),
+    ('C17', '全国大学生机器人大赛 RoboMaster 报名'),
+    ('N10', '“大唐杯”报名'),
+    ('B05', '“外研社·国才杯”全国大学生外语能力大赛报名'),
+    ('C18', '中国创新创业大赛报名'),
+    ('A17', 'CCF CCSP 大学生计算机系统与程序设计竞赛报名'),
+    ('A18', 'CCPC 中国大学生程序设计竞赛报名'),
+    ('C19', '美国大学生数学建模竞赛报名'),
+]
+
+
+@pytest.mark.parametrize('contest_id,title', NEW_CONTESTS)
+def test_new_contests_are_recognized_by_notices_and_whitelist(contest_id, title):
+    from campus_backend.classification.competitions import recognize
+
+    assert contests.match_contest({'title': title})['contest_id'] == contest_id
+    assert whitelist(title, catalog={contest_id: contests.CONTESTS[contest_id]})
+    assert recognize(title)['contest_id'] == contest_id
+
+
+@pytest.mark.parametrize('title,expected,excluded_ids', [
+    ('全国大学生信息安全竞赛作品赛报名', 'A11', ('A12',)),
+    ('全国大学生信息安全竞赛攻防赛报名', 'A12', ('A11',)),
+    ('全国大学生信息安全竞赛 CTF 报名', 'A12', ('A11',)),
+    ('长城杯攻防 CTF 报名', None, ('A11', 'A12')),
+    ('服创大赛 A 类校赛报名', 'C10', ('C11',)),
+    ('服创大赛 B 类校赛选拔报名（限 2 队）', 'C11', ('C10',)),
+    ('升华杯（大挑）报名', 'C06', ('C07',)),
+    ('升华杯（小挑）报名', 'C07', ('C06',)),
+    ('升华杯报名', None, ('C06', 'C07')),
+    ('中国高校计算机大赛大数据挑战赛报名', 'AS05', ('AS06', 'AS07')),
+    ('中国高校计算机大赛团体程序设计天梯赛报名', 'AS06', ('AS05', 'AS07')),
+    ('中国高校计算机大赛 AIGC 创新赛报名', 'AS07', ('AS05', 'AS06')),
+    ('中南大学软件创新大赛报名', 'A08', ('A09', 'AS01')),
+    ('全国大学生软件创新大赛报名', 'A09', ('A08', 'AS01')),
+    ('中国软件杯报名', 'AS01', ('A08', 'A09')),
+    ('CSP 报名', 'A16', ('A17',)),
+    ('CCSP 报名', 'A17', ('A16',)),
+    ('ACM-ICPC 区域赛报名', 'A02', ('A18',)),
+    ('CCPC 区域赛报名', 'A18', ('A02',)),
+    ('全国大学生数学建模竞赛报名', 'C01', ('C19',)),
+    ('ICM 报名', 'C19', ('C01',)),
+    ('美赛报名', 'C19', ('C01',)),
+    ('中国国际大学生创新大赛报名', 'C05', ('C18',)),
+    ('中国创新创业大赛报名', 'C18', ('C05',)),
+    ('大学生中国创新创业大赛报名', None, ('C18',)),
+])
+def test_shared_events_are_disambiguated(title, expected, excluded_ids):
+    from campus_backend.classification.competitions import recognize
+
+    payload = {'title': title}
+    assert contests.match_contest(payload)['contest_id'] == expected
+    assert recognize(title)['contest_id'] == expected
+    assert all(contests.match_contest(payload, reviewed_id=contest_id)['contest_id'] != contest_id
+               for contest_id in excluded_ids if expected is not None)
+
+
+@pytest.mark.parametrize('contest_id', ['A15', 'C16', 'N05'])
+def test_removed_ids_cannot_be_assigned_by_notice_review(contest_id):
+    assert not contests.is_known_contest(contest_id)
+    with pytest.raises(ValueError, match='不在竞赛主表'):
+        contests.match_contest({'title': '竞赛报名通知'}, reviewed_id=contest_id)
+
+
+@pytest.mark.parametrize('title,content,expected', [
+    ('升华杯报名通知', '本届为课外学术科技作品竞赛。', 'C06'),
+    ('升华杯报名通知', '请各学院准备创业计划书。', 'C07'),
+    ('中国高校计算机大赛报名通知', '现开放大数据挑战赛报名。', 'AS05'),
+    ('中国高校计算机大赛报名通知', '现开放网络技术挑战赛报名。', 'AS07'),
+    ('全国大学生信息安全竞赛报名通知', '本赛为攻防竞赛。', 'A12'),
+    ('服创大赛报名通知', '本次为 B 类校赛选拔。', 'C11'),
+    ('服创大赛 A 类、B 类报名总通知', '', None),
+])
+def test_shared_families_can_use_track_evidence_from_the_body(title, content, expected):
+    assert contests.match_contest({'title': title, 'content': content})['contest_id'] == expected
+
+
+@pytest.mark.parametrize('title,expected', [
+    ('大学生体育交流赛北美赛区报名', None),
+    ('大学生体育交流赛南美赛区报名', None),
+    ('大学生体育交流赛中美赛区报名', None),
+    ('ICPC 北美赛区区域赛报名', 'A02'),
+    ('全国大学生数学建模竞赛发布北美赛区交流安排', 'C01'),
+    ('美赛报名', 'C19'),
+    ('ICM 报名', 'C19'),
+])
+def test_us_math_modeling_alias_is_distinct_from_geographic_regions(title, expected):
+    from campus_backend.classification.competitions import recognize
+
+    payload = {'title': title}
+    assert contests.match_contest(payload)['contest_id'] == expected
+    assert recognize(title)['contest_id'] == expected
+    assert whitelist(title, catalog={'C19': contests.CONTESTS['C19']}) is (expected == 'C19')

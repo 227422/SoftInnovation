@@ -446,7 +446,7 @@ def test_admitted_document_publishes_one_student_category(title, subject, catego
     assert verdict['components']['category']
     if title.startswith('关于举办中南'):
         assert verdict['contest_id'] == 'A08'
-        assert verdict['competition_matches'] == ['benefit', 'professional', 'broad']
+        assert verdict['competition_matches'] == ['benefit', 'professional']
     if title == '辩论赛报名':
         assert verdict['contest_policy'] == 'unverified'
         assert verdict['competition_matches'] == []

@@ -67,10 +67,10 @@ class PublicHTTPClient:
     def close(self):
         self.client.close()
 
-    def _pace(self, host):
+    def _pace(self, host, min_interval):
         with self._lock:
             now = time.monotonic()
-            target = max(now, self._last.get(host,0) + self.min_interval)
+            target = max(now, self._last.get(host, 0) + max(self.min_interval, min_interval))
             self._last[host] = target
         if target > now:
             time.sleep(target-now)
@@ -90,12 +90,13 @@ class PublicHTTPClient:
             delay=math.ceil(value['until']-self._clock())
             raise FetchError(value['code'],'此官网正在等待重试；已有内容仍可读取',delay)
 
-    def probe(self, url, allowed_hosts):
-        return self.get(url, allowed_hosts, probe=True)
+    def probe(self, url, allowed_hosts, *, min_interval=0):
+        return self.get(url, allowed_hosts, probe=True, min_interval=min_interval)
 
-    def get(self, url, allowed_hosts, *, max_bytes=8*1024*1024, probe=False, referer=None, observe=None, host_lock=None):
+    def get(self, url, allowed_hosts, *, max_bytes=8*1024*1024, probe=False, referer=None, observe=None, host_lock=None,
+            min_interval=0):
         return self._request('GET', url, allowed_hosts, max_bytes=max_bytes, probe=probe,
-                             referer=referer, observe=observe, host_lock=host_lock)
+                             referer=referer, observe=observe, host_lock=host_lock, min_interval=min_interval)
 
     def post_form(self, url, allowed_hosts, data, *, max_bytes=8*1024*1024, referer=None):
         """Read a public resource whose official endpoint requires form submission."""
@@ -113,7 +114,7 @@ class PublicHTTPClient:
             response.close()
 
     def _request(self, method, url, allowed_hosts, *, data=None, max_bytes, probe=False, referer=None,
-                 observe=None, host_lock=None):
+                 observe=None, host_lock=None, min_interval=0):
         form_request = method == 'POST'
         headers={'Referer':validate_url(referer,allowed_hosts)} if referer else None
         start = time.monotonic()
@@ -125,7 +126,7 @@ class PublicHTTPClient:
             try:
                 with host_lock(host) if host_lock else nullcontext():
                     self._check_backoff(host)
-                    self._pace(host)
+                    self._pace(host, min_interval)
                     remaining=max(1,60-(time.monotonic()-start))
                     timeout = min(15, remaining)
                     stream = (self._form_stream(method, url, timeout=timeout, headers=headers, data=data)

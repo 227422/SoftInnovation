@@ -19,6 +19,7 @@ from .follows.router import router as follows_router
 from .questionnaire.router import router as questionnaire_router
 from .community.router import router as community_router
 from .profile.v2_router import router as public_profile_router
+from .schedule.router import router as schedule_router
 from . import metadata as _metadata
 from .providers import require_storage_ready
 
@@ -58,4 +59,5 @@ def create_app(settings: Settings | None = None, clock=None):
     app.include_router(questionnaire_router)
     app.include_router(community_router)
     app.include_router(public_profile_router)
+    app.include_router(schedule_router)
     return app

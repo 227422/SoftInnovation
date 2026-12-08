@@ -1,4 +1,5 @@
 """Audited selectors plus conservative university CMS extraction; empty is not success."""
+from itertools import islice
 import re
 from urllib.parse import parse_qs, urljoin, urlsplit
 from bs4 import BeautifulSoup
@@ -45,7 +46,9 @@ def _date(text):
 def _guard(soup):
     text = soup.get_text(' ',strip=True)
     page_title = soup.title.get_text(strip=True) if soup.title else ''
-    if soup.select_one('input[type=password]') or '统一身份认证' in page_title or any(t in text[:700] for t in ('请输入验证码','系统访问提示','访问过于频繁')):
+    if (soup.select_one('input[type=password], meta[name^=aliyun_waf_], #aliyunCaptcha-sliding-slider, #challenge-form')
+            or '统一身份认证' in page_title
+            or any(t in text[:700] for t in ('请输入验证码','系统访问提示','访问过于频繁'))):
         raise ParseError('页面要求登录/验证或返回访问提示，未取得通知正文','access_restricted')
 
 
@@ -59,12 +62,17 @@ def parse_list(html, source, page_url):
     items, seen = [], set()
     filtered=0
     allowed = set(source.get('allowed_hosts',[])) | set(source.get('title_only_hosts',[]))
+    rewrite = source.get('article_url_rewrite')
+    published_selector = source.get('list_published_selector')
     for anchor in soup.select(source.get('article_selector') or 'a[href]'):
         if anchor.name != 'a':
             anchor = anchor.select_one('a[href]')
         if not anchor or not anchor.get('href'):
             continue
         url = canonical_url(urljoin(page_url,anchor['href']))
+        if rewrite:
+            # A registered public CMS template replaces its own JS handoff.
+            url = re.sub(rewrite['pattern'], rewrite['replacement'], url, count=1)
         if not pattern.search(url) or url in seen or urlsplit(url).scheme not in ('http','https'):
             continue
         if allowed and urlsplit(url).hostname not in allowed:
@@ -76,17 +84,22 @@ def parse_list(html, source, page_url):
         if source.get('title_include_pattern') and not re.search(source['title_include_pattern'],title):
             filtered+=1
             continue
-        parent = anchor
-        row_text = ''
-        for _ in range(3):
-            if not parent:
-                break
-            row_text = parent.get_text(' ',strip=True)
-            if _date(row_text) or len(row_text)>1000:
-                break
-            parent = parent.parent
+        published_at = None
+        if published_selector:
+            for parent in islice(anchor.parents, 3):
+                node = parent.select_one(published_selector)
+                if node is not None:
+                    published_at = _date(node.get_text(' ', strip=True))
+                    break
+        else:
+            row_text = ''
+            for parent in (anchor, *islice(anchor.parents, 2)):
+                row_text = parent.get_text(' ', strip=True)
+                if _date(row_text) or len(row_text) > 1000:
+                    break
+            published_at = _date(row_text)
         seen.add(url)
-        items.append({'title':title,'url':url,'published_at':_date(row_text)})
+        items.append({'title':title,'url':url,'published_at':published_at})
     next_urls=[]
     links = soup.select(source['pagination_selector']) if source.get('pagination_selector') else soup.select('a[href]')
     for anchor in links:
@@ -234,6 +247,12 @@ def parse_detail(html, source, url):
         link=node.get('src') or node.get('data')
         if link and ASSET_SUFFIX.search(link):
             embedded.append({'url':canonical_url(urljoin(url,link)),'filename':urlsplit(link).path.rsplit('/',1)[-1],'role':'attachment'})
+    if selector := source.get('embedded_asset_selector'):
+        for node in body.select(selector):
+            link = node.get('data-src')
+            if link and ASSET_SUFFIX.search(link):
+                embedded.append({'url': canonical_url(urljoin(url, link)),
+                                 'filename': urlsplit(link).path.rsplit('/', 1)[-1], 'role': 'attachment'})
     for node in body.select('script,style,iframe,object,embed,form,input,button,nav'):
         node.decompose()
     assets=embedded
@@ -252,7 +271,9 @@ def parse_detail(html, source, url):
     assets=list({item['url']:item for item in assets}.values())
     if not body.get_text(strip=True) and not assets:
         raise ParseError('正文区域为空，未覆盖已有内容')
-    title_node=soup.select_one('h1') or soup.select_one('.article-title') or soup.title
+    title_selector = source.get('detail_title_selector')
+    title_node = (soup.select_one(title_selector) if title_selector
+                  else soup.select_one('h1') or soup.select_one('.article-title') or soup.title)
     return {'html':str(body),'published_at':published_at,'assets':assets,
             'title':_clean_title(title_node.get_text(' ',strip=True) if title_node else None,
                                  body.get_text(' ',strip=True))}

@@ -1,11 +1,9 @@
 """College presentation derived from the authoritative contest and policy records."""
-from campus_backend.notice_decisions.contests import (
-    BACKGROUND, CONTESTS, LIMITED, TECH_TRACK, YES, _families, _parts, match_contest,
-)
+from campus_backend.notice_decisions.contests import CONTESTS, YES, match_contest
+from campus_backend.schedule.catalog import load_master
 
-# The current authority is the computer-science workbook. Other colleges can
-# register their own catalog without borrowing this college's recognition.
-COLLEGE_CONTESTS = {'csu-college-70de3a80ef24d4d4': CONTESTS}
+# Each college uses its own catalog and recognition.
+COLLEGE_CONTESTS = {load_master()['target_scope']['college_id']: CONTESTS}
 
 
 def contest_features(identity: dict, decision: dict, payload: dict, policies,
@@ -29,14 +27,8 @@ def contest_features(identity: dict, decision: dict, payload: dict, policies,
         return empty
 
     rule = catalog[contest_id]
-    title, body = _parts(payload)
-    # Use the matcher's subject isolation: another competition or historical
-    # technical track must not unlock this event's limited direction column.
-    parts = [title] + [part for part in body if _families([part]) <= {rule.name}]
-    technical = any(TECH_TRACK.search(text) and not BACKGROUND.search(text) for _, text in parts)
-    directions = {direction for direction, mark in
-                  zip(('benefit', 'professional', 'broad'), rule.q4)
-                  if mark == YES or (mark == LIMITED and technical)}
+    directions = {direction for direction, mark in zip(('benefit', 'professional', 'broad'), rule.q4)
+                  if mark == YES}
     status = matched['contest_policy']
     return {
         'contest_badge': {

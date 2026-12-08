@@ -12,5 +12,6 @@ from .questionnaire.persistence import models as questionnaire_models
 
 from .notice_decisions.persistence import models as notice_decision_models
 from .community.persistence import models as community_models
+from .schedule import models as schedule_models
 
 metadata = Base.metadata

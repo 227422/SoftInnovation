@@ -46,7 +46,7 @@ class ProjectDocsTests(unittest.TestCase):
         documented = re.findall(r'^\| (GET|POST|PATCH|PUT|DELETE) \| `([^`]+)`', DOCUMENT.read_text(), re.M)
         self.assertEqual(len(documented), len(set(documented)), 'duplicate route in document')
         self.assertEqual(set(documented), actual)
-        self.assertEqual(len(actual), 42)
+        self.assertEqual(len(actual), 44)
 
     def test_schedule_scope_is_consistent_across_documents(self):
         overview = DOCUMENT.read_text()
@@ -55,9 +55,13 @@ class ProjectDocsTests(unittest.TestCase):
         for text in (overview, brief):
             self.assertIn('通知、社区、我的、个性化日程表', text)
         for text in (overview, brief, guide):
-            self.assertIn('个性化日程表（预留）', text)
-            self.assertIn('与个人画像有关，目前与通知、社区没有依赖', text)
-        self.assertNotIn('## 8 ', guide)
+            self.assertIn('个性化日程表', text)
+            self.assertIn('后端已实现', text)
+            self.assertIn('37 项', text)
+            self.assertNotIn('个性化日程表（预留）', text)
+        self.assertIn('## 8 个性化日程表', guide)
+        self.assertIn('`GET /v2/me/schedule`', guide)
+        self.assertIn('`GET /v2/me/schedule/{contest_id}`', guide)
 
     def test_current_document_local_links_resolve(self):
         for path in (DOCUMENT, ROOT / '项目板块划分简要.md'):
@@ -87,7 +91,7 @@ class ProjectDocsTests(unittest.TestCase):
             '当时的列表没有执行这一排除标记', '后端没有读取 Q2/Q4',
             '社区占位入口', '服务端按四类筛选后再分页', '不延长固定到期时间',
             '资料和偏好写请求必须', '关注后端未像资料接口一样',
-            '“纳入｜限技术赛道”须有当前赛道证据',
+            '主表 `categories` 取值', 'A08 命中收益与专业',
         ):
             self.assertIn(requirement, text)
 

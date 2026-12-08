@@ -5,10 +5,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from jsonschema import Draft202012Validator, FormatChecker
-from openpyxl import load_workbook
 
 from campus_backend.community.schemas import Post
 from campus_backend.core.artifacts import validate_artifact
+from campus_backend.schedule.catalog import entries_by_id
+from campus_backend.schedule.schemas import (
+    LiveNodeView, Policy, QQGroup, RegistrationAndTeam, RelatedNotice,
+    ScheduleDetail, ScheduleItem, SchedulePage, TypicalSpan,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / '工程各模块交付要求.md'
@@ -88,15 +92,10 @@ def test_document_to_feed_to_card_preserves_version_and_competition_decision():
     schema = json.loads((ROOT / 'backend/docs/collector/stage.schema.json').read_text())
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(doc)
     validate_artifact(doc, expected_stage='document')
-    workbook = load_workbook(ROOT / '计算机学院--三类竞赛分类表单.xlsx', read_only=True, data_only=True)
-    try:
-        row, = [r for r in workbook['竞赛分类'].iter_rows(min_row=7, values_only=True)
-                if r[0] == decision['contest_id']]
-        assert set(decision['competition_matches']) == {
-            key for key, cell in zip(('benefit', 'professional', 'broad'), row[3:6])
-            if cell == '纳入'}
-    finally:
-        workbook.close()
+    entry = entries_by_id()[decision['contest_id']]
+    matches = decision['competition_matches']
+    assert len(matches) == len(set(matches))
+    assert set(matches) == set(entry['categories'])
     ref, card = example('E')['items'][0], example('F')['items'][0]
     for key in ('notice_id', 'content_version'):
         assert doc[key] == decision[key] == ref[key] == card[key]
@@ -106,6 +105,22 @@ def test_document_to_feed_to_card_preserves_version_and_competition_decision():
     for key in ('title', 'source_name', 'source_url', 'published_at', 'body_status'):
         assert card[key] == doc['payload'][key]
     assert set(decision['evidence']) >= {doc['payload']['segments'][0]['location']}
+
+
+def test_schedule_documented_response_fields_match_both_get_interfaces():
+    contract = GUIDE.read_text().split('## 8 个性化日程表', 1)[1]
+    models = {
+        'SchedulePage': SchedulePage, 'ScheduleItem': ScheduleItem, 'Policy': Policy,
+        'RegistrationAndTeam': RegistrationAndTeam, 'LiveNode': LiveNodeView,
+        'TypicalSpan': TypicalSpan, 'QQGroup': QQGroup, 'RelatedNotice': RelatedNotice,
+    }
+    for name, model in models.items():
+        description = re.search(rf'^{name} \{{([^}}]+)\}}', contract, re.M)[1]
+        assert set(re.findall(r'([a-z_]+):', description)) == set(model.model_fields)
+    detail_description = re.search(r'^ScheduleDetail = ScheduleItem \+ \{([^}]+)\}', contract, re.M)[1]
+    assert set(re.findall(r'([a-z_]+):', detail_description)) == (
+        set(ScheduleDetail.model_fields) - set(ScheduleItem.model_fields)
+    )
 
 
 def test_community_fixture_matches_author_tags_and_reader_preference():

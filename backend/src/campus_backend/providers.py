@@ -146,3 +146,10 @@ def get_community_service(request: Request, db: Session = Depends(get_db),
     from .community.service import CommunityService
     return CommunityService(SQLAlchemyCommunityStore(db), questionnaires, notice_reader,
                             clock=request.app.state.clock)
+
+
+def get_schedule_service(request: Request, notice_reader=Depends(get_notice_reader)):
+    from .schedule.repository import ScheduleRepository
+    from .schedule.service import ScheduleService
+    return ScheduleService(ScheduleRepository(request.app.state.session_factory), notice_reader,
+                           clock=request.app.state.clock)

@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DEFAULT_REGISTRY=Path(__file__).parent/'data/runtime_registry.json'
+CONTEST_REGISTRY = DEFAULT_REGISTRY.with_name('contest_sources_registry.json')
 
 
 def load_registry(path=None):
@@ -26,6 +27,27 @@ def load_registry(path=None):
             if samples and not any(pattern.search(url) for url in samples):
                 raise ValueError(f'文章规则不能匹配核验样本：{source_id}')
     return registry
+
+
+def load_all_registries() -> dict:
+    """Load the supported campus and official source lists as one sync snapshot."""
+    campus = load_registry()
+    official = load_registry(CONTEST_REGISTRY)
+    units = campus['units'] + official['units']
+    sources = campus['sources'] + official['sources']
+    if len({unit['unit_id'] for unit in units}) != len(units):
+        raise ValueError('来源单位编号重复')
+    if len({source['source_id'] for source in sources}) != len(sources):
+        raise ValueError('来源编号重复')
+    official_ids = set()
+    for unit in official['units']:
+        if unit['unit_type'] != 'contest_official' or not unit['bound_contest_ids']:
+            raise ValueError('官网来源单位必须绑定赛事')
+        official_ids.add(unit['unit_id'])
+    for source in official['sources']:
+        if source['unit_id'] not in official_ids or source['school_id'] != campus['school_id']:
+            raise ValueError('官网来源未绑定登记单位或部署学校')
+    return campus | {'units': units, 'sources': sources}
 
 
 def public_source(row):

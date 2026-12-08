@@ -1,8 +1,7 @@
 """Resolve viewer-facing display names for links on community posts."""
 
-from campus_backend.classification import competitions
 from campus_backend.core.errors import AppError
-from campus_backend.notice_decisions.contests import is_known_contest
+from campus_backend.schedule import catalog
 
 
 def association_fields(row: dict, user_id: str, notice_reader) -> dict[str, str | None]:
@@ -19,7 +18,8 @@ def association_fields(row: dict, user_id: str, notice_reader) -> dict[str, str 
 
     contest_name = None
     contest_id = row.get("contest_id")
-    if is_known_contest(contest_id):
-        contest_name = competitions.entries_by_id().get(contest_id, {}).get("base_name")
+    if isinstance(contest_id, str):
+        entry = catalog.entries_by_id().get(contest_id)
+        contest_name = entry["base_name"] if entry else catalog.legacy_names().get(contest_id)
 
     return {"notice_title": notice_title, "contest_name": contest_name}

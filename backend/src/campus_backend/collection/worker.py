@@ -10,7 +10,7 @@ from campus_backend.documents.service import extract_document
 from campus_backend.core.storage import StorageError
 from .html import decode_html, parse_list, ParseError
 from .http import FetchError
-from .service import CollectionService, job_id, notice_id, title_only
+from .service import CollectionService, job_id, notice_id, source_http_options, title_only
 
 logger=logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ class CollectorWorker:
         if source.get('direct_article'):
             parsed={'items':[{'url':url,'title':source.get('article_title') or source.get('direct_article_title') or source['name'],'published_at':source.get('published_at')}],'next_urls':[]}
         else:
-            response=self.http.get(url,source['allowed_hosts'])
+            response=self.http.get(url,source['allowed_hosts'],**source_http_options(source))
             parsed=parse_list(decode_html(response),source,response['url'])
         items = parsed['items']
         if PUBLISH_WINDOW_DAYS:
@@ -103,9 +103,15 @@ class CollectorWorker:
         # 列表页没给日期的条目，抓完才知道真实发布时间；早于下限的不入库。
         since=publish_since()
         published=(raw.get('payload') or {}).get('published_at')
-        if since and published and published<since:
+        too_old = since and published and published < since
+        if not too_old:
+            self.notices.save_raw(raw,self.clock(),job=job)
+        if source.get('unit_type') == 'contest_official':
+            blocked = next((e for e in raw.get('errors', []) if e['code'] == 'access_restricted'), None)
+            if blocked:
+                raise FetchError(blocked['code'], blocked['message'])
+        if too_old:
             return True
-        self.notices.save_raw(raw,self.clock(),job=job)
         if source.get('direct_article'):
             self.sources.update_status(source['source_id'],self.clock(),status='ready',success=True,job=job)
         retry=next((error for error in raw.get('errors',[]) if error.get('code') in ('network_error','rate_limited','http_error')),None)
@@ -151,13 +157,17 @@ class CollectorWorker:
             if job is None:
                 break
             source=self.sources.get(job['source_id'])
+            official = source and source.get('unit_type') == 'contest_official'
             try:
                 if not source or source.get('status')!='enabled':
                     self.jobs.finish(job,self.clock())
                     continue
+                if official and source.get('state') == 'access_restricted' and job['kind'] in ('history', 'detail'):
+                    self.jobs.finish(job,self.clock())
+                    continue
                 if job.get('last_error','') and job['last_error'].startswith('network_error:'):
                     probe_url=job['payload'].get('url',source['url'])
-                    self.http.probe(probe_url,source['allowed_hosts'])
+                    self.http.probe(probe_url,source['allowed_hosts'],**source_http_options(source))
                 if job['kind'] in ('source','history'):
                     self._list(source,job)
                 elif job['kind']=='detail':
@@ -174,6 +184,11 @@ class CollectorWorker:
                 stats['processed']+=1
             except (FetchError,ParseError) as exc:
                 delay=30 if exc.code=='network_error' else (getattr(exc,'retry_after',None) or 300)
+                if official and (exc.code == 'access_restricted' or (job['kind'] == 'source' and exc.code == 'network_error')):
+                    self.sources.update_status(source['source_id'], self.clock(), status=exc.code, error=exc.message, job=job)
+                    self.jobs.finish(job, self.clock())
+                    stats['failed'] += 1
+                    continue
                 if job['kind']=='detail':
                     item=job['payload']
                     started=job.get('fetch_started_at',self.clock())

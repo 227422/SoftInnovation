@@ -7,7 +7,12 @@ from campus_backend.notice_decisions.audience import audience_match, normalize_a
 from campus_backend.notice_decisions.contests import match_contest_whitelist
 from campus_backend.questionnaire.catalog import load_questionnaire_catalog
 from campus_backend.questionnaire.projection import project
-from campus_backend.sources.visibility import bind_relative_college, publication_matches, publication_units
+from campus_backend.sources.visibility import (
+    bind_relative_college,
+    publication_contest_official_ids,
+    publication_matches,
+    publication_units,
+)
 from .contests import COLLEGE_CONTESTS, contest_features
 from .cursor import fingerprint
 
@@ -42,13 +47,11 @@ def student_visible(decision, identity, payload, *, corrected=False):
     own, school_source = publication_matches(payload, identity)
     if decision.get('category') != 'competition':
         return own or school_source
-    college = identity.get('college_id')
-    if not college:
-        return school_source
-    catalog = COLLEGE_CONTESTS.get(college)
+    official_ids = publication_contest_official_ids(payload | {'school_id': school})
+    catalog = COLLEGE_CONTESTS.get(identity.get('college_id'))
     if catalog is None:
-        return own or school_source
-    return own or match_contest_whitelist(payload, catalog)
+        return own or school_source or bool(official_ids)
+    return own or match_contest_whitelist(payload, catalog) or bool(official_ids.intersection(catalog))
 
 
 def time_key(published_at, notice_id):

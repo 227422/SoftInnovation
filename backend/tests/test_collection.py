@@ -131,3 +131,47 @@ def test_attachment_uses_its_official_article_referer(tmp_path):
     raw=service.article(source,{'url':page,'title':'报名通知'},now=datetime.now(timezone.utc))
     assert raw['errors']==[]
     assert any(a['filename']=='附件.pdf' and a['status']=='complete' for a in raw['payload']['assets'])
+
+
+def test_verified_csp_list_uses_publication_date_and_static_article_url():
+    from pathlib import Path
+    from campus_backend.collection.html import parse_list
+    from campus_backend.sources.service import load_all_registries
+
+    samples = Path(__file__).parent / 'fixtures' / 'contest_official'
+    source = next(row for row in load_all_registries()['sources'] if row['source_id'] == 'contest-official-csp')
+    html = (samples/'csp-list.html').read_text(encoding='utf-8')
+    undated = ('<li><a href="/cms/show.action?code=jumpnewstemplate&amp;siteid=100000'
+               '&amp;channelid=0000000103&amp;newsid=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">公告标题</a></li>')
+    items = parse_list(html.replace('</ul>', undated + '</ul>'), source, source['url'])['items']
+    assert len(items) == 2
+    assert items[0]['published_at'] == '2026-11-13'
+    assert items[1]['published_at'] is None
+    assert items[0]['url'] == (
+        'https://www.cspro.org/cms/show.action?code=publish_8ac21fad9d27f22a019f7e5a821c0129'
+        '&siteid=100000&newsid=966abeebc8964b74b59b8fa331155999&channelid=0000000103'
+    )
+
+
+def test_official_request_pacing_includes_redirects(monkeypatch):
+    from types import SimpleNamespace
+    from campus_backend.collection import http
+
+    elapsed = [10.0]
+    monkeypatch.setattr(http, 'time', SimpleNamespace(
+        monotonic=lambda: elapsed[0], sleep=lambda seconds: elapsed.__setitem__(0, elapsed[0] + seconds)))
+    requests = []
+
+    def transport(request):
+        requests.append((request.url.path, elapsed[0]))
+        if request.url.path == '/list':
+            return httpx.Response(302, headers={'location': '/index'})
+        return httpx.Response(200, text='<p>公告正文</p>')
+
+    client = http.PublicHTTPClient(transport=httpx.MockTransport(transport), min_interval=0, clock=lambda: 0)
+    try:
+        client.get('https://example.com/list', ['example.com'], min_interval=2)
+        client.get('https://example.com/article', ['example.com'], min_interval=2)
+    finally:
+        client.close()
+    assert requests == [('/list', 10.0), ('/index', 12.0), ('/article', 14.0)]

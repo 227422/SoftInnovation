@@ -6,8 +6,10 @@ import re
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlencode, urljoin, urlsplit
 
+from bs4 import BeautifulSoup
+
 from campus_backend.core.artifacts import make_artifact
-from .html import _clean_title, decode_html, oa_pdf_page, parse_detail, ParseError
+from .html import _clean_title, _guard, decode_html, oa_pdf_page, parse_detail, ParseError
 from .http import canonical_url, FetchError
 
 _HTML_PREFIX = re.compile(br'\s*<(?:!doctype|html|head|body|div|h1|p|script|meta)(?:\s|>)', re.I)
@@ -35,6 +37,10 @@ def notice_id(url, school_id='csu'):
 
 def job_id(kind, source_id, url):
     return f'{kind}:{source_id}:{hashlib.sha256(url.encode()).hexdigest()[:40]}'
+
+
+def source_http_options(source):
+    return {'min_interval': 2} if source.get('unit_type') == 'contest_official' else {}
 
 
 def title_only(source, item, *, code, message, now):
@@ -83,7 +89,9 @@ class CollectionService:
         origin=source.get('discovery_url') if source.get('direct_article') else source.get('url')
         if not origin or urlsplit(origin).hostname not in source['allowed_hosts']:
             origin=source['url']
-        response=self.http.get(item['url'],source['allowed_hosts'],max_bytes=_MAX_ASSET_BYTES,referer=origin)
+        official = source.get('unit_type') == 'contest_official'
+        request_options = source_http_options(source)
+        response=self.http.get(item['url'],source['allowed_hosts'],max_bytes=_MAX_ASSET_BYTES,referer=origin,**request_options)
         data=response['data']
         is_html=_is_html(response)
         assets=[]
@@ -127,6 +135,8 @@ class CollectionService:
                 except FetchError as exc:
                     errors.append({'code':exc.code,'message':exc.message,
                                    'url':urljoin(response['url'], '/con/xnbg/getFjList')})
+                    if official and exc.code == 'access_restricted':
+                        links = []
         else:
             links=[{'url':item['url'],'filename':unquote(PurePosixPath(urlsplit(item['url']).path).name),'role':'attachment'}]
         for index,link in enumerate(links):
@@ -136,7 +146,7 @@ class CollectionService:
                 errors.append({'code':'attachment_limit','message':'附件超过单篇30份处理上限，保留原文入口待处理'})
                 break
             try:
-                attachment=response if not is_html and index==0 else self.http.get(link['url'],allowed_hosts,max_bytes=_MAX_ASSET_BYTES,referer=response['url'])
+                attachment=response if not is_html and index==0 else self.http.get(link['url'],allowed_hosts,max_bytes=_MAX_ASSET_BYTES,referer=response['url'],**request_options)
                 filename=link['filename'] or 'attachment'
                 disposition=attachment['headers'].get('content-disposition','')
                 if 'filename=' in disposition:
@@ -144,6 +154,8 @@ class CollectionService:
                 content_type=attachment['media_type']
                 if _is_html(attachment):
                     text=decode_html(attachment)
+                    if official:
+                        _guard(BeautifulSoup(text, 'html.parser'))
                     if '验证码' in text or '统一身份认证' in text or 'type="password"' in text:
                         raise FetchError('access_restricted','附件仍要求验证码或登录，保留官方入口')
                     raise FetchError('attachment_unavailable','附件返回网页或中转页，未冒充文件')
@@ -156,9 +168,11 @@ class CollectionService:
                 asset=self.assets.put(attachment['data'],filename=filename,media_type=content_type,url=link['url'])
                 asset['role']=link['role']
                 assets.append(asset)
-            except FetchError as exc:
+            except (FetchError, ParseError) as exc:
                 assets.append(dict(link,status='failed',error={'code':exc.code,'message':exc.message}))
                 errors.append({'code':exc.code,'message':exc.message,'url':link['url']})
+                if official and exc.code == 'access_restricted':
+                    break
         title=_clean_title(title) or title
         title=_clean_title(title) or title
         payload={'title':title,'source_id':source['source_id'],'source_name':source['name'],

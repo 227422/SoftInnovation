@@ -1,10 +1,12 @@
-"""Match competition notices to CSU's workbook and independently verified edition policy."""
+"""Match competition notices to CSU's active catalog and independently verified edition policy."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 import re
 import unicodedata
 from urllib.parse import urlsplit
+
+from campus_backend.schedule.catalog import competitions, matching_rule
 
 
 @dataclass(frozen=True)
@@ -18,51 +20,22 @@ class Contest:
 
 YES = '纳入'
 NO = '不纳入'
-LIMITED = '纳入｜限技术赛道'
-TRAINING = '不优先｜训练或选拔投入高'
-PROJECT = '不优先｜项目投入较高'
-SPECIALIST = '不优先｜专业训练和项目投入高'
-SECURITY = '全国大学生信息安全竞赛'
-OUTSOURCING = '中国大学生服务外包创新创业大赛'
 
-# The three original Q4 marks come from 竞赛分类, columns D:F. Keep unknown marks inert.
-CONTESTS = {
-    'A02': Contest(r'国际大学生程序设计竞赛|(?<![a-z])(?:acm[-/]?)?icpc(?![a-z])',
-                   (TRAINING, YES, YES), ('区域赛|亚洲区预赛|亚洲区域现场赛',), '邀请赛|新生赛|校内赛|校级赛'),
-    'A06': Contest('蓝桥杯', (NO, YES, YES), (r'c/c\+\+|c\+\+|java|python|程序设计组|软件类程序设计',)),
-    'A08': Contest('中南大学(?:大学生)?软件创新大赛|校级(?:大学生)?软件创新大赛',
-                   (YES, YES, YES)),
-    'A09': Contest('全国大学生软件创新大赛', (YES, YES, YES), other_tracks='校内选拔赛|校级选拔赛'),
-    'A11': Contest(SECURITY, (TRAINING, YES, YES), ('作品赛',)),
-    'A12': Contest(SECURITY, (TRAINING, YES, YES), ('创新实践能力赛',)),
-    'A13': Contest('华为ict大赛', (TRAINING, YES, YES), ('实践赛',), '创新赛|编程赛|教学赛'),
-    'A15': Contest('中国大学生计算机设计大赛', (TRAINING, YES, YES),
-                   ('软件(?:应用与开发|开发|赛道)|大数据|人工智能|物联网',)),
-    'AS01': Contest('中国软件杯(?:大学生)?软件设计大赛|中国软件杯', (TRAINING, YES, YES)),
-    'AS05': Contest('中国高校计算机大赛', (TRAINING, YES, YES), ('大数据挑战赛',)),
-    'C05': Contest(r'中国国际大学生创新大赛|(?:中国国际)?互联网\+大学生创新创业大赛',
-                   ('可考虑，介于推荐和不推荐之间', LIMITED, YES)),
-    'C06': Contest('挑战杯(?:全国)?大学生课外学术科技作品竞赛', (YES, LIMITED, YES)),
-    'C07': Contest('挑战杯(?:中国|全国)?大学生创业计划竞赛', (YES, LIMITED, YES)),
-    'C10': Contest(OUTSOURCING, (YES, LIMITED, YES), ('企业命题类|a类(?:赛题|赛道)',)),
-    'C14': Contest('中国机器人大赛暨robocup机器人世界杯中国赛|robocup机器人世界杯中国赛',
-                   (PROJECT, LIMITED, YES)),
-    'C15': Contest('全国大学生智能汽车竞赛', (PROJECT, LIMITED, YES)),
-    'C16': Contest('中国大学生工程实践与创新能力大赛', (PROJECT, LIMITED, YES)),
-    'N03': Contest('全国大学生嵌入式芯片与系统设计竞赛', (SPECIALIST, LIMITED, YES), ('芯片应用',)),
-    'N05': Contest('全国大学生集成电路创新创业大赛', (SPECIALIST, LIMITED, YES), ('芯片设计|芯片应用|芯片验证',), '职业技能赛'),
-    'N07': Contest('中国机器人及人工智能大赛', (SPECIALIST, LIMITED, YES), ('算法赛|机器人技术赛',)),
-    'B01': Contest('全国大学生英语竞赛|(?<![a-z])neccs(?![a-z])', (YES, NO, YES), ('c类',), '[abd]类'),
-    'B04': Contest('全国大学生数学竞赛', (YES, NO, YES), ('非数学(?:专业)?(?:类)?a', '湖南', '初赛'),
-                   '非数学(?:专业)?(?:类)?b|(?<!非)数学专业组'),
-    'C08': Contest('全国大学生电子商务(?:三创赛|创新[、,]?创意(?:及|和|与)创业挑战赛)|三创赛',
-                   (NO, NO, YES), ('常规赛',), '实战赛'),
-    'C11': Contest(OUTSOURCING, (YES, YES, YES), ('创业实践类|b类(?:赛题|赛道)',)),
-    'C12': Contest('全国高校商业精英挑战赛', (NO, NO, YES), ('品牌策划赛道',)),
-    'C01': Contest('全国大学生数学建模竞赛|(?<![a-z])cumcm(?![a-z])', (PROJECT, YES, YES)),
-    'C03': Contest('全国大学生统计建模大赛', (PROJECT, NO, YES)),
-    'C04': Contest('全国大学生市场调查与分析大赛', (PROJECT, NO, YES)),
-}
+
+def _catalog_contest(entry) -> Contest:
+    matching = matching_rule(entry)
+    categories = entry['categories']
+    return Contest(
+        matching['family'],
+        (YES if 'benefit' in categories else NO,
+         YES if 'professional' in categories else NO,
+         YES if 'broad' in categories else NO),
+        matching['qualifiers'],
+        matching['other_tracks'],
+    )
+
+
+CONTESTS = {entry['contest_id']: _catalog_contest(entry) for entry in competitions()}
 
 TECH_TRACK = re.compile(
     r'(?:技术|软件(?:应用与开发|开发|设计)?|人工智能|大数据|物联网|机器视觉|嵌入式|芯片(?:设计|应用|验证)|'
@@ -81,18 +54,30 @@ def _normalize(text):
     return re.sub(r"""[\s“”‘’「」《》"']+""", '', unicodedata.normalize('NFKC', text)).casefold()
 
 
-# Visibility recognizes the event family without borrowing track, policy or Q4 rules.
-# Key aliases by family, not row ID: another college may use its own row numbering.
-WHITELIST_ALIASES = {
-    CONTESTS['C06'].name: '挑战杯',
-    CONTESTS['C07'].name: '挑战杯',
-    CONTESTS['C10'].name: '服创大赛',
-    CONTESTS['C14'].name: '中国机器人大赛',
-    CONTESTS['C16'].name: '工创赛',
-    CONTESTS['N03'].name: '全国大学生嵌入式芯片与系统设计大赛',
-    CONTESTS['N05'].name: '集创赛',
-    CONTESTS['C04'].name: '正大杯(?:全国)?大学生市场调查与分析大赛',
-}
+def _alias_pattern(alias):
+    alias = _normalize(alias)
+    prefix = r'(?<![a-z])' if re.match('[a-z]', alias) else ''
+    suffix = r'(?![a-z])' if re.search('[a-z]$', alias) else ''
+    return prefix + re.escape(alias) + suffix
+
+
+def _whitelist_aliases():
+    # A catalog for another college may use different IDs for the same family.
+    aliases_by_family = {}
+    for entry in competitions():
+        contest_id = entry['contest_id']
+        family = CONTESTS[contest_id].name
+        matching = entry['matching']
+        patterns = aliases_by_family.setdefault(family, set())
+        if contest_id in ('C18', 'C19'):
+            # The audited family already includes each alias with its context boundary.
+            continue
+        patterns.update(_alias_pattern(alias) for alias in matching['whitelist_aliases'])
+        patterns.add(matching['family_regex'])
+    return aliases_by_family
+
+
+WHITELIST_ALIASES = _whitelist_aliases()
 WHITELIST_HISTORY = re.compile(r'去年|往届|历届|上届|上年度|历史上|以往|往年|上学年')
 WHITELIST_CLAUSE = re.compile(r'[，,。；;！!？?\n—–]+')
 WHITELIST_RELATION_BREAK = re.compile(r'但(?:是)?|而是|而(?!非)')
@@ -142,9 +127,10 @@ def match_contest_whitelist(payload: dict, catalog: Mapping[str, Contest]) -> bo
     families = {rule.name for rule in catalog.values()}
     if not families:
         return False
-    names = families | {WHITELIST_ALIASES[family] for family in families if family in WHITELIST_ALIASES}
-    # One longest-first scan prevents another family's short alias from retrying a denied full name.
-    pattern = re.compile('|'.join(f'(?:{name})' for name in sorted(names, key=len, reverse=True)))
+    names = families.union(*(WHITELIST_ALIASES.get(family, ()) for family in families))
+    # One longest-first scan prevents a short alias from retrying a denied full name.
+    longest_first = sorted(names, key=lambda name: (-len(name), name))
+    pattern = re.compile('|'.join(f'(?:{name})' for name in longest_first))
     for text in texts:
         # Split before normalizing so a line break remains a context boundary.
         for sentence in re.split(r'[。；;！!？?\n]+', text):
@@ -310,12 +296,8 @@ def _recognized(result, rule, parts, policy, edition, *, reviewed=False):
                and edition_key(r['edition']) in observed]
     if not current:
         return
-    technical = next(((loc, s) for loc, s in parts if TECH_TRACK.search(s) and not BACKGROUND.search(s)), None)
-    for value, mark in zip(('benefit', 'professional', 'broad'), rule.q4):
-        if mark == YES or (mark == LIMITED and technical):
-            result['competition_matches'].append(value)
-    if rule.q4[1] == LIMITED and technical:
-        result['evidence'].append(technical[0])
+    result['competition_matches'] = [value for value, mark in zip(('benefit', 'professional', 'broad'), rule.q4)
+                                     if mark == YES]
     result['contest_policy'] = 'confirmed'
     for record in current:
         result['evidence'].append(record['source_url'])

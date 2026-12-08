@@ -54,7 +54,6 @@ class SQLAlchemySourceStore:
             return record(row) if row else None
 
     def schedule(self, now, interval=None, source_ids=None, force=False):
-        interval = DEFAULT_INTERVAL if interval is None else interval
         with self.factory() as db, write_transaction(db):
             stmt = select(Source)
             if source_ids:
@@ -67,7 +66,8 @@ class SQLAlchemySourceStore:
                     continue
                 if enqueue_in(db, f'source:{row.source_id}', 'source', row.source_id,
                               {'url': row.config['url']}, now, repeat=True):
-                    row.next_check_at = stamp(now) + interval
+                    source_interval = row.config.get('interval_seconds', DEFAULT_INTERVAL) if interval is None else interval
+                    row.next_check_at = stamp(now) + source_interval
                     count += 1
             return count
 

@@ -113,9 +113,23 @@ def test_narrow_groups_are_not_relaxed_by_generic_population():
 
 
 # 赛事识别：只在标题里认，正文提到的赛事不算数。
-def test_competition_table_has_twenty_eight_rows():
-    assert len(entries()) == 28
-    assert [entry['id'] for entry in entries()].count('A08') == 1
+def test_compatibility_table_covers_exactly_the_active_master_and_agrees_on_q4():
+    from campus_backend.notice_decisions.contests import CONTESTS
+    from campus_backend.schedule.catalog import competitions, entries_by_id, legacy_names, load_master
+
+    active = entries_by_id()
+    compatible = {entry['id']: entry for entry in entries()}
+    assert load_master()['counts']['total_retained'] == len(competitions()) == len(active) == 37
+    assert set(active) == set(compatible) == set(CONTESTS)
+    assert {entry['contest_id'] for entry in competitions() if entry['is_new']} == {
+        'A16', 'AS06', 'AS07', 'N08', 'N09', 'C17', 'N10', 'B05', 'C18', 'A17', 'A18', 'C19',
+    }
+    assert set(legacy_names()) == {'A15', 'C16', 'N05'}
+    assert {cid for cid, entry in compatible.items() if entry['policy'] == 'confirmed'} == {'A08'}
+    for cid, entry in active.items():
+        assert {key for key, value in compatible[cid]['matches'].items() if value == 'yes'} == set(entry['categories'])
+        assert {key for key, value in zip(('benefit', 'professional', 'broad'), CONTESTS[cid].q4)
+                if value == '纳入'} == set(entry['categories'])
 
 
 def test_school_and_national_software_contest_are_distinguished():
@@ -155,7 +169,7 @@ def test_unverified_policy_yields_no_direction():
 def test_confirmed_row_reports_q4_directions():
     result = recognize('关于举办第十六届中南大学大学生软件创新大赛的通知')
     assert result['policy'] == 'confirmed'
-    assert result['matches'] == ['benefit', 'professional', 'broad']
+    assert result['matches'] == ['benefit', 'professional']
 
 
 # 判定契约：八个字段同源同版本，可重判。

@@ -190,3 +190,19 @@ def test_unknown_operator_failure_is_redacted_and_nonzero(environment, capsys, m
     assert code == 2
     assert output['error']['code'] == 'collector_unavailable'
     assert 'secret' not in json.dumps(output)
+
+
+def test_default_sources_sync_enables_verified_official_sources_without_disabling_campus_sources(environment, capsys):
+    from campus_backend.sources.service import load_registry
+
+    _, worker, _ = environment
+    campus_sources = load_registry()['sources']
+    worker.sources.sync(campus_sources, NOW)
+    for _ in range(2):
+        code, result = invoke(capsys, ['sources-sync'])
+        assert code == 0
+        assert result['sources'] == 95
+    stored = {row['source_id']: row for row in worker.sources.list()}
+    assert all(stored[row['source_id']]['status'] == row['status'] for row in campus_sources)
+    assert stored['contest-official-mcm']['status'] == 'enabled'
+    assert stored['contest-official-ccsp']['status'] == 'disabled'

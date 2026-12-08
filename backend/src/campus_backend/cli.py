@@ -14,6 +14,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='校园通知独立后端')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('init-db', help='升级数据库并导入中南大学公开目录')
+    schedule = commands.add_parser('schedule-sync', help='增量提取已入库竞赛通知的日程节点')
+    from .collection.cli import positive_int
+    schedule.add_argument('--limit', type=positive_int, default=100)
     serve = commands.add_parser('serve', help='启动后端HTTP服务')
     serve.add_argument('--host', default='127.0.0.1')
     serve.add_argument('--port', type=int, default=8000)
@@ -22,6 +25,9 @@ def main(argv=None):
     add_commands(commands)
     args = parser.parse_args(argv)
     settings = Settings.from_env()
+    if args.command == 'schedule-sync':
+        from .schedule.cli import execute as sync_schedule
+        return sync_schedule(settings, limit=args.limit)
     if args.command in COMMANDS:
         status = execute(args, settings)
         return status

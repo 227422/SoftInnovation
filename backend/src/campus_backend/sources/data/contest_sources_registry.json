@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "school_id": "csu",
+  "units": [
+    {
+      "unit_id": "contest-official-swcontest",
+      "name": "赛事官网 · 全国软创",
+      "url": "https://www.swcontest.com.cn/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "A09"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-ciscn",
+      "name": "赛事官网 · 全国大学生信息安全竞赛",
+      "url": "https://www.ciscn.cn/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "A11",
+        "A12"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-fwwb",
+      "name": "赛事官网 · 中国大学生服务外包大赛",
+      "url": "https://www.fwwb.org.cn/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "C10",
+        "C11"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-mcm",
+      "name": "赛事官网 · 全国大学生数学建模竞赛",
+      "url": "https://www.mcm.edu.cn/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "C01"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-csp",
+      "name": "赛事官网 · CCF CSP 软件能力认证",
+      "url": "https://www.cspro.org/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "A16"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-ccsp",
+      "name": "赛事官网 · CCF CCSP 大学生计算机系统与程序设计竞赛",
+      "url": "https://www.ccf.org.cn/ccsp/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "A17"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-icpc",
+      "name": "赛事官网 · ICPC 北京总部",
+      "url": "https://icpc.global/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "A02"
+      ],
+      "status": "public_sources_audited"
+    },
+    {
+      "unit_id": "contest-official-ccpc",
+      "name": "赛事官网 · CCPC 中国大学生程序设计竞赛",
+      "url": "https://ccpc.io/",
+      "unit_type": "contest_official",
+      "bound_contest_ids": [
+        "A18"
+      ],
+      "status": "public_sources_audited"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "contest-official-swcontest",
+      "unit_id": "contest-official-swcontest",
+      "school_id": "csu",
+      "name": "赛事官网 · 全国软创",
+      "url": "https://www.swcontest.com.cn/",
+      "allowed_hosts": [
+        "www.swcontest.com.cn",
+        "swcontest.com.cn"
+      ],
+      "unit_type": "contest_official",
+      "status": "disabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "dynamic_fallback",
+      "notes": "首页返回 Vue 页面壳，HTML 无公告链接，沿用校内公告及人工维护。"
+    },
+    {
+      "source_id": "contest-official-ciscn",
+      "unit_id": "contest-official-ciscn",
+      "school_id": "csu",
+      "name": "赛事官网 · 全国大学生信息安全竞赛",
+      "url": "https://www.ciscn.cn/announcement",
+      "allowed_hosts": [
+        "www.ciscn.cn",
+        "ciscn.cn"
+      ],
+      "unit_type": "contest_official",
+      "status": "disabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "unreachable_fallback",
+      "notes": "公告入口未取得可核对的静态 HTML，沿用校内公告及人工维护。"
+    },
+    {
+      "source_id": "contest-official-fwwb",
+      "unit_id": "contest-official-fwwb",
+      "school_id": "csu",
+      "name": "赛事官网 · 中国大学生服务外包大赛",
+      "url": "https://www.fwwb.org.cn/public/index",
+      "allowed_hosts": [
+        "www.fwwb.org.cn",
+        "fwwb.org.cn"
+      ],
+      "unit_type": "contest_official",
+      "status": "enabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "static_html_verified",
+      "notes": "原审计入口渲染首页。改用官网导航公开公告栏，正文有 HTML 或同域 PDF。",
+      "article_selector": ".news-title h3 a[href]",
+      "article_url_pattern": "/news/show/\\d+/?$",
+      "list_published_selector": ":scope > .news-time",
+      "body_selector": ".show-content",
+      "detail_title_selector": ".show-title",
+      "published_selector": ".show-time",
+      "sample_urls": [
+        "https://www.fwwb.org.cn/news/show/660"
+      ]
+    },
+    {
+      "source_id": "contest-official-mcm",
+      "unit_id": "contest-official-mcm",
+      "school_id": "csu",
+      "name": "赛事官网 · 全国大学生数学建模竞赛",
+      "url": "https://www.mcm.edu.cn/",
+      "allowed_hosts": [
+        "www.mcm.edu.cn",
+        "mcm.edu.cn"
+      ],
+      "unit_type": "contest_official",
+      "status": "enabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "static_html_verified",
+      "notes": "官网首页的最新文章区可直抓，正文与正文区外附件分开取。",
+      "article_selector": "#recentNodesList .item a[href]",
+      "article_url_pattern": "/html_cn/node/[0-9a-f]{32}\\.html$",
+      "body_selector": "#divNodeBody",
+      "detail_title_selector": "#divNodeSubject",
+      "published_selector": "#divNodeAuthor",
+      "asset_selector": "#divNodeAttachmentsList a[href]",
+      "sample_urls": [
+        "https://www.mcm.edu.cn/html_cn/node/362b9afd0de8a8baa12bc4080a6926f1.html"
+      ]
+    },
+    {
+      "source_id": "contest-official-csp",
+      "unit_id": "contest-official-csp",
+      "school_id": "csu",
+      "name": "赛事官网 · CCF CSP 软件能力认证",
+      "url": "https://www.cspro.org/cms/show.action?code=publish_8ac21fad9d27f22a019f5944f2eb00e1&siteid=100000",
+      "allowed_hosts": [
+        "www.cspro.org",
+        "cspro.org"
+      ],
+      "unit_type": "contest_official",
+      "status": "enabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "static_html_verified",
+      "notes": "入口为官网公开框架页的同域内容。仅取认证公告栏，读取同域公布的静态正文模板。",
+      "article_selector": ".news-section .list-card a[href*=\"channelid=0000000103\"]",
+      "list_published_selector": ":scope > time",
+      "article_url_pattern": "/cms/show\\.action\\?code=publish_8ac21fad9d27f22a019f7e5a821c0129&siteid=100000&newsid=[0-9a-f]{32}&channelid=0000000103$",
+      "article_url_rewrite": {
+        "pattern": "(/cms/show\\.action\\?)code=jumpnewstemplate&siteid=100000&channelid=0000000103&newsid=([0-9a-f]{32})$",
+        "replacement": "\\g<1>code=publish_8ac21fad9d27f22a019f7e5a821c0129&siteid=100000&newsid=\\g<2>&channelid=0000000103"
+      },
+      "body_selector": "article.share-card .fulong_news_content",
+      "detail_title_selector": "article.share-card h1",
+      "published_selector": "article.share-card .share-meta time",
+      "sample_urls": [
+        "https://www.cspro.org/cms/show.action?code=publish_8ac21fad9d27f22a019f7e5a821c0129&siteid=100000&newsid=966abeebc8964b74b59b8fa331155999&channelid=0000000103"
+      ]
+    },
+    {
+      "source_id": "contest-official-ccsp",
+      "unit_id": "contest-official-ccsp",
+      "school_id": "csu",
+      "name": "赛事官网 · CCF CCSP 大学生计算机系统与程序设计竞赛",
+      "url": "https://www.ccf.org.cn/ccsp/",
+      "allowed_hosts": [
+        "www.ccf.org.cn",
+        "ccf.org.cn"
+      ],
+      "unit_type": "contest_official",
+      "status": "disabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "access_restricted_fallback",
+      "notes": "响应为阿里云 WAF 验证页，停止抓取，沿用校内公告及人工维护。"
+    },
+    {
+      "source_id": "contest-official-icpc",
+      "unit_id": "contest-official-icpc",
+      "school_id": "csu",
+      "name": "赛事官网 · ICPC 北京总部",
+      "url": "https://icpc.pku.edu.cn/tzgg/",
+      "allowed_hosts": [
+        "icpc.pku.edu.cn",
+        "icpc.global"
+      ],
+      "unit_type": "contest_official",
+      "status": "enabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "static_html_verified",
+      "notes": "仅抓取北京总部公告栏及同域正文，部分通知以同域 PDF 公布。",
+      "article_selector": ".article .item-list a[href]",
+      "article_url_pattern": "/tzgg/[0-9a-f]{32}\\.htm$",
+      "body_selector": ".mainContent .article",
+      "detail_title_selector": ".article #title",
+      "published_selector": ".mainContent #date",
+      "embedded_asset_selector": ".article iframe[data-src]",
+      "sample_urls": [
+        "https://icpc.pku.edu.cn/tzgg/bd2cec641fa04d9884104c6509261186.htm"
+      ]
+    },
+    {
+      "source_id": "contest-official-ccpc",
+      "unit_id": "contest-official-ccpc",
+      "school_id": "csu",
+      "name": "赛事官网 · CCPC 中国大学生程序设计竞赛",
+      "url": "https://ccpc.io/",
+      "allowed_hosts": [
+        "ccpc.io",
+        "www.ccpc.io"
+      ],
+      "unit_type": "contest_official",
+      "status": "disabled",
+      "channel_description": "赛事官网公开公告",
+      "interval_seconds": 21600,
+      "audit_status": "dynamic_fallback",
+      "notes": "首页返回 Umi 页面壳，HTML 无公告链接，沿用校内公告及人工维护。"
+    }
+  ]
+}

@@ -50,7 +50,8 @@ class SQLAlchemyJobStore:
         with self.factory() as db, write_transaction(db):
             eligible = or_(and_(Job.state == 'pending', Job.due_at <= stamp(now)),
                            and_(Job.state == 'running', Job.lease_until < stamp(now)))
-            stmt = select(Job).where(eligible)
+            # schedule-sync owns its model-call leases and durable completion markers.
+            stmt = select(Job).where(eligible, Job.kind != 'schedule')
             if kinds:
                 stmt = stmt.where(Job.kind.in_(kinds))
             if source_ids:

@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from campus_backend.core.errors import AppError
 from campus_backend.notice_decisions.contests import is_known_contest
+from campus_backend.schedule.catalog import legacy_names
 from campus_backend.profile.service import require_complete_profile
 from campus_backend.questionnaire.catalog import load_questionnaire_catalog
 from campus_backend.questionnaire.projection import project
@@ -187,7 +188,7 @@ class CommunityService:
             raise invalid('话题不存在')
         if post_type is not None and post_type not in ('help', 'answer'):
             raise invalid('内容类型无效')
-        if contest_id is not None and not is_known_contest(contest_id):
+        if contest_id is not None and not (is_known_contest(contest_id) or contest_id in legacy_names()):
             raise invalid('赛事编号不在现有竞赛目录中')
         if q is not None:
             try:

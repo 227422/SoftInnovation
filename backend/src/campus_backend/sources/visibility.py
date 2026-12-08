@@ -3,12 +3,12 @@ from functools import cache
 import re
 
 from campus_backend.catalog.seed import load_seed
-from .service import load_registry
+from .service import load_all_registries
 
 
 @cache
 def _source_units():
-    registry = load_registry()
+    registry = load_all_registries()
     colleges = {row['name']: row['id'] for row in load_seed()['colleges']}
     units = {row['unit_id']: row | {
         # Teaching units outside the undergraduate catalog retain independent
@@ -34,6 +34,17 @@ def publication_matches(payload, identity):
               for unit in units)
     school = any(unit['unit_type'] == 'department' for unit in units)
     return own, school
+
+
+def publication_contest_official_ids(payload) -> set[str]:
+    """Resolve competition bindings from the registered publication units."""
+    school = payload.get('school_id')
+    return {
+        contest_id
+        for unit in publication_units(payload)
+        if unit['unit_type'] == 'contest_official' and (not school or unit['school_id'] == school)
+        for contest_id in unit['bound_contest_ids']
+    }
 
 
 def bind_relative_college(payload):

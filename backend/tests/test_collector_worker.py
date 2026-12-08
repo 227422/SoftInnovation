@@ -315,3 +315,115 @@ def test_document_retry_stops_after_max_attempts(monkeypatch):
     job['attempts'] = MAX_DOCUMENT_ATTEMPTS
     assert worker._document(None, job) is True
     assert worker.jobs.retried == 1
+
+
+@pytest.mark.parametrize('failure', ['access_restricted', 'network_error'])
+def test_official_failure_is_reported_without_blocking_campus_source(tmp_path, failure):
+    from campus_backend.collection.http import PublicHTTPClient
+    from campus_backend.collection.worker import CollectorWorker
+    from campus_backend.core.artifacts import AssetStore
+
+    now = [datetime(2026, 12, 8, tzinfo=timezone.utc)]
+    jobs, sources, notices = stores(tmp_path)
+    official = {'source_id': 'a-official', 'school_id': 'csu', 'name': '赛事官网 · 测试',
+                'unit_type': 'contest_official', 'status': 'enabled', 'url': 'https://example.com/list',
+                'allowed_hosts': ['example.com']}
+    campus = {'source_id': 'b-campus', 'school_id': 'csu', 'name': '测试学院', 'status': 'enabled',
+              'url': 'https://csu.edu.cn/list', 'allowed_hosts': ['csu.edu.cn']}
+    sources.sync([official, campus], now[0])
+
+    def handler(request):
+        if request.url.host == 'example.com':
+            if failure == 'network_error':
+                raise httpx.ConnectError('temporarily offline')
+            return httpx.Response(200, text='<meta name="aliyun_waf_aa" content="challenge">')
+        return httpx.Response(200, text='<a href="/info/1010/2020.htm">测试学院公告</a>')
+
+    client = PublicHTTPClient(transport=httpx.MockTransport(handler), min_interval=0)
+    worker = CollectorWorker(sources, jobs, notices, AssetStore(tmp_path/'assets'), client, clock=lambda: now[0])
+    try:
+        stats = worker.tick(max_jobs=2, kinds=['source'])
+        assert stats == {'scheduled': 2, 'processed': 1, 'failed': 1}
+        assert sources.get('a-official')['state'] == failure
+        assert sources.get('a-official')['last_success_at'] is None
+        assert sources.get('b-campus')['state'] == 'ready'
+        now[0] += timedelta(minutes=20)
+        assert worker.tick(max_jobs=2, kinds=['source'], schedule=False) == {
+            'scheduled': 0, 'processed': 0, 'failed': 0,
+        }
+    finally:
+        client.close()
+
+
+def test_collects_and_extracts_the_verified_csp_notice(tmp_path):
+    from pathlib import Path
+    from campus_backend.collection.http import PublicHTTPClient
+    from campus_backend.collection.worker import CollectorWorker
+    from campus_backend.core.artifacts import AssetStore
+    from campus_backend.sources.service import load_all_registries
+
+    now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+    jobs, sources, notices = stores(tmp_path)
+    source = next(row for row in load_all_registries()['sources'] if row['source_id'] == 'contest-official-csp')
+    sources.sync([source], now)
+    samples = Path(__file__).parent / 'fixtures' / 'contest_official'
+    responses = {source['url']: 'csp-list.html', source['sample_urls'][0]: 'csp-notice.html'}
+
+    def handler(request):
+        return httpx.Response(200, text=(samples/responses[str(request.url)]).read_text(encoding='utf-8'))
+
+    client = PublicHTTPClient(transport=httpx.MockTransport(handler), min_interval=0)
+    worker = CollectorWorker(sources, jobs, notices, AssetStore(tmp_path/'assets'), client, clock=lambda: now)
+    try:
+        assert worker.tick(max_jobs=4) == {'scheduled': 1, 'processed': 3, 'failed': 0}
+    finally:
+        client.close()
+    assert sources.get(source['source_id'])['next_check_at'] == (now + timedelta(hours=6)).isoformat()
+    document = notices.list()[0]['document']['payload']
+    assert document['source_name'] == '赛事官网 · CCF CSP 软件能力认证'
+    assert document['published_at'] == '2026-11-13'
+    assert '2026年12月13日（周日） 13:30 - 17:30' in document['content']
+    assert '2026年12月6日 23:59' in document['content']
+
+
+@pytest.mark.parametrize('restriction', ['http_403', 'waf_html'])
+@pytest.mark.parametrize('official', [True, False])
+def test_attachment_restriction_stops_only_official_source(tmp_path, monkeypatch, official, restriction):
+    from campus_backend.collection.http import PublicHTTPClient
+    from campus_backend.collection.worker import CollectorWorker
+    from campus_backend.core.artifacts import AssetStore
+    from campus_backend.sources.service import load_all_registries
+    now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+    jobs, sources, notices = stores(tmp_path)
+    registered = next(s for s in load_all_registries()['sources'] if s['source_id'] == 'contest-official-fwwb')
+    source = registered if official else registered | {'unit_type': 'education', 'source_id': 'campus'}
+    sid = source['source_id']
+    sources.sync([source], now)
+    page = source['sample_urls'][0]
+    jobs.enqueue('first', 'detail', sid, dict(title='服创比赛报名', url=page), now)
+    jobs.enqueue('second', 'detail', sid, dict(title='另一篇赛事通知', url=page+'&other=1'), now)
+    paths = []
+    def handler(request):
+        paths.append(str(request.url))
+        if request.url.path.endswith('rules.pdf'):
+            return (httpx.Response(403) if restriction == 'http_403' else httpx.Response(200,
+                headers={'content-type': 'text/html'}, text='<meta name="aliyun_waf_aa" content="challenge">'))
+        if request.url.path.endswith('registration.pdf'):
+            return httpx.Response(200, headers={'content-type': 'application/pdf'}, content=b'%PDF-fake')
+        return httpx.Response(200, text='<h1>服创比赛报名</h1><div class="show-content">本科生参赛'
+            '<a href="/rules.pdf">章程附件</a><a href="/registration.pdf">报名附件</a></div>')
+    http = PublicHTTPClient(transport=httpx.MockTransport(handler), min_interval=0)
+    monkeypatch.setattr(http, '_pace', lambda *args: None)
+    try:
+        worker = CollectorWorker(sources, jobs, notices, AssetStore(tmp_path/'assets'), http, clock=lambda: now)
+        stats = worker.tick(max_jobs=2, schedule=False, kinds=['detail'])
+    finally:
+        http.close()
+    if official:
+        assert stats['failed'] == 1
+        assert sources.get(sid)['state'] == 'access_restricted'
+        assert len(paths) == 2 and paths[1].endswith('/rules.pdf')
+    else:
+        assert stats['failed'] == 0
+        assert sources.get(sid)['state'] != 'access_restricted'
+        assert sum(p.endswith('/registration.pdf') for p in paths) == 2

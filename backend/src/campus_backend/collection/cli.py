@@ -17,7 +17,7 @@ from campus_backend.classification.collected_facts import (
 )
 from campus_backend.core.artifacts import validate_artifact, write_artifact
 from campus_backend.core.storage import StorageError
-from campus_backend.sources.service import load_registry
+from campus_backend.sources.service import load_all_registries, load_registry
 
 
 def positive_int(value):
@@ -93,8 +93,11 @@ def execute(args, settings):
     worker = engine = None
     try:
         # Loading an invalid registry must fail before any persistent mutation.
-        registry = load_registry(args.registry) if args.command == 'sources-sync' or (
-            args.command == 'collector-worker' and args.registry is not None) else None
+        registry = None
+        if args.command == 'sources-sync':
+            registry = load_registry(args.registry) if args.registry is not None else load_all_registries()
+        elif args.command == 'collector-worker' and args.registry is not None:
+            registry = load_registry(args.registry)
         worker, engine = build_collector(settings)
         if registry is not None:
             worker.sources.sync(registry['sources'], worker.clock())
