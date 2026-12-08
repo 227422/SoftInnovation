@@ -1,6 +1,7 @@
 package campus.app.navigation
 
 import android.net.Uri
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -86,6 +87,8 @@ private fun AppNavigation() {
     var scheduleQuery by rememberSaveable(stateSaver = ScheduleUiQuerySaver) {
         mutableStateOf(ScheduleUiQuery())
     }
+    val scheduleTimelineListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
+    val scheduleCalendarListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
     var lastUserId by remember { mutableStateOf<String?>(null) }
     val gate = remember { RequestGate() }
 
@@ -103,6 +106,8 @@ private fun AppNavigation() {
                     noticeQuery = NoticeQuery()
                     communityQuery = CommunityQuery()
                     scheduleQuery = ScheduleUiQuery()
+                    scheduleTimelineListState.scrollToItem(0)
+                    scheduleCalendarListState.scrollToItem(0)
                     mainTabIndex = 0
                 }
                 lastUserId = s.session.userId
@@ -118,6 +123,8 @@ private fun AppNavigation() {
                 noticeQuery = NoticeQuery()
                 communityQuery = CommunityQuery()
                 scheduleQuery = ScheduleUiQuery()
+                scheduleTimelineListState.scrollToItem(0)
+                scheduleCalendarListState.scrollToItem(0)
             }
 
             else -> Unit
@@ -233,6 +240,8 @@ private fun AppNavigation() {
             onCommunityQueryChange = { communityQuery = it.normalized() },
             scheduleQuery = scheduleQuery,
             onScheduleQueryChange = { scheduleQuery = it },
+            scheduleTimelineListState = scheduleTimelineListState,
+            scheduleCalendarListState = scheduleCalendarListState,
             onTabSelected = { mainTabIndex = it.ordinal },
             onOpenNotice = { noticeId -> pushScreen(Screen.Detail(noticeId)) },
             onOpenPost = { postId -> pushScreen(Screen.CommunityPostDetail(postId)) },
@@ -416,11 +425,14 @@ internal fun encodeScheduleQuery(q: ScheduleUiQuery): String {
         null -> "*"
         else -> ScheduleCategory.defaultOrder.filter { it in cats }.joinToString(",") { it.wire }
     }
+    val safeExpanded = q.expandedKey.orEmpty().replace("|", "")
     return listOf(
         q.mode.wire,
         catField,
         if (q.starredOnly) "1" else "0",
         q.calendarMonthIso.orEmpty(),
+        q.selectedDateIso.orEmpty(),
+        safeExpanded,
     ).joinToString("|")
 }
 
@@ -435,11 +447,15 @@ internal fun decodeScheduleQuery(raw: String): ScheduleUiQuery {
     }
     val starredOnly = parts.getOrNull(2) == "1"
     val monthIso = parts.getOrNull(3)?.takeIf { it.matches(Regex("\\d{4}-\\d{2}")) }
+    val dateIso = parts.getOrNull(4)?.takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+    val expandedKey = parts.getOrNull(5)?.takeIf { it.isNotEmpty() }
     return ScheduleUiQuery(
         mode = mode,
         customCategories = customCategories,
         starredOnly = starredOnly,
         calendarMonthIso = monthIso,
+        selectedDateIso = dateIso,
+        expandedKey = expandedKey,
     )
 }
 

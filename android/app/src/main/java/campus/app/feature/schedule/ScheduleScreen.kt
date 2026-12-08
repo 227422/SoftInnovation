@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -83,10 +85,13 @@ fun ScheduleScreen(
     onOpenNotice: (String) -> Unit,
     onOpenContestArchive: (contestId: String, contestName: String) -> Unit,
     onOpenContestDiscussions: (contestId: String, contestName: String) -> Unit,
+    timelineListState: LazyListState = rememberLazyListState(),
+    calendarListState: LazyListState = rememberLazyListState(),
 ) {
     val container = LocalAppContainer.current
     val sessionState by container.session.state.collectAsState()
     val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
+    val sessionLoading = sessionState is SessionState.Loading
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -95,9 +100,9 @@ fun ScheduleScreen(
     val mode = query.mode
     val activeCustomCategories = query.customCategories
     val starredOnly = query.starredOnly
+    val expandedKey = query.expandedKey
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var expandedKey by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf<ScheduleUiState>(ScheduleUiState.Loading) }
 
     fun copyQQ(groupName: String, qq: String) {
@@ -108,7 +113,11 @@ fun ScheduleScreen(
         }
     }
 
-    LaunchedEffect(container, currentUserId, activeCustomCategories, starredOnly, reloadKey) {
+    LaunchedEffect(container, currentUserId, sessionLoading, activeCustomCategories, starredOnly, reloadKey) {
+        if (sessionLoading) {
+            if (state !is ScheduleUiState.Content) state = ScheduleUiState.Loading
+            return@LaunchedEffect
+        }
         val token = gate.next()
         val cached = container.schedule.cachedPage(activeCustomCategories, starredOnly)
         if (cached != null && state !is ScheduleUiState.Content) {
@@ -395,29 +404,35 @@ fun ScheduleScreen(
                                 items = page.items,
                                 expandedContestId = expandedKey,
                                 onToggleExpand = { key ->
-                                    expandedKey = if (expandedKey == key) null else key
+                                    onQueryChange(query.copy(expandedKey = if (expandedKey == key) null else key))
                                 },
                                 onOpenArchive = onOpenContestArchive,
                                 onOpenDiscussions = onOpenContestDiscussions,
                                 onOpenNotice = onOpenNotice,
                                 onCopyQQ = { name, qq -> copyQQ(name, qq) },
+                                listState = timelineListState,
                             )
 
                             ScheduleViewMode.CALENDAR -> ScheduleCalendarView(
                                 asOfDate = asOfDate,
                                 displayedMonthIso = query.calendarMonthIso,
+                                selectedDateIso = query.selectedDateIso,
                                 onDisplayedMonthChange = { nextIso ->
-                                    onQueryChange(query.copy(calendarMonthIso = nextIso))
+                                    onQueryChange(query.copy(calendarMonthIso = nextIso, selectedDateIso = null))
+                                },
+                                onSelectedDateChange = { nextDate ->
+                                    onQueryChange(query.copy(selectedDateIso = nextDate))
                                 },
                                 items = page.items,
                                 expandedContestId = expandedKey,
                                 onToggleExpand = { key ->
-                                    expandedKey = if (expandedKey == key) null else key
+                                    onQueryChange(query.copy(expandedKey = if (expandedKey == key) null else key))
                                 },
                                 onOpenArchive = onOpenContestArchive,
                                 onOpenDiscussions = onOpenContestDiscussions,
                                 onOpenNotice = onOpenNotice,
                                 onCopyQQ = { name, qq -> copyQQ(name, qq) },
+                                listState = calendarListState,
                             )
                         }
                     }

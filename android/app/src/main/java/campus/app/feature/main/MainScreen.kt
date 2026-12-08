@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -56,6 +58,8 @@ fun MainScreen(
     onCommunityQueryChange: (CommunityQuery) -> Unit,
     scheduleQuery: ScheduleUiQuery,
     onScheduleQueryChange: (ScheduleUiQuery) -> Unit,
+    scheduleTimelineListState: LazyListState = rememberLazyListState(),
+    scheduleCalendarListState: LazyListState = rememberLazyListState(),
     onTabSelected: (MainTab) -> Unit,
     onOpenNotice: (String) -> Unit,
     onOpenPost: (String) -> Unit,
@@ -98,6 +102,8 @@ fun MainScreen(
                     onOpenNotice = onOpenNotice,
                     onOpenContestArchive = onOpenContestArchive,
                     onOpenContestDiscussions = onOpenContestDiscussions,
+                    timelineListState = scheduleTimelineListState,
+                    calendarListState = scheduleCalendarListState,
                 )
 
                 MainTab.MINE -> MineScreen(

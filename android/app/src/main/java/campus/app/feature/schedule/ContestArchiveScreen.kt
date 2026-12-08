@@ -37,6 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,8 +59,10 @@ import campus.app.core.model.ContestBadgeStatus
 import campus.app.core.model.ObservedHistoryBlock
 import campus.app.core.model.ScheduleDetail
 import campus.app.core.network.ApiError
+import campus.app.core.session.SessionState
 import campus.app.core.ui.describe
 import campus.app.feature.common.StarIcon
+import campus.app.navigation.RequestGate
 import campus.app.ui.theme.LocalZhiYaoColors
 import kotlinx.coroutines.launch
 
@@ -84,10 +87,14 @@ fun ContestArchiveScreen(
     onOpenDiscussions: (contestId: String, contestName: String) -> Unit,
 ) {
     val container = LocalAppContainer.current
+    val sessionState by container.session.state.collectAsState()
+    val currentUserId = (sessionState as? SessionState.LoggedIn)?.session?.userId
+    val sessionLoading = sessionState is SessionState.Loading
     val clipboard = LocalClipboardManager.current
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val gate = remember { RequestGate() }
     val semantic = LocalZhiYaoColors.current
 
     var reloadKey by remember { mutableIntStateOf(0) }
@@ -109,9 +116,17 @@ fun ContestArchiveScreen(
             .onFailure { toast("未能打开浏览器，可手动访问：$url") }
     }
 
-    LaunchedEffect(container, contestId, reloadKey) {
+    // 旋转重建期间等待会话恢复完成后再发起请求，避免携带 uid=null 触发误判 SessionInvalid。
+    LaunchedEffect(container, contestId, currentUserId, sessionLoading, reloadKey) {
+        if (sessionLoading) {
+            state = ArchiveUiState.Loading
+            return@LaunchedEffect
+        }
+        val token = gate.next()
         state = ArchiveUiState.Loading
-        state = when (val res = container.schedule.detail(contestId)) {
+        val res = container.schedule.detail(contestId)
+        if (!gate.isCurrent(token)) return@LaunchedEffect
+        state = when (res) {
             is ScheduleDetailResult.Fresh -> ArchiveUiState.Content(res.detail)
             is ScheduleDetailResult.Cached -> ArchiveUiState.Content(res.detail, res.cachedAt)
             is ScheduleDetailResult.Failed -> ArchiveUiState.Failed(res.error)

@@ -435,7 +435,7 @@ class ScheduleMappersAndRepositoryTest {
     }
 
     @Test
-    fun `ScheduleUiQuery 编解码完整保留视图模式、临时筛选、空集与日历月份`() {
+    fun `ScheduleUiQuery 编解码完整保留视图模式、临时筛选、空集、日历月份、选中日期与展开卡片`() {
         val defaultQuery = ScheduleUiQuery()
         assertEquals(defaultQuery, decodeScheduleQuery(encodeScheduleQuery(defaultQuery)))
 
@@ -444,6 +444,8 @@ class ScheduleMappersAndRepositoryTest {
             customCategories = setOf(ScheduleCategory.BENEFIT, ScheduleCategory.BROAD),
             starredOnly = true,
             calendarMonthIso = "2027-04",
+            selectedDateIso = "2027-04-18",
+            expandedKey = "cal_A09",
         )
         assertEquals(custom, decodeScheduleQuery(encodeScheduleQuery(custom)))
 
@@ -452,6 +454,8 @@ class ScheduleMappersAndRepositoryTest {
             customCategories = emptySet(),
             starredOnly = false,
             calendarMonthIso = null,
+            selectedDateIso = null,
+            expandedKey = "urgent_A08",
         )
         assertEquals(emptyFilter, decodeScheduleQuery(encodeScheduleQuery(emptyFilter)))
     }

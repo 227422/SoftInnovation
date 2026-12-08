@@ -255,7 +255,7 @@ enum class ScheduleViewMode(val label: String, val wire: String) {
 
 /**
  * 个性化日程表视图状态：由 AppRoot 统一通过 Saver 持久化，
- * 仅在真正切号或退出登录时重置，旋转重建与跨页返回均保持原状。
+ * 仅在真正切号或退出登录时重置，旋转重建与跨页返回均保持原状（含选中日期与展开项）。
  */
 data class ScheduleUiQuery(
     val mode: ScheduleViewMode = ScheduleViewMode.TIMELINE,
@@ -264,6 +264,10 @@ data class ScheduleUiQuery(
     val starredOnly: Boolean = false,
     /** 日历当前查看的月份（YYYY-MM），null 表示跟随当前月份。 */
     val calendarMonthIso: String? = null,
+    /** 日历当前选中的日期（YYYY-MM-DD），null 表示查看全月。 */
+    val selectedDateIso: String? = null,
+    /** 当前展开的竞赛卡片键（如 urgent_A08 / tl_A08 / cal_A08）。 */
+    val expandedKey: String? = null,
 )
 
 /**

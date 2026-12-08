@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
@@ -26,10 +28,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,7 +53,9 @@ import java.time.YearMonth
 fun ScheduleCalendarView(
     asOfDate: LocalDate,
     displayedMonthIso: String?,
+    selectedDateIso: String?,
     onDisplayedMonthChange: (String?) -> Unit,
+    onSelectedDateChange: (String?) -> Unit,
     items: List<ScheduleItem>,
     expandedContestId: String?,
     onToggleExpand: (String) -> Unit,
@@ -63,12 +64,16 @@ fun ScheduleCalendarView(
     onOpenNotice: (String) -> Unit,
     onCopyQQ: (String, String) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val currentMonth = remember(asOfDate) { YearMonth.from(asOfDate) }
     val displayedMonth = remember(displayedMonthIso, currentMonth) {
         displayedMonthIso?.let { runCatching { YearMonth.parse(it) }.getOrNull() } ?: currentMonth
     }
-    var selectedDate by remember(displayedMonth) { mutableStateOf<LocalDate?>(null) }
+    val selectedDate = remember(selectedDateIso, displayedMonth) {
+        selectedDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.takeIf { YearMonth.from(it) == displayedMonth }
+    }
 
     val monthSpans = remember(items, displayedMonth) {
         items.flatMap { ScheduleDateLogic.spansForMonth(it, displayedMonth) }
@@ -87,6 +92,7 @@ fun ScheduleCalendarView(
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -123,10 +129,7 @@ fun ScheduleCalendarView(
                         }
                         if (displayedMonth != currentMonth) {
                             TextButton(
-                                onClick = {
-                                    onDisplayedMonthChange(null)
-                                    selectedDate = null
-                                },
+                                onClick = { onDisplayedMonthChange(null) },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             ) {
                                 Text("回到本月", style = MaterialTheme.typography.labelMedium)
@@ -167,7 +170,7 @@ fun ScheduleCalendarView(
                                 selectedDate = selectedDate,
                                 monthSpans = monthSpans,
                                 onSelectDate = { tapped ->
-                                    selectedDate = if (selectedDate == tapped) null else tapped
+                                    onSelectedDateChange(if (selectedDate == tapped) null else tapped.toString())
                                 },
                             )
                         }
@@ -197,7 +200,7 @@ fun ScheduleCalendarView(
                 )
                 if (picked != null) {
                     TextButton(
-                        onClick = { selectedDate = null },
+                        onClick = { onSelectedDateChange(null) },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     ) {
                         Text("看全月", style = MaterialTheme.typography.labelMedium)
